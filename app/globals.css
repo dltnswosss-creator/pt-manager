@@ -72,3 +72,9 @@ body {
 .press:active {
   transform: scale(0.97);
 }
+
+/* 녹음 중 버튼 둘레가 숨쉬듯 커졌다 작아지는 효과 */
+@keyframes breathe {
+  0%, 100% { transform: scale(0.92); }
+  50% { transform: scale(1.06); }
+}

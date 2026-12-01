@@ -10,9 +10,9 @@ import {
   AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, type RecordingEntry,
 } from "@/lib/sessionRecording";
 
-// 수업 녹음 화면: 버튼을 누르고 있는 동안만 녹음(push-to-talk)하고, 말한 문장이 목록에 쌓인다.
-// 누를 때마다 Soniox 실시간 STT에 새로 연결한다. 마이크가 먼저 켜지고 연결되는 동안의 음성은 SDK가 버퍼링하므로
-// 첫마디가 잘리지 않고, 과금도 누르고 있는 시간만큼만 된다.
+// 수업 녹음 화면: 버튼을 한 번 누르면 녹음이 켜지고 다시 누르면 꺼진다. 말한 문장이 목록에 쌓인다.
+// 켤 때마다 Soniox 실시간 STT에 새로 연결한다. 마이크가 먼저 켜지고 연결되는 동안의 음성은 SDK가 버퍼링하므로
+// 첫마디가 잘리지 않고, 과금은 켜 둔 시간만큼 된다.
 // 끝나면 AI가 문장들을 분석해 수업 기록 작성 화면으로 넘긴다.
 
 type Entry = RecordingEntry;
@@ -22,7 +22,6 @@ type ScheduleLite = { date: string; startTime: string; endTime: string | null; c
 // Soniox 제어 토큰(<end>, <fin>)은 SDK가 걸러 주지만 혹시 남아 있으면 무시한다.
 // 문장 구분은 SDK의 "endpoint" 이벤트(말이 끊긴 지점)로 한다.
 const CONTROL_TOKEN = /^<\w+>$/;
-const MIN_HOLD_MS = 400;
 // 마지막으로 녹음 화면에서 고른 회원 (회원 상세가 아닌 곳에서 들어왔을 때 이어서 보여주기 위함)
 const LAST_CLIENT_KEY = "pt-manager:session-recording:last";
 
@@ -63,8 +62,8 @@ export default function SessionRecorder({
   const [clientAuto, setClientAuto] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [partials, setPartials] = useState<Record<string, string>>({});
-  const [holding, setHolding] = useState(false);
-  const [holdMs, setHoldMs] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
   const [connecting, setConnecting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
@@ -167,13 +166,37 @@ export default function SessionRecorder({
     return () => { cancelled = true; };
   }, [clientId]);
 
-  // 누르고 있는 동안 경과 시간
+  // 녹음 경과 시간
   useEffect(() => {
-    if (!holding) return;
+    if (!recording) return;
     const t0 = Date.now();
-    const id = setInterval(() => setHoldMs(Date.now() - t0), 200);
+    const id = setInterval(() => setElapsedMs(Date.now() - t0), 200);
     return () => clearInterval(id);
-  }, [holding]);
+  }, [recording]);
+
+  // 녹음 중에는 화면이 꺼지면 모바일 브라우저가 마이크를 끊으므로 화면 꺼짐을 막고,
+  // 실수로 페이지를 떠나지 않도록 경고한다
+  useEffect(() => {
+    if (!recording) return;
+    let lock: WakeLockSentinel | null = null;
+    const requestLock = async () => {
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible") {
+          lock = await navigator.wakeLock.request("screen");
+        }
+      } catch {}
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") requestLock(); };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    requestLock();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      lock?.release().catch(() => {});
+    };
+  }, [recording]);
 
   // 새 문장이 생기면 맨 아래로
   useEffect(() => {
@@ -225,12 +248,12 @@ export default function SessionRecorder({
     });
   };
 
-  const startHold = async () => {
+  const startRecording = async () => {
     if (activeRef.current || analyzing) return;
     setError(null);
     setHint(null);
-    setHoldMs(0);
-    setHolding(true);
+    setElapsedMs(0);
+    setRecording(true);
     setConnecting(true);
     navigator.vibrate?.(20);
 
@@ -249,6 +272,9 @@ export default function SessionRecorder({
           ],
           terms: knownExercises.slice(0, 100),
         },
+        // 켜 둔 채로 오래 녹음할 수 있으니 연결이 끊기면 자동으로 다시 붙는다 (끊긴 동안의 음성은 SDK가 버퍼링)
+        auto_reconnect: true,
+        max_reconnect_attempts: 5,
       });
       activeRef.current = { rec, startedAt: Date.now() };
       rec.on("connected", () => setConnecting(false));
@@ -261,30 +287,29 @@ export default function SessionRecorder({
         else if (err instanceof AudioDeviceError) setError("마이크를 찾을 수 없어요.");
         else setError(err.message || "녹음 중 문제가 생겼어요");
         if (activeRef.current?.rec === rec) activeRef.current = null;
-        setHolding(false);
+        setRecording(false);
         setConnecting(false);
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "녹음을 시작하지 못했어요");
       activeRef.current = null;
-      setHolding(false);
+      setRecording(false);
       setConnecting(false);
     }
   };
 
-  const endHold = async () => {
+  const toggleRecording = () => {
+    if (activeRef.current) stopRecording();
+    else startRecording();
+  };
+
+  const stopRecording = async () => {
     const active = activeRef.current;
-    setHolding(false);
+    setRecording(false);
     setConnecting(false);
     if (!active) return;
     activeRef.current = null;
 
-    if (Date.now() - active.startedAt < MIN_HOLD_MS) {
-      active.rec.cancel();
-      setPartials((p) => { const n = { ...p }; delete n.__pending__; return n; });
-      setHint("버튼을 누른 채로 말씀하세요");
-      return;
-    }
     setFinishing((n) => n + 1);
     try {
       await active.rec.stop(); // 남은 음성까지 확정된 결과를 받은 뒤 종료
@@ -297,26 +322,17 @@ export default function SessionRecorder({
     setEntries((prev) => prev.filter((e) => e.text.trim()));
   };
 
-  // 데스크톱: 스페이스바를 누르고 있는 동안 녹음
+  // 데스크톱: 스페이스바로 녹음 켜기/끄기
   useEffect(() => {
     const isTyping = (el: EventTarget | null) =>
-      el instanceof HTMLElement && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT");
+      el instanceof HTMLElement && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.tagName === "BUTTON");
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || isTyping(e.target)) return;
+      if (e.code !== "Space" || e.repeat || isTyping(e.target) || editingId || analyzing) return;
       e.preventDefault();
-      startHold();
-    };
-    const up = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || isTyping(e.target)) return;
-      e.preventDefault();
-      endHold();
+      toggleRecording();
     };
     window.addEventListener("keydown", down);
-    window.addEventListener("keyup", up);
-    return () => {
-      window.removeEventListener("keydown", down);
-      window.removeEventListener("keyup", up);
-    };
+    return () => window.removeEventListener("keydown", down);
   });
 
   const startEdit = (e: Entry) => {
@@ -363,7 +379,13 @@ export default function SessionRecorder({
   };
 
   const analyze = async () => {
-    const transcript = entries.map((e) => e.text.trim()).filter(Boolean).join("\n");
+    let latest = entries;
+    if (activeRef.current) {
+      // 녹음 중이면 멈추고, 마지막 음성까지 확정된 문장 목록을 받아서 분석한다
+      await stopRecording();
+      latest = await new Promise<Entry[]>((resolve) => setEntries((prev) => { resolve(prev); return prev; }));
+    }
+    const transcript = latest.map((e) => e.text.trim()).filter(Boolean).join("\n");
     if (!transcript) return;
     setAnalyzing(true);
     setError(null);
@@ -388,14 +410,14 @@ export default function SessionRecorder({
     }
   };
 
-  const busy = holding || analyzing || finishing > 0;
+  const busy = recording || analyzing || finishing > 0;
   const pendingPartial = partials.__pending__;
   const client = clients.find((c) => c.id === clientId);
   const today = todayLocal();
   const todaySchedule = clientId ? schedules.find((s) => s.clientId === clientId && s.date === today) : undefined;
-  const started = entries.length > 0 || !!pendingPartial || holding;
+  const started = entries.length > 0 || !!pendingPartial || recording;
   const editing = editingId ? entries.find((e) => e.id === editingId) ?? null : null;
-  const holdSec = Math.floor(holdMs / 1000);
+  const elapsedSec = Math.floor(elapsedMs / 1000);
 
   // 회원 고르기: 칩/제목 위에 투명한 select를 덮어 기본 선택창을 띄운다
   const clientSelect = (
@@ -433,7 +455,7 @@ export default function SessionRecorder({
         <button
           type="button"
           onClick={analyze}
-          disabled={busy || entries.length === 0}
+          disabled={analyzing || finishing > 0 || (entries.length === 0 && !recording)}
           className="press h-11 px-3 text-[17px] font-semibold text-indigo-600 disabled:text-gray-300 shrink-0"
         >
           정리
@@ -499,7 +521,7 @@ export default function SessionRecorder({
         <div ref={listEndRef} />
       </div>
 
-      {/* 하단: 누르고 있는 동안 녹음 */}
+      {/* 하단: 누르면 녹음 시작, 다시 누르면 멈춤 */}
       <div className="fixed left-0 right-0 lg:left-60 bottom-0 z-20 bg-white pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] flex flex-col items-center gap-3">
         {error && (
           <p className="px-5 text-center text-[13px] text-red-500 break-keep">{error}</p>
@@ -510,31 +532,46 @@ export default function SessionRecorder({
             <button type="button" onClick={undoDelete} className="font-semibold text-indigo-300">되돌리기</button>
           </div>
         )}
-        <span className={cn("h-7 text-xl font-bold tabular-nums", holding ? "text-indigo-600" : "text-transparent")} aria-live="polite">
-          {holding ? `${Math.floor(holdSec / 60)}:${String(holdSec % 60).padStart(2, "0")}` : "0:00"}
+        <span className={cn("h-7 text-xl font-bold tabular-nums", recording ? "text-indigo-600" : "text-transparent")} aria-live="polite">
+          {recording ? `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, "0")}` : "0:00"}
         </span>
-        <div className={cn("w-[136px] h-[136px] rounded-full flex items-center justify-center transition-colors duration-200", holding ? "bg-indigo-50" : "bg-transparent")}>
+        <div className="relative w-[136px] h-[136px] flex items-center justify-center">
+          {/* 녹음 중: 버튼 둘레가 천천히 숨쉬듯 커졌다 작아진다 */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 rounded-full bg-indigo-50 transition-opacity duration-200",
+              recording ? "opacity-100 animate-[breathe_2s_ease-in-out_infinite]" : "opacity-0"
+            )}
+          />
           <button
             type="button"
-            aria-label="누르고 있는 동안 녹음"
-            disabled={analyzing}
-            onPointerDown={(ev) => { ev.preventDefault(); ev.currentTarget.setPointerCapture(ev.pointerId); startHold(); }}
-            onPointerUp={() => endHold()}
-            onPointerCancel={() => endHold()}
-            onContextMenu={(ev) => ev.preventDefault()}
-            style={{ touchAction: "none", WebkitTouchCallout: "none" }}
+            onClick={toggleRecording}
+            disabled={analyzing || (!recording && finishing > 0)}
+            aria-pressed={recording}
+            aria-label={recording ? "녹음 멈추기" : "녹음 시작"}
             className={cn(
-              "select-none w-[88px] h-[88px] rounded-full flex items-center justify-center text-white transition-all duration-200 shadow-[0_4px_12px_rgba(49,130,246,0.24)] disabled:opacity-40",
-              holding ? "bg-indigo-700 scale-[0.97]" : "bg-indigo-600"
+              "press relative w-[88px] h-[88px] rounded-full flex items-center justify-center text-white shadow-[0_4px_12px_rgba(49,130,246,0.24)] disabled:opacity-40",
+              recording ? "bg-indigo-700" : "bg-indigo-600 active:bg-indigo-700"
             )}
           >
-            <Mic size={32} strokeWidth={2} />
+            {recording ? (
+              <span className="w-7 h-7 rounded-md bg-white" />
+            ) : finishing > 0 ? (
+              <Loader2 size={30} className="animate-spin" />
+            ) : (
+              <Mic size={32} strokeWidth={2} />
+            )}
           </button>
         </div>
         <p className="text-[15px] text-gray-700">
-          {holding ? (connecting ? "연결 중이에요, 말씀하셔도 돼요" : "손을 떼면 멈춰요") : (hint ?? "누르고 있는 동안 녹음돼요")}
+          {recording
+            ? (connecting ? "연결 중이에요, 말씀하셔도 돼요" : "녹음 중이에요 · 누르면 멈춰요")
+            : finishing > 0
+              ? "마지막 말까지 받아 적고 있어요"
+              : (hint ?? "누르면 녹음을 시작해요")}
         </p>
-        <p className="hidden lg:block -mt-2 text-[13px] text-gray-500">스페이스바를 누르고 있어도 돼요</p>
+        <p className="hidden lg:block -mt-2 text-[13px] text-gray-500">스페이스바로 켜고 끌 수 있어요</p>
       </div>
 
       {/* 문장 수정 바텀시트 */}
