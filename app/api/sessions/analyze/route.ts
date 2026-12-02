@@ -24,6 +24,7 @@ const ATTEMPTS: { model: string; reasoning?: string }[] = [
 const BODY_PART_GUIDE = BODY_PART_ORDER.map((k) => `${k}=${BODY_PART_LABELS[k]}`).join(", ");
 
 const SYSTEM_PROMPT = `너는 PT(퍼스널 트레이닝) 수업을 녹음해 음성 인식(STT)한 전사본을 읽고, 트레이너가 남길 수업 기록을 정확하게 작성하는 도우미야.
+이 기록의 목적은 두 가지야: (1) 회원의 특이사항을 놓치지 않고 쌓아 두는 것, (2) 다음 수업에서 회원의 PT 만족도를 높이는 것.
 
 ## 전사본 형식
 - 각 줄: "시각 [화자 N] 말한 내용". 시간 순서대로야.
@@ -51,18 +52,24 @@ const SYSTEM_PROMPT = `너는 PT(퍼스널 트레이닝) 수업을 녹음해 음
 - isMain: 근력 본운동 true / 스트레칭·폼롤러·워밍업·쿨다운·유산소 false.
 - memo: 그 운동에서 실제로 나온 자세 교정 포인트, 불편감·통증, 회원 반응. 없으면 null.
 
-## 3. keyPoints — 수업 메모 (대화에서 나온 중요한 내용)
-트레이너가 나중에 보고 "아 그랬지" 할 만한 구체적인 사실을 빠짐없이 한 줄씩.
+## 3. keyPoints — 수업 메모 (회원 특이사항 중심)
+트레이너가 나중에 보고 "아 그랬지" 할 만한 구체적인 사실을 빠짐없이 한 줄씩. 회원 특이사항을 가장 먼저.
 - 통증·불편 호소(부위·상황), 오늘 컨디션·수면·식사 얘기, 회원이 한 중요한 말, 자세 교정 내용, 목표·일정·다음 수업 계획, 숙제·생활 지시 등.
 - 전사본에 실제로 나온 내용만. 일반론·칭찬·형식적인 문장 금지. 누가 말했는지 드러나게 ("회원: 어제 회식으로 잠을 4시간 잠").
 - 운동 세트·무게처럼 setLog에 이미 들어간 숫자를 반복하지 마.
 - 해당 내용이 없으면 빈 배열.
 
-## 4. workoutFeedback — 회원에게 보낼 운동 피드백
+## 4. suggestions — 다음 수업 제안 (최대 2개)
+트레이너가 다음 수업에서 바로 실행할 수 있는 제안을 1~2개.
+- 오늘 대화에서 드러난 회원 특이사항(통증, 컨디션, 힘들어한 점, 좋아한 점, 목표, 걱정)을 근거로 해.
+- 회원이 "챙김받는다"고 느끼고 수업에 더 만족하도록 하는 방향. 예: "다음 수업 시작할 때 무릎 시큰함이 괜찮은지 먼저 물어보고, 스쿼트는 박스 스쿼트로 대체해 보기", "회원이 힙업 변화를 궁금해했으니 다음 달 인바디·사진 비교를 약속하기".
+- 한 문장, 구체적인 행동으로. 일반론("꾸준히 동기부여하기") 금지. 근거가 없으면 빈 배열.
+
+## 5. workoutFeedback — 회원에게 보낼 운동 피드백
 - 오늘 실제로 한 운동·변화·교정 내용을 근거로 2~4문장, 트레이너가 회원에게 말하는 말투(~했어요/~해볼게요).
 - "열심히 하셨어요" 같은 근거 없는 칭찬만으로 채우지 마. 구체적으로 쓸 내용이 없으면 null.
 
-## 5. lifestyleFeedback — 식단·수면·생활습관
+## 6. lifestyleFeedback — 식단·수면·생활습관
 - 대화에 관련 내용이 있었을 때만 그 내용 기반으로 1~3문장. 없으면 null.`;
 
 const RESPONSE_SCHEMA = {
@@ -98,10 +105,11 @@ const RESPONSE_SCHEMA = {
       },
     },
     keyPoints: { type: "array", items: { type: "string" } },
+    suggestions: { type: "array", items: { type: "string" } },
     workoutFeedback: { type: ["string", "null"] },
     lifestyleFeedback: { type: ["string", "null"] },
   },
-  required: ["setLog", "exercises", "keyPoints", "workoutFeedback", "lifestyleFeedback"],
+  required: ["setLog", "exercises", "keyPoints", "suggestions", "workoutFeedback", "lifestyleFeedback"],
   additionalProperties: false,
 } as const;
 
@@ -109,6 +117,7 @@ type RawAnalysis = {
   setLog: SetLogEntry[];
   exercises: ExerciseMeta[];
   keyPoints: string[];
+  suggestions: string[];
   workoutFeedback: string | null;
   lifestyleFeedback: string | null;
 };
@@ -191,6 +200,7 @@ export async function POST(req: NextRequest) {
   const result: SessionAnalysis = {
     exercises: aggregateExercises(raw.exercises, raw.setLog),
     keyPoints: raw.keyPoints.map((k) => k.trim()).filter(Boolean),
+    suggestions: raw.suggestions.map((k) => k.trim()).filter(Boolean).slice(0, 2),
     workoutFeedback: raw.workoutFeedback,
     lifestyleFeedback: raw.lifestyleFeedback,
   };

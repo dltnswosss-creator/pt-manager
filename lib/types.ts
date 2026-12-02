@@ -112,6 +112,8 @@ export type SessionAnalysis = {
   }[];
   // 대화에서 나온 구체적인 내용 (통증 호소, 컨디션, 회원이 한 말, 자세 교정, 다음 계획 등)
   keyPoints: string[];
+  // 회원 특이사항을 챙기고 PT 만족도를 높이기 위한 트레이너용 제안 (최대 2개)
+  suggestions: string[];
   workoutFeedback: string | null;
   lifestyleFeedback: string | null;
 };

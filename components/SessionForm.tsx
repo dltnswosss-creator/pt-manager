@@ -66,6 +66,8 @@ const memoFromAnalysis = (result: SessionAnalysis): string => {
   if (result.workoutFeedback?.trim()) sections.push(`💪 운동 피드백\n${result.workoutFeedback.trim()}`);
   const keyPoints = (result.keyPoints ?? []).map((k) => k.trim()).filter(Boolean);
   if (keyPoints.length) sections.push(`📝 수업 메모\n${keyPoints.map((k) => `- ${k}`).join("\n")}`);
+  const suggestions = (result.suggestions ?? []).map((k) => k.trim()).filter(Boolean);
+  if (suggestions.length) sections.push(`💡 다음 수업 제안\n${suggestions.map((k) => `- ${k}`).join("\n")}`);
   if (result.lifestyleFeedback?.trim()) sections.push(`🍎 영양&생활습관 피드백\n${result.lifestyleFeedback.trim()}`);
   return sections.join("\n\n");
 };
@@ -577,7 +579,7 @@ export default function SessionForm({
             <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
               {/* 메모의 "💪 운동 피드백" 같은 구분 줄은 화면에서만 이모지 없이 작은 제목으로 보여준다 (저장 내용은 그대로) */}
               {memo.trim().split("\n").map((line, i) => {
-                const heading = line.match(/^\s*(?:💪|🍎|📝)\s*(.+(?:피드백|메모))\s*$/);
+                const heading = line.match(/^\s*(?:💪|🍎|📝|💡)\s*(.+(?:피드백|메모|제안))\s*$/);
                 return heading ? (
                   <span key={i} className={cn("block text-[13px] font-semibold text-gray-500", i > 0 && "pt-3")}>{heading[1]}</span>
                 ) : (
