@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronDown, Mic, Loader2 } from "lucide-react";
 import { cn, todayLocal } from "@/lib/utils";
 import { COMMON_EXERCISES, type SessionAnalysis } from "@/lib/types";
 import {
-  AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, type RecordingEntry,
+  AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, formatTranscript, type RecordingEntry,
 } from "@/lib/sessionRecording";
 
 // 수업 녹음 화면: 버튼을 한 번 누르면 녹음이 켜지고 다시 누르면 꺼진다. 말한 문장이 목록에 쌓인다.
@@ -223,14 +223,17 @@ export default function SessionRecorder({
   };
 
   // 한 번 누르는 동안의 인식 결과를 문장 단위로 목록에 반영
-  const handleResult = (ctx: { entryId: string | null }, result: RealtimeResult) => {
+  const handleResult = (ctx: { entryId: string | null; speaker: string | null }, result: RealtimeResult) => {
     let partial = "";
     for (const t of result.tokens) {
       const text = t.text;
       if (CONTROL_TOKEN.test(text.trim())) continue;
       if (!t.is_final) { partial += text; continue; }
+      // 말하는 사람이 바뀌면 새 문장으로 나눈다 (트레이너/회원 말이 한 문장에 섞이지 않게)
+      if (t.speaker && ctx.speaker && t.speaker !== ctx.speaker) ctx.entryId = null;
+      if (t.speaker) ctx.speaker = t.speaker;
       if (!ctx.entryId) {
-        const entry: Entry = { id: newId(), text: text.trimStart(), at: new Date().toISOString() };
+        const entry: Entry = { id: newId(), text: text.trimStart(), at: new Date().toISOString(), speaker: t.speaker ?? undefined };
         ctx.entryId = entry.id;
         setEntries((prev) => [...prev, entry]);
       } else {
@@ -260,15 +263,17 @@ export default function SessionRecorder({
     try {
       const client = await getClient();
       const { AudioPermissionError, AudioDeviceError } = await import("@soniox/client");
-      const ctx = { entryId: null as string | null };
+      const ctx = { entryId: null as string | null, speaker: null as string | null };
       const rec = client.realtime.record({
         model: "stt-rt-v6",
         language_hints: ["ko"],
         enable_endpoint_detection: true,
+        // 수업 대화가 통째로 녹음되므로 트레이너/회원 말을 구분해 AI가 누가 한 말인지 알 수 있게 한다
+        enable_speaker_diarization: true,
         context: {
           general: [
             { key: "domain", value: "퍼스널 트레이닝(PT) 헬스 수업" },
-            { key: "speaker", value: "트레이너가 수업 내용을 기록하려고 말하는 중" },
+            { key: "participants", value: "트레이너와 회원의 1:1 수업 대화" },
           ],
           terms: knownExercises.slice(0, 100),
         },
@@ -385,7 +390,7 @@ export default function SessionRecorder({
       await stopRecording();
       latest = await new Promise<Entry[]>((resolve) => setEntries((prev) => { resolve(prev); return prev; }));
     }
-    const transcript = latest.map((e) => e.text.trim()).filter(Boolean).join("\n");
+    const transcript = formatTranscript(latest);
     if (!transcript) return;
     setAnalyzing(true);
     setError(null);

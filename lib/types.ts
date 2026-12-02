@@ -110,6 +110,8 @@ export type SessionAnalysis = {
     isMain: boolean;
     memo: string | null;
   }[];
+  // 대화에서 나온 구체적인 내용 (통증 호소, 컨디션, 회원이 한 말, 자세 교정, 다음 계획 등)
+  keyPoints: string[];
   workoutFeedback: string | null;
   lifestyleFeedback: string | null;
 };

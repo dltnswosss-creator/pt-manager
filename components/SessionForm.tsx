@@ -64,6 +64,8 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
 const memoFromAnalysis = (result: SessionAnalysis): string => {
   const sections: string[] = [];
   if (result.workoutFeedback?.trim()) sections.push(`💪 운동 피드백\n${result.workoutFeedback.trim()}`);
+  const keyPoints = (result.keyPoints ?? []).map((k) => k.trim()).filter(Boolean);
+  if (keyPoints.length) sections.push(`📝 수업 메모\n${keyPoints.map((k) => `- ${k}`).join("\n")}`);
   if (result.lifestyleFeedback?.trim()) sections.push(`🍎 영양&생활습관 피드백\n${result.lifestyleFeedback.trim()}`);
   return sections.join("\n\n");
 };
@@ -543,13 +545,14 @@ export default function SessionForm({
             const sub = [
               e.sets && `${e.sets}세트`,
               e.reps && (/^\d+$/.test(e.reps) ? `${e.reps}회` : e.reps),
-              e.memo.trim(),
             ].filter(Boolean).join(" · ");
             return (
               <button key={i} type="button" onClick={() => setEditFull(true)} className="press w-full flex items-center gap-3 py-3.5 text-left">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[17px] font-semibold text-gray-900">{e.name}</span>
-                  {sub && <span className="block text-[13px] text-gray-500 truncate">{sub}</span>}
+                  {sub && <span className="block text-[13px] text-gray-500">{sub}</span>}
+                  {/* 세트별 무게·횟수, 자세 교정 메모는 잘리지 않게 줄바꿈해서 보여준다 */}
+                  {e.memo.trim() && <span className="block mt-0.5 text-[13px] text-gray-500 break-keep">{e.memo.trim()}</span>}
                 </span>
                 {e.weight && (
                   <span className="text-xl font-bold text-gray-900 shrink-0">
@@ -570,11 +573,11 @@ export default function SessionForm({
 
         {memo.trim() && (
           <section className="px-5 pt-8 space-y-2.5">
-            <h2 className="text-xl font-bold text-gray-900">피드백</h2>
+            <h2 className="text-xl font-bold text-gray-900">메모</h2>
             <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
               {/* 메모의 "💪 운동 피드백" 같은 구분 줄은 화면에서만 이모지 없이 작은 제목으로 보여준다 (저장 내용은 그대로) */}
               {memo.trim().split("\n").map((line, i) => {
-                const heading = line.match(/^\s*(?:💪|🍎)\s*(.+피드백)\s*$/);
+                const heading = line.match(/^\s*(?:💪|🍎|📝)\s*(.+(?:피드백|메모))\s*$/);
                 return heading ? (
                   <span key={i} className={cn("block text-[13px] font-semibold text-gray-500", i > 0 && "pt-3")}>{heading[1]}</span>
                 ) : (

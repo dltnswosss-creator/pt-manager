@@ -1,7 +1,27 @@
 // 수업 녹음 화면(/sessions/record) ↔ 수업 기록 작성 화면(/sessions/new) 사이에서 쓰는 localStorage 키와 도우미.
 // 녹음한 문장은 서버에 보내지 않고 이 기기 브라우저에만 회원별로 보관한다.
 
-export type RecordingEntry = { id: string; text: string; at: string };
+export type RecordingEntry = {
+  id: string;
+  text: string;
+  at: string;       // 문장이 시작된 시각 (ISO)
+  speaker?: string; // 화자 번호 (Soniox 자동 구분, 녹음을 켤 때마다 새로 매겨짐)
+};
+
+// AI 분석·저장용 전사본: "10:23 [화자 1] 스쿼트 20킬로 12개" 형식으로 시각과 화자를 함께 남긴다
+export function formatTranscript(entries: RecordingEntry[]): string {
+  return entries
+    .filter((e) => e.text.trim())
+    .map((e) => {
+      const d = new Date(e.at);
+      const time = Number.isNaN(d.getTime())
+        ? ""
+        : `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} `;
+      const speaker = e.speaker ? `[화자 ${e.speaker}] ` : "";
+      return `${time}${speaker}${e.text.trim()}`;
+    })
+    .join("\n");
+}
 
 // 회원별 녹음 문장. 회원을 고르지 않고 녹음한 문장은 "none"에 두었다가 회원을 고르면 그 회원 쪽으로 옮긴다.
 // 해당 회원의 수업 기록을 저장하면 지운다.
