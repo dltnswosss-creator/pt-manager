@@ -113,6 +113,7 @@ export const SessionScalarFieldEnum = {
   notionPageId: 'notionPageId',
   notionUrl: 'notionUrl',
   transcript: 'transcript',
+  trainerNote: 'trainerNote',
   createdAt: 'createdAt'
 } as const
 

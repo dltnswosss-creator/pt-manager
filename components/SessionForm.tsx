@@ -9,9 +9,10 @@ import { maybeCompressVideo } from "@/lib/video";
 import { parseQuickInputWithFeedback } from "@/lib/quickInput";
 import NumberStepper from "@/components/NumberStepper";
 import { AI_HANDOFF_KEY, recordingKey } from "@/lib/sessionRecording";
+import NoteText from "@/components/NoteText";
 import {
   Plus, Trash2, Video, CheckCircle, Loader2, X,
-  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic,
+  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock,
 } from "lucide-react";
 
 type ExerciseRow = {
@@ -60,14 +61,20 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
     return { ...merged, expanded: hasSecondaryData(merged) };
   });
 
-// 녹음 분석 결과(AI) → 특이사항 메모 (빠른 입력과 같은 형식)
+// 녹음 분석 결과(AI) → 트레이너 전용 메모 (회원 특이사항, 다음 수업 제안). 노션·회원에게 공유되지 않는다
+const trainerNoteFromAnalysis = (result: SessionAnalysis): string => {
+  const sections: string[] = [];
+  const keyPoints = (result.keyPoints ?? []).map((k) => k.trim()).filter(Boolean);
+  if (keyPoints.length) sections.push(`수업 메모\n${keyPoints.map((k) => `- ${k}`).join("\n")}`);
+  const suggestions = (result.suggestions ?? []).map((k) => k.trim()).filter(Boolean);
+  if (suggestions.length) sections.push(`다음 수업 제안\n${suggestions.map((k) => `- ${k}`).join("\n")}`);
+  return sections.join("\n\n");
+};
+
+// 녹음 분석 결과(AI) → 회원에게 보내는 피드백 메모 (빠른 입력과 같은 형식, 노션 일지에 들어감)
 const memoFromAnalysis = (result: SessionAnalysis): string => {
   const sections: string[] = [];
   if (result.workoutFeedback?.trim()) sections.push(`💪 운동 피드백\n${result.workoutFeedback.trim()}`);
-  const keyPoints = (result.keyPoints ?? []).map((k) => k.trim()).filter(Boolean);
-  if (keyPoints.length) sections.push(`📝 수업 메모\n${keyPoints.map((k) => `- ${k}`).join("\n")}`);
-  const suggestions = (result.suggestions ?? []).map((k) => k.trim()).filter(Boolean);
-  if (suggestions.length) sections.push(`💡 다음 수업 제안\n${suggestions.map((k) => `- ${k}`).join("\n")}`);
   if (result.lifestyleFeedback?.trim()) sections.push(`🍎 영양&생활습관 피드백\n${result.lifestyleFeedback.trim()}`);
   return sections.join("\n\n");
 };
@@ -85,6 +92,8 @@ export default function SessionForm({
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [duration, setDuration] = useState("60");
   const [memo, setMemo] = useState("");
+  // 트레이너만 보는 메모: 노션 일지에 넣지 않는다
+  const [trainerNote, setTrainerNote] = useState("");
   const [transcript, setTranscript] = useState("");
   // 이 기록의 녹음 문장이 보관된 회원 (저장하면 그 녹음 문장을 지움). 녹음과 무관하면 undefined
   const [recordingSource, setRecordingSource] = useState<number | "" | undefined>(undefined);
@@ -139,12 +148,14 @@ export default function SessionForm({
         const rows = rowsFromAnalysis(handoff.analysis);
         setExercises(rows.length ? rows : [emptyExercise()]);
         setMemo(memoFromAnalysis(handoff.analysis));
+        setTrainerNote(trainerNoteFromAnalysis(handoff.analysis));
         setAiFilled(true);
       } else if (draft) {
         if (draft.clientId !== undefined) setClientId(draft.clientId);
         if (draft.date) setDate(draft.date);
         if (draft.duration !== undefined) setDuration(draft.duration);
         if (draft.memo !== undefined) setMemo(draft.memo);
+        if (typeof draft.trainerNote === "string") setTrainerNote(draft.trainerNote);
         if (typeof draft.transcript === "string") setTranscript(draft.transcript);
         if (draft.recordingSource !== undefined) setRecordingSource(draft.recordingSource);
         if (Array.isArray(draft.exercises) && draft.exercises.length) {
@@ -169,17 +180,17 @@ export default function SessionForm({
   // 작성 중인 내용을 자동 저장 (입력된 내용이 없으면 저장하지 않음)
   useEffect(() => {
     if (!draftLoadedRef.current || saved) return;
-    const isEmpty = !clientId && !memo.trim() && !transcript.trim() &&
+    const isEmpty = !clientId && !memo.trim() && !trainerNote.trim() && !transcript.trim() &&
       exercises.every((e) => !e.name.trim() && !e.sets && !e.reps && !e.weight && !e.memo.trim() && e.videoUrls.length === 0);
     try {
       if (isEmpty) {
         localStorage.removeItem(draftKey);
       } else {
         // 녹음 전사본도 함께 저장해 두어, 녹음 중 페이지가 새로고침되거나 브라우저가 꺼져도 복구할 수 있게 한다
-        localStorage.setItem(draftKey, JSON.stringify({ clientId, date, duration, memo, transcript, recordingSource, exercises }));
+        localStorage.setItem(draftKey, JSON.stringify({ clientId, date, duration, memo, trainerNote, transcript, recordingSource, exercises }));
       }
     } catch {}
-  }, [draftKey, clientId, date, duration, memo, transcript, recordingSource, exercises, saved]);
+  }, [draftKey, clientId, date, duration, memo, trainerNote, transcript, recordingSource, exercises, saved]);
 
   // 저장 완료 시 임시 기록 삭제
   useEffect(() => {
@@ -194,6 +205,7 @@ export default function SessionForm({
     setDate(todayLocal());
     setDuration("60");
     setMemo("");
+    setTrainerNote("");
     setTranscript("");
     setRecordingSource(undefined);
     setExercises([emptyExercise()]);
@@ -411,6 +423,7 @@ export default function SessionForm({
       sessionType: "individual",
       duration: duration ? Number(duration) : null,
       memo: memo || null,
+      trainerNote: trainerNote.trim() || null,
       transcript: transcript.trim() || null,
       exercises: exercises
         .filter((e) => e.name.trim())
@@ -573,19 +586,28 @@ export default function SessionForm({
           </button>
         </section>
 
+        {trainerNote.trim() && (
+          <section className="px-5 pt-8 space-y-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-xl font-bold text-gray-900">트레이너 메모</h2>
+              <span className="flex items-center gap-1 text-[13px] text-gray-500 shrink-0">
+                <Lock size={13} strokeWidth={2} /> 나만 보기
+              </span>
+            </div>
+            <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
+              <NoteText text={trainerNote} />
+            </button>
+          </section>
+        )}
+
         {memo.trim() && (
           <section className="px-5 pt-8 space-y-2.5">
-            <h2 className="text-xl font-bold text-gray-900">메모</h2>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="text-xl font-bold text-gray-900">회원 피드백</h2>
+              <span className="text-[13px] text-gray-500 shrink-0">노션 일지에 들어가요</span>
+            </div>
             <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
-              {/* 메모의 "💪 운동 피드백" 같은 구분 줄은 화면에서만 이모지 없이 작은 제목으로 보여준다 (저장 내용은 그대로) */}
-              {memo.trim().split("\n").map((line, i) => {
-                const heading = line.match(/^\s*(?:💪|🍎|📝|💡)\s*(.+(?:피드백|메모|제안))\s*$/);
-                return heading ? (
-                  <span key={i} className={cn("block text-[13px] font-semibold text-gray-500", i > 0 && "pt-3")}>{heading[1]}</span>
-                ) : (
-                  <span key={i} className="block text-[17px] leading-relaxed text-gray-800 break-keep min-h-[1em]">{line}</span>
-                );
-              })}
+              <NoteText text={memo} />
             </button>
           </section>
         )}
@@ -925,14 +947,33 @@ export default function SessionForm({
         </div>
       </div>
 
-      {/* 메모 */}
+      {/* 메모: 회원 피드백(노션 일지에 들어감) */}
       <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
-        <label className="text-sm font-semibold text-gray-700">특이사항 / 메모</label>
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="session-memo" className="text-sm font-semibold text-gray-700">회원 피드백</label>
+          <span className="text-xs text-gray-500">노션 일지에 들어가요</span>
+        </div>
         <textarea
+          id="session-memo"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
           className={cn(inputCls(), "h-24 resize-none")}
-          placeholder="오늘 수업 특이사항, 컨디션, 피드백 등"
+          placeholder="오늘 수업 피드백, 컨디션 등"
+        />
+      </div>
+
+      {/* 트레이너 전용 메모: 노션·회원에게 공유되지 않음 */}
+      <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="trainer-note" className="text-sm font-semibold text-gray-700">트레이너 메모</label>
+          <span className="flex items-center gap-1 text-xs text-gray-500"><Lock size={12} strokeWidth={2} /> 회원에게 공유되지 않아요</span>
+        </div>
+        <textarea
+          id="trainer-note"
+          value={trainerNote}
+          onChange={(e) => setTrainerNote(e.target.value)}
+          className={cn(inputCls(), "h-28 resize-none")}
+          placeholder="회원 특이사항, 다음 수업에 챙길 것"
         />
       </div>
 

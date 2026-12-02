@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, type BodyPart } from "@/lib/types";
 import { cn, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
-import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown } from "lucide-react";
+import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown, Lock } from "lucide-react";
 
 type ExerciseRow = {
   name: string; sets: string; reps: string; weight: string; unit: string; memo: string; isMain: boolean;
@@ -18,6 +18,7 @@ type Session = {
   date: string;
   duration: number | null;
   memo: string | null;
+  trainerNote?: string | null;
   exercises: { name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; isMain: boolean; bodyParts: string[]; videoUrls: string[] }[];
 };
 
@@ -27,6 +28,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
   const [date, setDate] = useState(session.date);
   const [duration, setDuration] = useState(session.duration?.toString() ?? "60");
   const [memo, setMemo] = useState(session.memo ?? "");
+  const [trainerNote, setTrainerNote] = useState(session.trainerNote ?? "");
   const [exercises, setExercises] = useState<ExerciseRow[]>(
     session.exercises.length > 0
       ? session.exercises.map((e) => ({
@@ -122,6 +124,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
       date,
       duration: duration ? Number(duration) : null,
       memo: memo || null,
+      trainerNote: trainerNote.trim() || null,
       exercises: exercises.filter((e) => e.name.trim()).map((e) => ({
         name: e.name,
         sets: e.sets ? Number(e.sets) : null,
@@ -312,10 +315,23 @@ export default function SessionEditForm({ session }: { session: Session }) {
       </div>
 
       <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
-        <label className="text-sm font-semibold text-gray-700">특이사항 / 메모</label>
-        <textarea value={memo} onChange={(e) => setMemo(e.target.value)}
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="edit-memo" className="text-sm font-semibold text-gray-700">회원 피드백</label>
+          <span className="text-xs text-gray-500">노션 일지에 들어가요</span>
+        </div>
+        <textarea id="edit-memo" value={memo} onChange={(e) => setMemo(e.target.value)}
           className={cn(inputCls(), "h-24 resize-none")}
-          placeholder="수업 중 특이사항, 컨디션, 피드백 등" />
+          placeholder="오늘 수업 피드백, 컨디션 등" />
+      </div>
+
+      <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="edit-trainer-note" className="text-sm font-semibold text-gray-700">트레이너 메모</label>
+          <span className="flex items-center gap-1 text-xs text-gray-500"><Lock size={12} strokeWidth={2} /> 회원에게 공유되지 않아요</span>
+        </div>
+        <textarea id="edit-trainer-note" value={trainerNote} onChange={(e) => setTrainerNote(e.target.value)}
+          className={cn(inputCls(), "h-28 resize-none")}
+          placeholder="회원 특이사항, 다음 수업에 챙길 것" />
       </div>
 
       <div className="flex gap-3">

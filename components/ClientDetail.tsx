@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { Fragment, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -10,7 +10,8 @@ import {
 } from "@/lib/types";
 import { calcAge, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList } from "lucide-react";
+import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList, Lock } from "lucide-react";
+import NoteText from "@/components/NoteText";
 import SessionExportButton from "@/components/SessionExportButton";
 import NotionShareButton from "@/components/NotionShareButton";
 import ExerciseVideoUpload from "@/components/ExerciseVideoUpload";
@@ -18,7 +19,7 @@ import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
 
 type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
-type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; notionUrl: string | null; exercises: Exercise[] };
+type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
 type MenstrualCycle = { lastStartDate: string; cycleLength: number; periodLength: number; memo: string | null } | null;
 type InBodyRecord = { id: number; date: string; weight: number | null; skeletalMuscleMass: number | null; bodyFatMass: number | null; bodyFatPercent: number | null; bmr: number | null };
 type Client = {
@@ -309,52 +310,60 @@ export default function ClientDetail({ client }: { client: Client }) {
                           <table className="w-full text-sm">
                             <thead>
                               <tr className="text-xs text-gray-400">
-                                <th className="text-left pb-2 font-medium w-8">#</th>
-                                <th className="text-left pb-2 font-medium">운동명</th>
-                                <th className="text-left pb-2 font-medium">세트</th>
-                                <th className="text-left pb-2 font-medium">횟수</th>
-                                <th className="text-left pb-2 font-medium">중량</th>
-                                <th className="text-left pb-2 font-medium">메모</th>
+                                <th className="text-left pb-2 pr-2 font-medium w-6">#</th>
+                                <th className="text-left pb-2 pr-3 font-medium whitespace-nowrap">운동명</th>
+                                <th className="text-left pb-2 pr-3 font-medium whitespace-nowrap">세트</th>
+                                <th className="text-left pb-2 pr-3 font-medium whitespace-nowrap">횟수</th>
+                                <th className="text-left pb-2 pr-3 font-medium whitespace-nowrap">중량</th>
+                                <th className="text-left pb-2 font-medium whitespace-nowrap">메모</th>
                               </tr>
                             </thead>
                             <tbody>
                               {s.exercises.map((e, i) => (
-                                <>
-                                  <tr key={e.id} className="border-t border-gray-50">
-                                    <td className="py-1.5 text-gray-300 text-xs">{i + 1}</td>
-                                    <td className="py-1.5 font-medium text-gray-900">
+                                <Fragment key={e.id}>
+                                  <tr className="border-t border-gray-50">
+                                    <td className="py-1.5 pr-2 text-gray-400 text-xs">{i + 1}</td>
+                                    <td className="py-1.5 pr-3 font-medium text-gray-900 whitespace-nowrap">
                                       {e.name}
                                       {e.bodyParts.length > 0 && (
                                         <span className="ml-1.5 inline-flex gap-1">
                                           {e.bodyParts.map((p) => (
-                                            <span key={p} className="text-[10px] font-normal px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-500">
+                                            <span key={p} className="text-[10px] font-normal px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-500 whitespace-nowrap">
                                               {BODY_PART_LABELS[p as BodyPart] ?? p}
                                             </span>
                                           ))}
                                         </span>
                                       )}
                                     </td>
-                                    <td className="py-1.5 text-gray-600">{e.sets ?? "-"}</td>
-                                    <td className="py-1.5 text-gray-600">{e.reps ?? "-"}</td>
-                                    <td className="py-1.5 text-gray-600">{e.weight ? `${e.weight}${e.unit}` : "-"}</td>
-                                    <td className="py-1.5 text-gray-400 text-xs">{e.memo ?? ""}</td>
+                                    <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.sets ?? "-"}</td>
+                                    <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.reps ?? "-"}</td>
+                                    <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.weight ? `${e.weight}${e.unit}` : "-"}</td>
+                                    <td className="py-1.5 text-gray-500 text-xs min-w-[8rem] break-keep">{e.memo ?? ""}</td>
                                   </tr>
-                                  <tr key={`${e.id}-video`} className="border-t-0">
+                                  <tr className="border-t-0">
                                     <td />
                                     <td colSpan={5} className="pb-2">
                                       <ExerciseVideoUpload exerciseId={e.id} initialVideoUrls={e.videoUrls ?? []} />
                                     </td>
                                   </tr>
-                                </>
+                                </Fragment>
                               ))}
                             </tbody>
                           </table>
                         </div>
                       )}
+                      {s.trainerNote && (
+                        <div className="bg-white rounded-xl px-4 py-3 space-y-0.5">
+                          <p className="flex items-center gap-1 text-xs font-semibold text-gray-500 mb-1">
+                            <Lock size={12} strokeWidth={2} /> 트레이너 메모
+                          </p>
+                          <NoteText text={s.trainerNote} size="sm" />
+                        </div>
+                      )}
                       {s.memo && (
-                        <div className="bg-white rounded-xl px-4 py-3">
-                          <p className="text-xs font-medium text-gray-500 mb-1">특이사항</p>
-                          <p className="text-sm text-gray-700 whitespace-pre-wrap">{s.memo}</p>
+                        <div className="bg-white rounded-xl px-4 py-3 space-y-0.5">
+                          <p className="text-xs font-semibold text-gray-500 mb-1">회원 피드백</p>
+                          <NoteText text={s.memo} size="sm" />
                         </div>
                       )}
                     </div>

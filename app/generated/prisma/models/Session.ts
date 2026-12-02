@@ -48,6 +48,7 @@ export type SessionMinAggregateOutputType = {
   notionPageId: string | null
   notionUrl: string | null
   transcript: string | null
+  trainerNote: string | null
   createdAt: Date | null
 }
 
@@ -61,6 +62,7 @@ export type SessionMaxAggregateOutputType = {
   notionPageId: string | null
   notionUrl: string | null
   transcript: string | null
+  trainerNote: string | null
   createdAt: Date | null
 }
 
@@ -74,6 +76,7 @@ export type SessionCountAggregateOutputType = {
   notionPageId: number
   notionUrl: number
   transcript: number
+  trainerNote: number
   createdAt: number
   _all: number
 }
@@ -101,6 +104,7 @@ export type SessionMinAggregateInputType = {
   notionPageId?: true
   notionUrl?: true
   transcript?: true
+  trainerNote?: true
   createdAt?: true
 }
 
@@ -114,6 +118,7 @@ export type SessionMaxAggregateInputType = {
   notionPageId?: true
   notionUrl?: true
   transcript?: true
+  trainerNote?: true
   createdAt?: true
 }
 
@@ -127,6 +132,7 @@ export type SessionCountAggregateInputType = {
   notionPageId?: true
   notionUrl?: true
   transcript?: true
+  trainerNote?: true
   createdAt?: true
   _all?: true
 }
@@ -227,6 +233,7 @@ export type SessionGroupByOutputType = {
   notionPageId: string | null
   notionUrl: string | null
   transcript: string | null
+  trainerNote: string | null
   createdAt: Date
   _count: SessionCountAggregateOutputType | null
   _avg: SessionAvgAggregateOutputType | null
@@ -263,6 +270,7 @@ export type SessionWhereInput = {
   notionPageId?: Prisma.StringNullableFilter<"Session"> | string | null
   notionUrl?: Prisma.StringNullableFilter<"Session"> | string | null
   transcript?: Prisma.StringNullableFilter<"Session"> | string | null
+  trainerNote?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
   exercises?: Prisma.ExerciseListRelationFilter
@@ -278,6 +286,7 @@ export type SessionOrderByWithRelationInput = {
   notionPageId?: Prisma.SortOrderInput | Prisma.SortOrder
   notionUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   transcript?: Prisma.SortOrderInput | Prisma.SortOrder
+  trainerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   client?: Prisma.ClientOrderByWithRelationInput
   exercises?: Prisma.ExerciseOrderByRelationAggregateInput
@@ -296,6 +305,7 @@ export type SessionWhereUniqueInput = Prisma.AtLeast<{
   notionPageId?: Prisma.StringNullableFilter<"Session"> | string | null
   notionUrl?: Prisma.StringNullableFilter<"Session"> | string | null
   transcript?: Prisma.StringNullableFilter<"Session"> | string | null
+  trainerNote?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
   exercises?: Prisma.ExerciseListRelationFilter
@@ -311,6 +321,7 @@ export type SessionOrderByWithAggregationInput = {
   notionPageId?: Prisma.SortOrderInput | Prisma.SortOrder
   notionUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   transcript?: Prisma.SortOrderInput | Prisma.SortOrder
+  trainerNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SessionCountOrderByAggregateInput
   _avg?: Prisma.SessionAvgOrderByAggregateInput
@@ -332,6 +343,7 @@ export type SessionScalarWhereWithAggregatesInput = {
   notionPageId?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
   notionUrl?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
   transcript?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
+  trainerNote?: Prisma.StringNullableWithAggregatesFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Session"> | Date | string
 }
 
@@ -343,6 +355,7 @@ export type SessionCreateInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutSessionsInput
   exercises?: Prisma.ExerciseCreateNestedManyWithoutSessionInput
@@ -358,6 +371,7 @@ export type SessionUncheckedCreateInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
   exercises?: Prisma.ExerciseUncheckedCreateNestedManyWithoutSessionInput
 }
@@ -370,6 +384,7 @@ export type SessionUpdateInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutSessionsNestedInput
   exercises?: Prisma.ExerciseUpdateManyWithoutSessionNestedInput
@@ -385,6 +400,7 @@ export type SessionUncheckedUpdateInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exercises?: Prisma.ExerciseUncheckedUpdateManyWithoutSessionNestedInput
 }
@@ -399,6 +415,7 @@ export type SessionCreateManyInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
 }
 
@@ -410,6 +427,7 @@ export type SessionUpdateManyMutationInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -423,6 +441,7 @@ export type SessionUncheckedUpdateManyInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -446,6 +465,7 @@ export type SessionCountOrderByAggregateInput = {
   notionPageId?: Prisma.SortOrder
   notionUrl?: Prisma.SortOrder
   transcript?: Prisma.SortOrder
+  trainerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -465,6 +485,7 @@ export type SessionMaxOrderByAggregateInput = {
   notionPageId?: Prisma.SortOrder
   notionUrl?: Prisma.SortOrder
   transcript?: Prisma.SortOrder
+  trainerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -478,6 +499,7 @@ export type SessionMinOrderByAggregateInput = {
   notionPageId?: Prisma.SortOrder
   notionUrl?: Prisma.SortOrder
   transcript?: Prisma.SortOrder
+  trainerNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -556,6 +578,7 @@ export type SessionCreateWithoutClientInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
   exercises?: Prisma.ExerciseCreateNestedManyWithoutSessionInput
 }
@@ -569,6 +592,7 @@ export type SessionUncheckedCreateWithoutClientInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
   exercises?: Prisma.ExerciseUncheckedCreateNestedManyWithoutSessionInput
 }
@@ -612,6 +636,7 @@ export type SessionScalarWhereInput = {
   notionPageId?: Prisma.StringNullableFilter<"Session"> | string | null
   notionUrl?: Prisma.StringNullableFilter<"Session"> | string | null
   transcript?: Prisma.StringNullableFilter<"Session"> | string | null
+  trainerNote?: Prisma.StringNullableFilter<"Session"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Session"> | Date | string
 }
 
@@ -623,6 +648,7 @@ export type SessionCreateWithoutExercisesInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutSessionsInput
 }
@@ -637,6 +663,7 @@ export type SessionUncheckedCreateWithoutExercisesInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
 }
 
@@ -664,6 +691,7 @@ export type SessionUpdateWithoutExercisesInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutSessionsNestedInput
 }
@@ -678,6 +706,7 @@ export type SessionUncheckedUpdateWithoutExercisesInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -690,6 +719,7 @@ export type SessionCreateManyClientInput = {
   notionPageId?: string | null
   notionUrl?: string | null
   transcript?: string | null
+  trainerNote?: string | null
   createdAt?: Date | string
 }
 
@@ -701,6 +731,7 @@ export type SessionUpdateWithoutClientInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exercises?: Prisma.ExerciseUpdateManyWithoutSessionNestedInput
 }
@@ -714,6 +745,7 @@ export type SessionUncheckedUpdateWithoutClientInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   exercises?: Prisma.ExerciseUncheckedUpdateManyWithoutSessionNestedInput
 }
@@ -727,6 +759,7 @@ export type SessionUncheckedUpdateManyWithoutClientInput = {
   notionPageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notionUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   transcript?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trainerNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -771,6 +804,7 @@ export type SessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   notionPageId?: boolean
   notionUrl?: boolean
   transcript?: boolean
+  trainerNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
   exercises?: boolean | Prisma.Session$exercisesArgs<ExtArgs>
@@ -787,6 +821,7 @@ export type SessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   notionPageId?: boolean
   notionUrl?: boolean
   transcript?: boolean
+  trainerNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["session"]>
@@ -801,6 +836,7 @@ export type SessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   notionPageId?: boolean
   notionUrl?: boolean
   transcript?: boolean
+  trainerNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["session"]>
@@ -815,10 +851,11 @@ export type SessionSelectScalar = {
   notionPageId?: boolean
   notionUrl?: boolean
   transcript?: boolean
+  trainerNote?: boolean
   createdAt?: boolean
 }
 
-export type SessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "date" | "sessionType" | "duration" | "memo" | "notionPageId" | "notionUrl" | "transcript" | "createdAt", ExtArgs["result"]["session"]>
+export type SessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "date" | "sessionType" | "duration" | "memo" | "notionPageId" | "notionUrl" | "transcript" | "trainerNote" | "createdAt", ExtArgs["result"]["session"]>
 export type SessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
   exercises?: boolean | Prisma.Session$exercisesArgs<ExtArgs>
@@ -847,6 +884,7 @@ export type $SessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     notionPageId: string | null
     notionUrl: string | null
     transcript: string | null
+    trainerNote: string | null
     createdAt: Date
   }, ExtArgs["result"]["session"]>
   composites: {}
@@ -1282,6 +1320,7 @@ export interface SessionFieldRefs {
   readonly notionPageId: Prisma.FieldRef<"Session", 'String'>
   readonly notionUrl: Prisma.FieldRef<"Session", 'String'>
   readonly transcript: Prisma.FieldRef<"Session", 'String'>
+  readonly trainerNote: Prisma.FieldRef<"Session", 'String'>
   readonly createdAt: Prisma.FieldRef<"Session", 'DateTime'>
 }
     
