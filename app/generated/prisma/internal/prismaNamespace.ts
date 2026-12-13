@@ -403,6 +403,7 @@ export const ModelName = {
   MenstrualCycle: 'MenstrualCycle',
   MonthlyGoal: 'MonthlyGoal',
   InBodyRecord: 'InBodyRecord',
+  WorkoutPlan: 'WorkoutPlan',
   Location: 'Location',
   Schedule: 'Schedule'
 } as const
@@ -420,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "location" | "schedule"
+    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "location" | "schedule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -868,6 +869,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WorkoutPlan: {
+      payload: Prisma.$WorkoutPlanPayload<ExtArgs>
+      fields: Prisma.WorkoutPlanFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WorkoutPlanFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WorkoutPlanFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        findFirst: {
+          args: Prisma.WorkoutPlanFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WorkoutPlanFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        findMany: {
+          args: Prisma.WorkoutPlanFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>[]
+        }
+        create: {
+          args: Prisma.WorkoutPlanCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        createMany: {
+          args: Prisma.WorkoutPlanCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WorkoutPlanCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>[]
+        }
+        delete: {
+          args: Prisma.WorkoutPlanDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        update: {
+          args: Prisma.WorkoutPlanUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        deleteMany: {
+          args: Prisma.WorkoutPlanDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WorkoutPlanUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WorkoutPlanUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>[]
+        }
+        upsert: {
+          args: Prisma.WorkoutPlanUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WorkoutPlanPayload>
+        }
+        aggregate: {
+          args: Prisma.WorkoutPlanAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWorkoutPlan>
+        }
+        groupBy: {
+          args: Prisma.WorkoutPlanGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutPlanGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WorkoutPlanCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WorkoutPlanCountAggregateOutputType> | number
+        }
+      }
+    }
     Location: {
       payload: Prisma.$LocationPayload<ExtArgs>
       fields: Prisma.LocationFieldRefs
@@ -1162,6 +1237,18 @@ export const InBodyRecordScalarFieldEnum = {
 export type InBodyRecordScalarFieldEnum = (typeof InBodyRecordScalarFieldEnum)[keyof typeof InBodyRecordScalarFieldEnum]
 
 
+export const WorkoutPlanScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  date: 'date',
+  exercises: 'exercises',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
 export const LocationScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1199,6 +1286,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -1213,6 +1307,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -1281,6 +1384,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 /**
@@ -1440,6 +1557,7 @@ export type GlobalOmitConfig = {
   menstrualCycle?: Prisma.MenstrualCycleOmit
   monthlyGoal?: Prisma.MonthlyGoalOmit
   inBodyRecord?: Prisma.InBodyRecordOmit
+  workoutPlan?: Prisma.WorkoutPlanOmit
   location?: Prisma.LocationOmit
   schedule?: Prisma.ScheduleOmit
 }

@@ -72,6 +72,11 @@ export type MonthlyGoal = Prisma.MonthlyGoalModel
  */
 export type InBodyRecord = Prisma.InBodyRecordModel
 /**
+ * Model WorkoutPlan
+ * 
+ */
+export type WorkoutPlan = Prisma.WorkoutPlanModel
+/**
  * Model Location
  * 
  */

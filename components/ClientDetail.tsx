@@ -6,8 +6,9 @@ import Link from "next/link";
 import {
   getMenstrualPhase, PHASE_LABELS, PHASE_COLORS, PHASE_GUIDE,
   EXERCISE_LEVEL_LABELS, PAIN_INTENSITY_LABELS, PAIN_INTENSITY_COLORS,
-  BODY_PART_LABELS, BODY_PART_ORDER, type PainArea, type MenstrualPhase, type BodyPart,
+  BODY_PART_LABELS, BODY_PART_ORDER, COMMON_EXERCISES, type PainArea, type MenstrualPhase, type BodyPart,
 } from "@/lib/types";
+import type { QuickExerciseInput } from "@/lib/quickInput";
 import { calcAge, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList, Lock } from "lucide-react";
@@ -17,17 +18,19 @@ import NotionShareButton from "@/components/NotionShareButton";
 import ExerciseVideoUpload from "@/components/ExerciseVideoUpload";
 import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
+import WorkoutPlanPanel from "@/components/WorkoutPlanPanel";
 
 type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
 type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
 type MenstrualCycle = { lastStartDate: string; cycleLength: number; periodLength: number; memo: string | null } | null;
 type InBodyRecord = { id: number; date: string; weight: number | null; skeletalMuscleMass: number | null; bodyFatMass: number | null; bodyFatPercent: number | null; bmr: number | null };
+type WorkoutPlan = { id: number; date: string; exercises: QuickExerciseInput[] };
 type Client = {
   id: number; name: string; gender: string; birthDate: string | null; phone: string | null; email: string | null;
   job: string | null; startDate: string | null; goal: string | null; exerciseLevel: string | null;
   exerciseHistory: string | null; medicalHistory: string | null; painAreas: string | null; medications: string | null;
   mealCount: number | null; mealPattern: string | null; sleepHours: number | null; memo: string | null;
-  sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[];
+  sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[]; workoutPlans: WorkoutPlan[];
 };
 
 export default function ClientDetail({ client }: { client: Client }) {
@@ -53,6 +56,11 @@ export default function ClientDetail({ client }: { client: Client }) {
       .map(([name, points]) => ({ name, points, bodyParts: Array.from(partsMap.get(name) ?? []) as BodyPart[] }))
       .sort((a, b) => b.points.length - a.points.length);
   }, [client.sessions]);
+
+  const knownExercises = useMemo(
+    () => [...new Set([...exerciseHistory.map((h) => h.name), ...COMMON_EXERCISES])],
+    [exerciseHistory]
+  );
 
   const BIG3_KEYWORDS = ["스쿼트", "데드리프트", "벤치프레스"];
   const isBig3 = (name: string) => BIG3_KEYWORDS.some((k) => name.includes(k));
@@ -246,6 +254,8 @@ export default function ClientDetail({ client }: { client: Client }) {
       {/* 수업 기록 탭 */}
       {tab === "수업 기록" && (
         <div className="space-y-4">
+          <WorkoutPlanPanel clientId={client.id} plans={client.workoutPlans} knownExercises={knownExercises} />
+
           <div className="flex justify-end">
             <Link
               href={`/sessions/new?clientId=${client.id}`}

@@ -6,9 +6,10 @@ import Link from "next/link";
 import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, type BodyPart, type SessionAnalysis } from "@/lib/types";
 import { cn, uploadWithProgress, todayLocal } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
-import { parseQuickInputWithFeedback } from "@/lib/quickInput";
+import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quickInput";
 import NumberStepper from "@/components/NumberStepper";
-import { AI_HANDOFF_KEY, recordingKey } from "@/lib/sessionRecording";
+import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
+import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
 import NoteText from "@/components/NoteText";
 import {
   Plus, Trash2, Video, CheckCircle, Loader2, X,
@@ -61,6 +62,21 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
     return { ...merged, expanded: hasSecondaryData(merged) };
   });
 
+// 녹음 중 찍은 영상(운동명 직접 선택)을 같은 이름의 운동 카드에 합친다. 매칭되는 운동이 없으면 새 카드로 추가.
+const mergeVideosIntoRows = (rows: ExerciseRow[], videos: PendingVideo[]): ExerciseRow[] => {
+  const norm = (s: string) => s.trim().toLowerCase();
+  const result = rows.map((r) => ({ ...r }));
+  for (const v of videos) {
+    const idx = result.findIndex((r) => norm(r.name) === norm(v.exerciseName));
+    if (idx !== -1) {
+      result[idx] = { ...result[idx], videoUrls: [...result[idx].videoUrls, v.url], expanded: true };
+    } else {
+      result.push({ ...emptyExercise(), name: v.exerciseName, videoUrls: [v.url], expanded: true });
+    }
+  }
+  return result;
+};
+
 // 녹음 분석 결과(AI) → 트레이너 전용 메모 (회원 특이사항, 다음 수업 제안). 노션·회원에게 공유되지 않는다
 const trainerNoteFromAnalysis = (result: SessionAnalysis): string => {
   const sections: string[] = [];
@@ -100,6 +116,8 @@ export default function SessionForm({
   const [exercises, setExercises] = useState<ExerciseRow[]>([emptyExercise()]);
   const [suggestion, setSuggestion] = useState<{ idx: number; results: SuggestionItem[] } | null>(null);
   const [clientHistory, setClientHistory] = useState<Map<string, ClientHistoryEntry>>(new Map());
+  // 수업 전에 미리 적어둔 그날 계획 (회원+날짜 기준). 있으면 AI 기록 결과와 비교해 보여준다.
+  const [plan, setPlan] = useState<QuickExerciseInput[] | null>(null);
   const [saved, setSaved] = useState(false);
   const [notionUrl, setNotionUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -123,7 +141,7 @@ export default function SessionForm({
     if (draftLoadedRef.current) return;
     // 서버(UTC)에서 렌더링한 초기 날짜를 브라우저 기준 오늘로 맞춘다 (임시 저장된 날짜가 있으면 아래에서 덮어씀)
     setDate(todayLocal());
-    let handoff: { clientId: number | null; recordingClientId?: number | null; transcript: string; analysis: SessionAnalysis } | null = null;
+    let handoff: { clientId: number | null; recordingClientId?: number | null; transcript: string; analysis: SessionAnalysis; videos?: PendingVideo[] } | null = null;
     try {
       const rawHandoff = localStorage.getItem(AI_HANDOFF_KEY);
       if (rawHandoff) {
@@ -146,7 +164,8 @@ export default function SessionForm({
         setTranscript(handoff.transcript);
         setRecordingSource(handoff.recordingClientId ?? "");
         const rows = rowsFromAnalysis(handoff.analysis);
-        setExercises(rows.length ? rows : [emptyExercise()]);
+        const mergedRows = handoff.videos?.length ? mergeVideosIntoRows(rows, handoff.videos) : rows;
+        setExercises(mergedRows.length ? mergedRows : [emptyExercise()]);
         setMemo(memoFromAnalysis(handoff.analysis));
         setTrainerNote(trainerNoteFromAnalysis(handoff.analysis));
         setAiFilled(true);
@@ -259,6 +278,23 @@ export default function SessionForm({
     })();
     return () => { cancelled = true; };
   }, [clientId]);
+
+  // 이 회원+날짜로 미리 적어둔 계획이 있으면 불러온다 (계획 대비 실제 수행 비교용)
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!clientId || !date) { setPlan(null); return; }
+      try {
+        const res = await fetch(`/api/clients/${clientId}/plan?date=${date}`);
+        const data = await res.json();
+        if (cancelled) return;
+        setPlan(Array.isArray(data?.exercises) ? data.exercises : null);
+      } catch {
+        if (!cancelled) setPlan(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [clientId, date]);
 
   const buildSuggestions = (query: string): SuggestionItem[] => {
     const q = query.toLowerCase();
@@ -448,9 +484,12 @@ export default function SessionForm({
       const data = await res.json();
       setNotionUrl(data.notionUrl ?? null);
       setSaved(true);
-      // 녹음 화면에 보관된 그 회원의 문장들도 이 기록으로 확정됐으므로 비운다
+      // 녹음 화면에 보관된 그 회원의 문장/영상들도 이 기록으로 확정됐으므로 비운다
       if (recordingSource !== undefined) {
-        try { localStorage.removeItem(recordingKey(recordingSource)); } catch {}
+        try {
+          localStorage.removeItem(recordingKey(recordingSource));
+          localStorage.removeItem(videoKey(recordingSource));
+        } catch {}
       }
     }
     setLoading(false);
@@ -465,6 +504,19 @@ export default function SessionForm({
 
   const clientName = clients.find((c) => c.id === clientId)?.name;
   const filledExercises = exercises.filter((e) => e.name.trim());
+
+  // 계획 대비 실제 수행 비교: 이름 기준으로 "계획대로" / "추가" / "계획했지만 안 함"
+  const normName = (s: string) => s.trim().toLowerCase();
+  const planNames = plan ? new Set(plan.map((e) => normName(e.name))) : null;
+  const missingFromPlan = plan
+    ? plan.filter((e) => !filledExercises.some((x) => normName(x.name) === normName(e.name)))
+    : [];
+
+  // 보이스로 받은 피드백은 회원 피드백(memo)·트레이너 메모(trainerNote)에 각각 반영
+  const applyFeedbackResult = (memoText: string, trainerNoteText: string) => {
+    if (memoText) setMemo(memoText);
+    if (trainerNoteText) setTrainerNote(trainerNoteText);
+  };
 
   // 저장 완료 화면
   if (saved) {
@@ -564,7 +616,17 @@ export default function SessionForm({
             return (
               <button key={i} type="button" onClick={() => setEditFull(true)} className="press w-full flex items-center gap-3 py-3.5 text-left">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-semibold text-gray-900">{e.name}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="block text-[17px] font-semibold text-gray-900 truncate">{e.name}</span>
+                    {planNames && (
+                      <span className={cn(
+                        "shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-medium",
+                        planNames.has(normName(e.name)) ? "bg-indigo-50 text-indigo-500" : "bg-emerald-50 text-emerald-600"
+                      )}>
+                        {planNames.has(normName(e.name)) ? "계획대로" : "추가"}
+                      </span>
+                    )}
+                  </span>
                   {sub && <span className="block text-[13px] text-gray-500">{sub}</span>}
                   {/* 세트별 무게·횟수, 자세 교정 메모는 잘리지 않게 줄바꿈해서 보여준다 */}
                   {e.memo.trim() && <span className="block mt-0.5 text-[13px] text-gray-500 break-keep">{e.memo.trim()}</span>}
@@ -586,31 +648,38 @@ export default function SessionForm({
           </button>
         </section>
 
-        {trainerNote.trim() && (
-          <section className="px-5 pt-8 space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-xl font-bold text-gray-900">트레이너 메모</h2>
-              <span className="flex items-center gap-1 text-[13px] text-gray-500 shrink-0">
-                <Lock size={13} strokeWidth={2} /> 나만 보기
-              </span>
+        {missingFromPlan.length > 0 && (
+          <section className="px-5 pt-4">
+            <div className="rounded-2xl bg-amber-50 px-4 py-3 space-y-0.5">
+              <p className="text-xs font-semibold text-amber-700">계획했지만 안 한 운동</p>
+              <p className="text-sm text-amber-700">{missingFromPlan.map((e) => e.name).join(" · ")}</p>
             </div>
-            <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
-              <NoteText text={trainerNote} />
-            </button>
           </section>
         )}
 
-        {memo.trim() && (
-          <section className="px-5 pt-8 space-y-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="text-xl font-bold text-gray-900">회원 피드백</h2>
-              <span className="text-[13px] text-gray-500 shrink-0">노션 일지에 들어가요</span>
-            </div>
+        <section className="px-5 pt-8 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl font-bold text-gray-900">피드백</h2>
+            <FeedbackRecorderButton hasExisting={!!memo.trim() || !!trainerNote.trim()} onResult={applyFeedbackResult} />
+          </div>
+          {trainerNote.trim() && (
             <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
+              <span className="flex items-center gap-1 text-[13px] font-semibold text-gray-500">
+                <Lock size={13} strokeWidth={2} /> 트레이너 메모 · 나만 보기
+              </span>
+              <NoteText text={trainerNote} />
+            </button>
+          )}
+          {memo.trim() && (
+            <button type="button" onClick={() => setEditFull(true)} className="block w-full text-left space-y-1">
+              <span className="text-[13px] font-semibold text-gray-500">회원 피드백 · 노션 일지에 들어가요</span>
               <NoteText text={memo} />
             </button>
-          </section>
-        )}
+          )}
+          {!trainerNote.trim() && !memo.trim() && (
+            <p className="text-[15px] text-gray-400">녹음에서 피드백을 찾지 못했어요. 보이스로 추가할 수 있어요.</p>
+          )}
+        </section>
 
         <div className="h-32" />
         <div className="fixed left-0 right-0 lg:left-60 bottom-0 z-20 bg-white px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]">
@@ -949,9 +1018,12 @@ export default function SessionForm({
 
       {/* 메모: 회원 피드백(노션 일지에 들어감) */}
       <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor="session-memo" className="text-sm font-semibold text-gray-700">회원 피드백</label>
-          <span className="text-xs text-gray-500">노션 일지에 들어가요</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <label htmlFor="session-memo" className="text-sm font-semibold text-gray-700">회원 피드백</label>
+            <span className="text-xs text-gray-500">노션 일지에 들어가요</span>
+          </div>
+          <FeedbackRecorderButton hasExisting={!!memo.trim() || !!trainerNote.trim()} onResult={applyFeedbackResult} />
         </div>
         <textarea
           id="session-memo"

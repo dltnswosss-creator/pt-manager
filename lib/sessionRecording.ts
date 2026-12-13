@@ -34,6 +34,30 @@ export const LEGACY_RECORDING_KEY = "pt-manager:session-recording";
 // "AI 기록 작성" 결과를 수업 기록 작성 화면으로 넘기는 1회용 값. 작성 화면이 읽은 뒤 바로 지운다.
 export const AI_HANDOFF_KEY = "pt-manager:session-ai-handoff";
 
+// 녹음 중 그 자리에서 찍은 영상. 찍기 전에 트레이너가 운동명을 직접 고르고, 그 이름으로 저장해 둔다.
+// 수업 기록 작성 화면으로 넘어갈 때 같은 이름의 운동 카드에 자동으로 붙는다.
+export type PendingVideo = { id: string; exerciseName: string; url: string; at: string };
+
+export const videoKey = (clientId: number | "" | null | undefined) =>
+  `pt-manager:session-videos:${clientId ? clientId : "none"}`;
+
+export function loadVideos(clientId: number | "" | null | undefined): PendingVideo[] {
+  try {
+    const raw = localStorage.getItem(videoKey(clientId));
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveVideos(clientId: number | "" | null | undefined, videos: PendingVideo[]) {
+  try {
+    if (videos.length === 0) localStorage.removeItem(videoKey(clientId));
+    else localStorage.setItem(videoKey(clientId), JSON.stringify(videos));
+  } catch {}
+}
+
 export function loadRecording(clientId: number | "" | null | undefined): RecordingEntry[] {
   try {
     const raw = localStorage.getItem(recordingKey(clientId));

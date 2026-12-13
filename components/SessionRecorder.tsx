@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SonioxClient, Recording, RealtimeResult } from "@soniox/client";
-import { ChevronLeft, ChevronDown, Mic, Loader2 } from "lucide-react";
-import { cn, todayLocal } from "@/lib/utils";
+import { ChevronLeft, ChevronDown, Mic, Loader2, Video, X, CheckCircle } from "lucide-react";
+import { cn, todayLocal, uploadWithProgress } from "@/lib/utils";
+import { maybeCompressVideo } from "@/lib/video";
 import { COMMON_EXERCISES, type SessionAnalysis } from "@/lib/types";
 import {
   AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, formatTranscript, type RecordingEntry,
+  loadVideos, saveVideos, type PendingVideo,
 } from "@/lib/sessionRecording";
 
 // 수업 녹음 화면: 버튼을 한 번 누르면 녹음이 켜지고 다시 누르면 꺼진다. 말한 문장이 목록에 쌓인다.
@@ -74,11 +76,21 @@ export default function SessionRecorder({
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [history, setHistory] = useState<string[]>([]);
+  // 녹음 중 그 자리에서 찍는 영상 (찍기 전에 운동명을 직접 고름)
+  const [videos, setVideos] = useState<PendingVideo[]>([]);
+  const [videoPickerOpen, setVideoPickerOpen] = useState(false);
+  const [videoQuery, setVideoQuery] = useState("");
+  const [pendingVideoName, setPendingVideoName] = useState<string | null>(null);
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoStage, setVideoStage] = useState<"compressing" | "uploading">("uploading");
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [videoError, setVideoError] = useState<string | null>(null);
 
   const clientRef = useRef<SonioxClient | null>(null);
   const activeRef = useRef<{ rec: Recording; startedAt: number } | null>(null);
   const loadedRef = useRef(false);
   const listEndRef = useRef<HTMLDivElement>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
 
   // 해당 회원의 녹음 문장. 회원 없이 녹음해 둔 문장이 있으면 그 회원 쪽으로 옮겨 이어붙인다.
   const entriesFor = (id: number | ""): Entry[] => {
@@ -90,15 +102,29 @@ export default function SessionRecorder({
     return [...own, ...unassigned];
   };
 
+  // 해당 회원의 녹음 중 찍은 영상. 문장과 같은 방식으로 회원 없는 상태의 영상을 옮겨 이어붙인다.
+  const videosFor = (id: number | ""): PendingVideo[] => {
+    const own = loadVideos(id);
+    if (!id) return own;
+    const unassigned = loadVideos("");
+    if (unassigned.length === 0) return own;
+    saveVideos("", []);
+    return [...own, ...unassigned];
+  };
+
   const changeClient = (next: number | "") => {
     if (next === clientId) return;
-    // 회원 없이 녹음 중이던 문장은 새로 고른 회원 쪽으로 옮긴다 (현재 화면 상태 기준)
+    // 회원 없이 녹음 중이던 문장/영상은 새로 고른 회원 쪽으로 옮긴다 (현재 화면 상태 기준)
     const carry = !clientId && next ? entries : [];
     if (carry.length) saveRecording("", []);
     const nextEntries = [...loadRecording(next), ...carry];
+    const videoCarry = !clientId && next ? videos : [];
+    if (videoCarry.length) saveVideos("", []);
+    const nextVideos = [...loadVideos(next), ...videoCarry];
     setClientId(next);
     setClientAuto(false);
     setEntries(nextEntries);
+    setVideos(nextVideos);
     setEditingId(null);
     setDeleted(null);
   };
@@ -133,6 +159,7 @@ export default function SessionRecorder({
     }
     setClientId(initial);
     setEntries(entriesFor(initial));
+    setVideos(videosFor(initial));
     loadedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -146,6 +173,12 @@ export default function SessionRecorder({
       if (clientId) localStorage.setItem(LAST_CLIENT_KEY, String(clientId));
     } catch {}
   }, [entries, clientId]);
+
+  // 찍은 영상 목록도 회원별로 기기에 계속 임시 저장
+  useEffect(() => {
+    if (!loadedRef.current) return;
+    saveVideos(clientId, videos);
+  }, [videos, clientId]);
 
   // 선택한 회원이 예전에 한 운동 이름 → 음성 인식 힌트와 AI 분석에 사용
   useEffect(() => {
@@ -207,6 +240,10 @@ export default function SessionRecorder({
   useEffect(() => () => activeRef.current?.rec.cancel(), []);
 
   const knownExercises = [...new Set([...history, ...COMMON_EXERCISES])];
+  const videoSuggestions = (videoQuery.trim()
+    ? knownExercises.filter((n) => n.toLowerCase().includes(videoQuery.trim().toLowerCase()))
+    : knownExercises
+  ).slice(0, 8);
 
   const getClient = async () => {
     if (clientRef.current) return clientRef.current;
@@ -383,6 +420,59 @@ export default function SessionRecorder({
     setDeleted(null);
   };
 
+  // 영상 촬영: 찍기 전에 항상 운동명을 먼저 고르게 해서, 어떤 운동 카드에 들어갈지 헷갈리지 않게 한다
+  const openVideoPicker = () => {
+    setVideoQuery("");
+    setVideoError(null);
+    setVideoPickerOpen(true);
+  };
+
+  const pickExerciseForVideo = (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    setPendingVideoName(trimmed);
+    setVideoPickerOpen(false);
+    // 같은 동작(클릭) 안에서 바로 열어야 모바일 브라우저가 카메라를 띄워준다
+    setTimeout(() => videoInputRef.current?.click(), 0);
+  };
+
+  const handleVideoFile = async (file: File) => {
+    const exerciseName = pendingVideoName;
+    setPendingVideoName(null);
+    if (!exerciseName) return;
+    if (file.size > 200 * 1024 * 1024) {
+      setVideoError("영상은 200MB 이하만 업로드 가능합니다.");
+      return;
+    }
+    setVideoError(null);
+    setVideoUploading(true);
+    setVideoStage("compressing");
+    setVideoProgress(0);
+    try {
+      const { blob, fileName } = await maybeCompressVideo(file);
+      setVideoStage("uploading");
+      const res = await fetch("/api/upload/video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName, fileSize: blob.size }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "영상 업로드에 실패했습니다.");
+      await uploadWithProgress(data.signedUrl, blob, (pct) => setVideoProgress(pct));
+      setVideos((prev) => [...prev, { id: newId(), exerciseName, url: data.publicUrl, at: new Date().toISOString() }]);
+      navigator.vibrate?.(20);
+    } catch (err) {
+      const timedOut = err instanceof Error && err.message === "upload timed out";
+      setVideoError(timedOut ? "업로드가 너무 오래 걸려 취소했습니다. 다시 시도해주세요." : "영상 업로드에 실패했습니다. 네트워크 상태를 확인해주세요.");
+    }
+    setVideoUploading(false);
+    if (videoInputRef.current) videoInputRef.current.value = "";
+  };
+
+  const removeVideo = (id: string) => {
+    setVideos((prev) => prev.filter((v) => v.id !== id));
+  };
+
   const analyze = async () => {
     let latest = entries;
     if (activeRef.current) {
@@ -404,9 +494,10 @@ export default function SessionRecorder({
       if (!res.ok) throw new Error(data.error ?? "녹음 분석에 실패했어요");
       localStorage.setItem(AI_HANDOFF_KEY, JSON.stringify({
         clientId: clientId || null,
-        recordingClientId: clientId || null, // 수업 기록을 저장하면 이 회원의 녹음 문장을 지운다
+        recordingClientId: clientId || null, // 수업 기록을 저장하면 이 회원의 녹음 문장/영상을 지운다
         transcript,
         analysis: data as SessionAnalysis,
+        videos,
       }));
       router.push(clientId ? `/sessions/new?clientId=${clientId}` : "/sessions/new");
     } catch (err) {
@@ -537,37 +628,71 @@ export default function SessionRecorder({
             <button type="button" onClick={undoDelete} className="font-semibold text-indigo-300">되돌리기</button>
           </div>
         )}
+        {videoError && (
+          <p className="px-5 text-center text-[13px] text-red-500 break-keep">{videoError}</p>
+        )}
+        {videos.length > 0 && (
+          <div className="w-full max-w-md px-5 flex flex-wrap justify-center gap-1.5">
+            {videos.map((v) => (
+              <span key={v.id} className="flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
+                <CheckCircle size={12} /> {v.exerciseName}
+                <button type="button" onClick={() => removeVideo(v.id)} aria-label={`${v.exerciseName} 영상 삭제`} className="p-0.5 text-emerald-400 hover:text-red-500">
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        {videoUploading && (
+          <p className="flex items-center gap-1.5 text-xs text-gray-400">
+            <Loader2 size={12} className="animate-spin" />
+            {videoStage === "compressing" ? "영상 압축 중..." : `영상 업로드 중... ${videoProgress}%`}
+          </p>
+        )}
         <span className={cn("h-7 text-xl font-bold tabular-nums", recording ? "text-indigo-600" : "text-transparent")} aria-live="polite">
           {recording ? `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, "0")}` : "0:00"}
         </span>
-        <div className="relative w-[136px] h-[136px] flex items-center justify-center">
-          {/* 녹음 중: 버튼 둘레가 천천히 숨쉬듯 커졌다 작아진다 */}
-          <span
-            aria-hidden="true"
-            className={cn(
-              "absolute inset-0 rounded-full bg-indigo-50 transition-opacity duration-200",
-              recording ? "opacity-100 animate-[breathe_2s_ease-in-out_infinite]" : "opacity-0"
-            )}
-          />
+        <div className="flex items-center gap-5">
           <button
             type="button"
-            onClick={toggleRecording}
-            disabled={analyzing || (!recording && finishing > 0)}
-            aria-pressed={recording}
-            aria-label={recording ? "녹음 멈추기" : "녹음 시작"}
-            className={cn(
-              "press relative w-[88px] h-[88px] rounded-full flex items-center justify-center text-white shadow-[0_4px_12px_rgba(49,130,246,0.24)] disabled:opacity-40",
-              recording ? "bg-indigo-700" : "bg-indigo-600 active:bg-indigo-700"
-            )}
+            onClick={openVideoPicker}
+            disabled={analyzing || videoUploading}
+            aria-label="운동 영상 촬영"
+            title="운동 영상 촬영"
+            className="press w-12 h-12 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center disabled:opacity-40 shrink-0"
           >
-            {recording ? (
-              <span className="w-7 h-7 rounded-md bg-white" />
-            ) : finishing > 0 ? (
-              <Loader2 size={30} className="animate-spin" />
-            ) : (
-              <Mic size={32} strokeWidth={2} />
-            )}
+            <Video size={20} strokeWidth={2} />
           </button>
+          <div className="relative w-[136px] h-[136px] flex items-center justify-center">
+            {/* 녹음 중: 버튼 둘레가 천천히 숨쉬듯 커졌다 작아진다 */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "absolute inset-0 rounded-full bg-indigo-50 transition-opacity duration-200",
+                recording ? "opacity-100 animate-[breathe_2s_ease-in-out_infinite]" : "opacity-0"
+              )}
+            />
+            <button
+              type="button"
+              onClick={toggleRecording}
+              disabled={analyzing || (!recording && finishing > 0)}
+              aria-pressed={recording}
+              aria-label={recording ? "녹음 멈추기" : "녹음 시작"}
+              className={cn(
+                "press relative w-[88px] h-[88px] rounded-full flex items-center justify-center text-white shadow-[0_4px_12px_rgba(49,130,246,0.24)] disabled:opacity-40",
+                recording ? "bg-indigo-700" : "bg-indigo-600 active:bg-indigo-700"
+              )}
+            >
+              {recording ? (
+                <span className="w-7 h-7 rounded-md bg-white" />
+              ) : finishing > 0 ? (
+                <Loader2 size={30} className="animate-spin" />
+              ) : (
+                <Mic size={32} strokeWidth={2} />
+              )}
+            </button>
+          </div>
+          <span className="w-12 shrink-0" aria-hidden="true" />
         </div>
         <p className="text-[15px] text-gray-700">
           {recording
@@ -578,6 +703,57 @@ export default function SessionRecorder({
         </p>
         <p className="hidden lg:block -mt-2 text-[13px] text-gray-500">스페이스바로 켜고 끌 수 있어요</p>
       </div>
+
+      {/* 영상 촬영용 숨은 파일 입력: capture 속성으로 화면을 벗어나지 않고 카메라를 바로 연다 */}
+      <input
+        ref={videoInputRef}
+        type="file"
+        accept="video/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) handleVideoFile(f); }}
+      />
+
+      {/* 영상 찍기 전 운동명 선택 바텀시트 */}
+      {videoPickerOpen && (
+        <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-labelledby="video-picker-title">
+          <button type="button" aria-label="닫기" onClick={() => setVideoPickerOpen(false)} className="absolute inset-0 bg-[rgba(25,31,40,0.48)]" />
+          <div className="absolute left-0 right-0 bottom-0 mx-auto max-w-2xl bg-white rounded-t-[20px] px-5 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] space-y-4">
+            <span className="block mx-auto w-9 h-1 rounded-full bg-gray-200" />
+            <h2 id="video-picker-title" className="text-xl font-bold text-gray-900">어떤 운동 영상이에요?</h2>
+            <input
+              autoFocus
+              value={videoQuery}
+              onChange={(e) => setVideoQuery(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); pickExerciseForVideo(videoQuery); } }}
+              placeholder="운동명 입력 또는 아래에서 선택"
+              className="w-full rounded-[14px] bg-gray-50 px-4 py-3 text-[17px] text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            {videoSuggestions.length > 0 && (
+              <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
+                {videoSuggestions.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => pickExerciseForVideo(n)}
+                    className="px-3 py-2 rounded-xl bg-gray-100 text-sm font-medium text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 active:bg-indigo-100 transition-colors"
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => pickExerciseForVideo(videoQuery)}
+              disabled={!videoQuery.trim()}
+              className="press w-full h-14 rounded-2xl bg-indigo-600 active:bg-indigo-700 text-white text-[17px] font-semibold disabled:bg-gray-200 disabled:text-gray-400"
+            >
+              이 이름으로 촬영하기
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 문장 수정 바텀시트 */}
       {editing && (

@@ -43,6 +43,7 @@ model Client {
   schedules       Schedule[]
   monthlyGoals    MonthlyGoal[]
   inBodyRecords   InBodyRecord[]
+  workoutPlans    WorkoutPlan[]
 }
 
 model Session {
@@ -121,6 +122,18 @@ model InBodyRecord {
   bodyFatPercent     Float?   // 체지방률 (%)
   bmr                Int?     // 기초대사량 (kcal)
   createdAt          DateTime @default(now())
+
+  @@unique([clientId, date])
+}
+
+model WorkoutPlan {
+  id        Int      @id @default(autoincrement())
+  clientId  Int
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date      String
+  exercises Json     // 수업 전에 미리 적어 두는 그날 운동 계획 [{name, sets, reps, weight, unit}]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([clientId, date])
 }
