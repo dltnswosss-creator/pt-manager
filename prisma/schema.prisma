@@ -38,12 +38,13 @@ model Client {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  sessions        Session[]
-  menstrualCycle  MenstrualCycle?
-  schedules       Schedule[]
-  monthlyGoals    MonthlyGoal[]
-  inBodyRecords   InBodyRecord[]
-  workoutPlans    WorkoutPlan[]
+  sessions            Session[]
+  menstrualCycle      MenstrualCycle?
+  schedules           Schedule[]
+  monthlyGoals        MonthlyGoal[]
+  inBodyRecords       InBodyRecord[]
+  workoutPlans        WorkoutPlan[]
+  movementAssessments MovementAssessment[]
 }
 
 model Session {
@@ -136,6 +137,20 @@ model WorkoutPlan {
   updatedAt DateTime @updatedAt
 
   @@unique([clientId, date])
+}
+
+model MovementAssessment {
+  id         Int      @id @default(autoincrement())
+  clientId   Int
+  client     Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date       String
+  items      Json     // 이음PT 고정 6항목 [{name, comment, status: "good"|"mid"|"care"}]
+  strengths  Json     // 이미 잘하고 계신 점 string[]
+  priorities Json     // 먼저 함께 할 것 string[]
+  goal       String?  // 회원님이 말씀하신 목표
+  stages     Json     // 12주 로드맵 3단계 [{title, description, tags: string[]}] (주차/단계명은 고정)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Location {

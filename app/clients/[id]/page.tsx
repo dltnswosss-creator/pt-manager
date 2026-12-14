@@ -18,6 +18,9 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
       workoutPlans: {
         orderBy: { date: "desc" },
       },
+      movementAssessments: {
+        orderBy: { date: "desc" },
+      },
     },
   });
   if (!client) notFound();

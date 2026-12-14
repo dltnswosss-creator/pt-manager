@@ -58,6 +58,7 @@ export const ModelName = {
   MonthlyGoal: 'MonthlyGoal',
   InBodyRecord: 'InBodyRecord',
   WorkoutPlan: 'WorkoutPlan',
+  MovementAssessment: 'MovementAssessment',
   Location: 'Location',
   Schedule: 'Schedule'
 } as const
@@ -195,6 +196,22 @@ export const WorkoutPlanScalarFieldEnum = {
 } as const
 
 export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
+export const MovementAssessmentScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  date: 'date',
+  items: 'items',
+  strengths: 'strengths',
+  priorities: 'priorities',
+  goal: 'goal',
+  stages: 'stages',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MovementAssessmentScalarFieldEnum = (typeof MovementAssessmentScalarFieldEnum)[keyof typeof MovementAssessmentScalarFieldEnum]
 
 
 export const LocationScalarFieldEnum = {

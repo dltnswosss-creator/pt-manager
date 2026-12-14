@@ -7,11 +7,12 @@ import {
   getMenstrualPhase, PHASE_LABELS, PHASE_COLORS, PHASE_GUIDE,
   EXERCISE_LEVEL_LABELS, PAIN_INTENSITY_LABELS, PAIN_INTENSITY_COLORS,
   BODY_PART_LABELS, BODY_PART_ORDER, COMMON_EXERCISES, type PainArea, type MenstrualPhase, type BodyPart,
+  type MovementAssessmentItem, type RoadmapStage,
 } from "@/lib/types";
 import type { QuickExerciseInput } from "@/lib/quickInput";
 import { calcAge, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList, Lock } from "lucide-react";
+import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList, Lock, Image as ImageIcon } from "lucide-react";
 import NoteText from "@/components/NoteText";
 import SessionExportButton from "@/components/SessionExportButton";
 import NotionShareButton from "@/components/NotionShareButton";
@@ -19,18 +20,24 @@ import ExerciseVideoUpload from "@/components/ExerciseVideoUpload";
 import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
 import WorkoutPlanPanel from "@/components/WorkoutPlanPanel";
+import AssessmentExportModal from "@/components/assessment/AssessmentExportModal";
 
 type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
 type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
 type MenstrualCycle = { lastStartDate: string; cycleLength: number; periodLength: number; memo: string | null } | null;
 type InBodyRecord = { id: number; date: string; weight: number | null; skeletalMuscleMass: number | null; bodyFatMass: number | null; bodyFatPercent: number | null; bmr: number | null };
 type WorkoutPlan = { id: number; date: string; exercises: QuickExerciseInput[] };
+type MovementAssessment = {
+  id: number; date: string; items: MovementAssessmentItem[]; strengths: string[]; priorities: string[];
+  goal: string | null; stages: RoadmapStage[];
+};
 type Client = {
   id: number; name: string; gender: string; birthDate: string | null; phone: string | null; email: string | null;
   job: string | null; startDate: string | null; goal: string | null; exerciseLevel: string | null;
   exerciseHistory: string | null; medicalHistory: string | null; painAreas: string | null; medications: string | null;
   mealCount: number | null; mealPattern: string | null; sleepHours: number | null; memo: string | null;
   sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[]; workoutPlans: WorkoutPlan[];
+  movementAssessments: MovementAssessment[];
 };
 
 export default function ClientDetail({ client }: { client: Client }) {
@@ -89,10 +96,11 @@ export default function ClientDetail({ client }: { client: Client }) {
   const tabs = [
     "인적사항", "수업 기록",
     ...(exerciseHistory.length > 0 ? ["진행 추이"] : []),
-    "인바디",
+    "인바디", "평가",
     ...(client.gender === "female" ? ["생리주기"] : []),
   ];
   const [tab, setTab] = useState(tabs[0]);
+  const [exportingAssessment, setExportingAssessment] = useState<MovementAssessment | null>(null);
   const [cycleForm, setCycleForm] = useState({
     lastStartDate: client.menstrualCycle?.lastStartDate ?? "",
     cycleLength: client.menstrualCycle?.cycleLength ?? 28,
@@ -129,6 +137,12 @@ export default function ClientDetail({ client }: { client: Client }) {
   const deleteSession = async (sessionId: number) => {
     if (!confirm("이 수업 기록을 삭제하시겠습니까?")) return;
     await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
+    router.refresh();
+  };
+
+  const deleteAssessment = async (assessmentId: number) => {
+    if (!confirm("이 평가 기록을 삭제하시겠습니까?")) return;
+    await fetch(`/api/clients/${client.id}/assessments/${assessmentId}`, { method: "DELETE" });
     router.refresh();
   };
 
@@ -476,6 +490,62 @@ export default function ClientDetail({ client }: { client: Client }) {
       {/* 인바디 탭 */}
       {tab === "인바디" && (
         <InBodyPanel clientId={client.id} records={client.inBodyRecords} />
+      )}
+
+      {/* 평가 탭 */}
+      {tab === "평가" && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Link
+              href={`/clients/${client.id}/assessment/new`}
+              className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            >
+              <Plus size={16} />
+              새 평가 작성
+            </Link>
+          </div>
+
+          {client.movementAssessments.length === 0 ? (
+            <div className="bg-gray-50 rounded-2xl p-12 text-center">
+              <p className="text-gray-400">움직임평가 & 로드맵 기록이 없습니다.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {client.movementAssessments.map((a) => (
+                <div key={a.id} className="bg-gray-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900">{formatDate(a.date)}</p>
+                    {a.goal && <p className="text-xs text-gray-500 truncate">{a.goal}</p>}
+                  </div>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button onClick={() => setExportingAssessment(a)} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors" title="이미지로 내보내기">
+                      <ImageIcon size={14} />
+                    </button>
+                    <Link href={`/clients/${client.id}/assessment/${a.id}/edit`} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors">
+                      <Pencil size={14} />
+                    </Link>
+                    <button onClick={() => deleteAssessment(a.id)} className="p-1.5 hover:text-red-500 text-gray-300 transition-colors">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {exportingAssessment && (
+            <AssessmentExportModal
+              clientName={client.name}
+              date={formatDate(exportingAssessment.date)}
+              items={exportingAssessment.items}
+              strengths={exportingAssessment.strengths}
+              priorities={exportingAssessment.priorities}
+              goal={exportingAssessment.goal ?? ""}
+              stages={exportingAssessment.stages}
+              onClose={() => setExportingAssessment(null)}
+            />
+          )}
+        </div>
       )}
 
       {/* 생리주기 탭 */}

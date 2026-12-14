@@ -117,3 +117,51 @@ export type SessionAnalysis = {
   workoutFeedback: string | null;
   lifestyleFeedback: string | null;
 };
+
+// 이음PT 움직임평가 & 12주 운동 로드맵 (신규 회원 등록 시 작성 후 이미지로 추출)
+export type AssessmentStatus = "good" | "mid" | "care";
+
+export const ASSESSMENT_STATUS_LABELS: Record<AssessmentStatus, string> = {
+  good: "잘 되고 있어요",
+  mid: "조금 더 연습",
+  care: "함께 관리",
+};
+
+export const ASSESSMENT_STATUS_ORDER: AssessmentStatus[] = ["good", "mid", "care"];
+
+// 이음PT 템플릿 고정 6항목 (이름은 고정, 코멘트/상태만 회원별로 작성)
+export const MOVEMENT_ASSESSMENT_ITEM_NAMES = [
+  "서 있는 자세",
+  "스쿼트 (앉았다 일어나기)",
+  "엉덩이 접기 (힙힌지)",
+  "한 발 서기 (균형)",
+  "팔 들어 올리기 (어깨)",
+  "몸통 버티기 (코어)",
+] as const;
+
+export type MovementAssessmentItem = {
+  name: string;
+  comment: string;
+  status: AssessmentStatus;
+};
+
+export type RoadmapStage = {
+  title: string;
+  description: string;
+  tags: string[];
+};
+
+// 로드맵 3단계의 주차/단계명은 템플릿 고정값
+export const ROADMAP_STAGE_META = [
+  { phase: "1단계", weekRange: "1~4주" },
+  { phase: "2단계", weekRange: "5~8주" },
+  { phase: "3단계", weekRange: "9~12주" },
+] as const;
+
+export function emptyMovementAssessmentItems(): MovementAssessmentItem[] {
+  return MOVEMENT_ASSESSMENT_ITEM_NAMES.map((name) => ({ name, comment: "", status: "mid" as AssessmentStatus }));
+}
+
+export function emptyRoadmapStages(): RoadmapStage[] {
+  return ROADMAP_STAGE_META.map(() => ({ title: "", description: "", tags: [] }));
+}

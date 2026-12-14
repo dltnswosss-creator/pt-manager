@@ -404,6 +404,7 @@ export const ModelName = {
   MonthlyGoal: 'MonthlyGoal',
   InBodyRecord: 'InBodyRecord',
   WorkoutPlan: 'WorkoutPlan',
+  MovementAssessment: 'MovementAssessment',
   Location: 'Location',
   Schedule: 'Schedule'
 } as const
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "location" | "schedule"
+    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "movementAssessment" | "location" | "schedule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -943,6 +944,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MovementAssessment: {
+      payload: Prisma.$MovementAssessmentPayload<ExtArgs>
+      fields: Prisma.MovementAssessmentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MovementAssessmentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MovementAssessmentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        findFirst: {
+          args: Prisma.MovementAssessmentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MovementAssessmentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        findMany: {
+          args: Prisma.MovementAssessmentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>[]
+        }
+        create: {
+          args: Prisma.MovementAssessmentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        createMany: {
+          args: Prisma.MovementAssessmentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MovementAssessmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>[]
+        }
+        delete: {
+          args: Prisma.MovementAssessmentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        update: {
+          args: Prisma.MovementAssessmentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MovementAssessmentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MovementAssessmentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MovementAssessmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MovementAssessmentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MovementAssessmentPayload>
+        }
+        aggregate: {
+          args: Prisma.MovementAssessmentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMovementAssessment>
+        }
+        groupBy: {
+          args: Prisma.MovementAssessmentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MovementAssessmentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MovementAssessmentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MovementAssessmentCountAggregateOutputType> | number
+        }
+      }
+    }
     Location: {
       payload: Prisma.$LocationPayload<ExtArgs>
       fields: Prisma.LocationFieldRefs
@@ -1247,6 +1322,22 @@ export const WorkoutPlanScalarFieldEnum = {
 } as const
 
 export type WorkoutPlanScalarFieldEnum = (typeof WorkoutPlanScalarFieldEnum)[keyof typeof WorkoutPlanScalarFieldEnum]
+
+
+export const MovementAssessmentScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  date: 'date',
+  items: 'items',
+  strengths: 'strengths',
+  priorities: 'priorities',
+  goal: 'goal',
+  stages: 'stages',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MovementAssessmentScalarFieldEnum = (typeof MovementAssessmentScalarFieldEnum)[keyof typeof MovementAssessmentScalarFieldEnum]
 
 
 export const LocationScalarFieldEnum = {
@@ -1558,6 +1649,7 @@ export type GlobalOmitConfig = {
   monthlyGoal?: Prisma.MonthlyGoalOmit
   inBodyRecord?: Prisma.InBodyRecordOmit
   workoutPlan?: Prisma.WorkoutPlanOmit
+  movementAssessment?: Prisma.MovementAssessmentOmit
   location?: Prisma.LocationOmit
   schedule?: Prisma.ScheduleOmit
 }

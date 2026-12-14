@@ -77,6 +77,11 @@ export type InBodyRecord = Prisma.InBodyRecordModel
  */
 export type WorkoutPlan = Prisma.WorkoutPlanModel
 /**
+ * Model MovementAssessment
+ * 
+ */
+export type MovementAssessment = Prisma.MovementAssessmentModel
+/**
  * Model Location
  * 
  */
