@@ -7,24 +7,18 @@ export function StatusChip({ status, compact }: { status: AssessmentStatus; comp
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: compact ? 8 : 10,
-        height: compact ? 40 : 48,
-        padding: compact ? "0 16px" : "0 22px",
-        borderRadius: 999,
-        border: "2px solid #D9CDB9",
-        background: "#FFFFFF",
-        fontSize: compact ? 19 : 23,
+        gap: 10,
+        fontSize: compact ? 20 : 24,
         fontWeight: 600,
-        color: "#3A3F4B",
+        color: "#2B3650",
         whiteSpace: "nowrap",
-        boxSizing: "border-box",
         flex: "none",
       }}
     >
       <span
         style={{
-          width: compact ? 11 : 14,
-          height: compact ? 11 : 14,
+          width: compact ? 14 : 16,
+          height: compact ? 14 : 16,
           borderRadius: 999,
           flex: "none",
           boxSizing: "border-box",

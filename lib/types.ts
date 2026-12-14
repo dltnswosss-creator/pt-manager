@@ -148,7 +148,6 @@ export type MovementAssessmentItem = {
 export type RoadmapStage = {
   title: string;
   description: string;
-  tags: string[];
 };
 
 // 로드맵 3단계의 주차/단계명은 템플릿 고정값
@@ -163,5 +162,5 @@ export function emptyMovementAssessmentItems(): MovementAssessmentItem[] {
 }
 
 export function emptyRoadmapStages(): RoadmapStage[] {
-  return ROADMAP_STAGE_META.map(() => ({ title: "", description: "", tags: [] }));
+  return ROADMAP_STAGE_META.map(() => ({ title: "", description: "" }));
 }

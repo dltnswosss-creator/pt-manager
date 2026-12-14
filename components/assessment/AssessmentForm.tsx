@@ -35,19 +35,16 @@ function formatDotDate(iso: string) {
   return `${y}. ${Number(m)}. ${Number(d)}`;
 }
 
-// 로드맵 단계 입력칸을 하나로 통일: 1번째 줄=제목, 그 다음 줄=설명, #으로 시작하는 줄=태그
+// 로드맵 단계 입력칸을 하나로 통일: 첫 줄=제목, 둘째 줄부터=설명
 function stageToText(s: RoadmapStage): string {
-  const lines = [s.title, s.description].filter((l) => l.length > 0);
-  if (s.tags.length > 0) lines.push(s.tags.map((t) => `#${t}`).join(" "));
-  return lines.join("\n");
+  return [s.title, s.description].filter((l) => l.length > 0).join("\n");
 }
 
 function textToStage(text: string): RoadmapStage {
-  const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
-  const tagLineIdx = lines.findIndex((l) => l.startsWith("#"));
-  const tags = tagLineIdx >= 0 ? lines[tagLineIdx].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) : [];
-  const contentLines = tagLineIdx >= 0 ? lines.slice(0, tagLineIdx) : lines;
-  return { title: contentLines[0] ?? "", description: contentLines.slice(1).join(" "), tags };
+  const lines = text.split("\n");
+  const title = (lines[0] ?? "").trim();
+  const description = lines.slice(1).join("\n").trim();
+  return { title, description };
 }
 
 function toStageTexts(stages: RoadmapStage[]): string[] {
@@ -208,7 +205,7 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
       <section className="space-y-3">
         <div>
           <h2 className="text-sm font-semibold text-gray-700">12주 로드맵</h2>
-          <p className="text-xs text-gray-400 mt-0.5">첫 줄: 제목 · 둘째 줄부터: 설명 · #으로 시작하면 태그</p>
+          <p className="text-xs text-gray-400 mt-0.5">첫 줄: 제목 · 둘째 줄부터: 설명</p>
         </div>
         <div className="space-y-3">
           {stageTexts.map((text, i) => (
@@ -217,8 +214,8 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
               <textarea
                 value={text}
                 onChange={(e) => updateStageText(i, e.target.value)}
-                rows={5}
-                placeholder={"편하게 움직이기\n몸이 운동에 적응하는 시기예요. 무게보다 바른 움직임을 먼저 익혀요.\n#숨쉬며버티기 #무릎방향잡고앉기 #한발균형"}
+                rows={4}
+                placeholder={"편하게 움직이기\n몸이 운동에 적응하는 시기예요. 무게보다 바른 움직임을 먼저 익혀요."}
                 className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>

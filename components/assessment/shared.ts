@@ -11,8 +11,9 @@ export const STATUS_DOT_COLOR: Record<string, string> = {
   care: "#FFFFFF",
 };
 
-export const STATUS_ICON_BG: Record<string, string> = {
-  good: "#E1E5EC",
-  mid: "#F6F1E9",
-  care: "#FFFFFF",
+// 텍스트 길이에 상관없이 카드 박스 밖으로 넘치지 않도록 모든 본문 텍스트에 공통 적용
+export const wordWrap: React.CSSProperties = {
+  overflowWrap: "break-word",
+  wordBreak: "keep-all",
+  whiteSpace: "pre-wrap",
 };
