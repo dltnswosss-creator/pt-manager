@@ -6,7 +6,6 @@ import type { MovementAssessmentItem, RoadmapStage } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import MovementAssessmentCard from "./MovementAssessmentCard";
 import RoadmapCard from "./RoadmapCard";
-import { CARD_FONT_LINK } from "./shared";
 
 type Props = {
   clientName: string;
@@ -89,8 +88,6 @@ export default function AssessmentExportModal({ clientName, date, items, strengt
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={onClose}>
-      <link rel="stylesheet" href={CARD_FONT_LINK} />
-
       {/* 실제 캡처 대상: 화면 밖에 1080px 원본 크기 그대로 렌더링 */}
       <div style={{ position: "fixed", top: 0, left: -99999, pointerEvents: "none" }} aria-hidden>
         <MovementAssessmentCard ref={mainRef} clientName={clientName} date={date} items={items} strengths={strengths} priorities={priorities} />
