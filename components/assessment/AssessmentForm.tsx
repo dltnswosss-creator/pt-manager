@@ -12,8 +12,6 @@ import {
 import { cn } from "@/lib/utils";
 import AssessmentExportModal from "./AssessmentExportModal";
 
-type StageForm = { title: string; description: string; tagsText: string };
-
 type Props = {
   clientId: number;
   clientName: string;
@@ -37,9 +35,24 @@ function formatDotDate(iso: string) {
   return `${y}. ${Number(m)}. ${Number(d)}`;
 }
 
-function toStageForms(stages: RoadmapStage[]): StageForm[] {
+// 로드맵 단계 입력칸을 하나로 통일: 1번째 줄=제목, 그 다음 줄=설명, #으로 시작하는 줄=태그
+function stageToText(s: RoadmapStage): string {
+  const lines = [s.title, s.description].filter((l) => l.length > 0);
+  if (s.tags.length > 0) lines.push(s.tags.map((t) => `#${t}`).join(" "));
+  return lines.join("\n");
+}
+
+function textToStage(text: string): RoadmapStage {
+  const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
+  const tagLineIdx = lines.findIndex((l) => l.startsWith("#"));
+  const tags = tagLineIdx >= 0 ? lines[tagLineIdx].split(/\s+/).map((t) => t.replace(/^#/, "")).filter(Boolean) : [];
+  const contentLines = tagLineIdx >= 0 ? lines.slice(0, tagLineIdx) : lines;
+  return { title: contentLines[0] ?? "", description: contentLines.slice(1).join(" "), tags };
+}
+
+function toStageTexts(stages: RoadmapStage[]): string[] {
   const base = stages.length === 3 ? stages : emptyRoadmapStages();
-  return base.map((s) => ({ title: s.title, description: s.description, tagsText: s.tags.join(", ") }));
+  return base.map(stageToText);
 }
 
 export default function AssessmentForm({ clientId, clientName, mode, assessmentId, initial }: Props) {
@@ -49,7 +62,7 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
   const [strengthsText, setStrengthsText] = useState((initial?.strengths ?? []).join("\n"));
   const [prioritiesText, setPrioritiesText] = useState((initial?.priorities ?? []).join("\n"));
   const [goal, setGoal] = useState(initial?.goal ?? "");
-  const [stages, setStages] = useState<StageForm[]>(toStageForms(initial?.stages ?? []));
+  const [stageTexts, setStageTexts] = useState<string[]>(toStageTexts(initial?.stages ?? []));
   const [saving, setSaving] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [savedOnce, setSavedOnce] = useState(mode === "edit");
@@ -58,8 +71,8 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
     setItems((prev) => prev.map((it, idx) => (idx === i ? { ...it, ...patch } : it)));
   };
 
-  const updateStage = (i: number, patch: Partial<StageForm>) => {
-    setStages((prev) => prev.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
+  const updateStageText = (i: number, text: string) => {
+    setStageTexts((prev) => prev.map((s, idx) => (idx === i ? text : s)));
   };
 
   const buildPayload = () => ({
@@ -68,11 +81,7 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
     strengths: strengthsText.split("\n").map((s) => s.trim()).filter(Boolean),
     priorities: prioritiesText.split("\n").map((s) => s.trim()).filter(Boolean),
     goal,
-    stages: stages.map((s) => ({
-      title: s.title,
-      description: s.description,
-      tags: s.tagsText.split(",").map((t) => t.trim()).filter(Boolean),
-    })),
+    stages: stageTexts.map(textToStage),
   });
 
   const save = async () => {
@@ -197,29 +206,20 @@ export default function AssessmentForm({ clientId, clientName, mode, assessmentI
 
       {/* 12주 로드맵 */}
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-gray-700">12주 로드맵</h2>
+        <div>
+          <h2 className="text-sm font-semibold text-gray-700">12주 로드맵</h2>
+          <p className="text-xs text-gray-400 mt-0.5">첫 줄: 제목 · 둘째 줄부터: 설명 · #으로 시작하면 태그</p>
+        </div>
         <div className="space-y-3">
-          {stages.map((stage, i) => (
-            <div key={i} className="bg-gray-50 rounded-2xl p-4 space-y-2.5">
+          {stageTexts.map((text, i) => (
+            <div key={i} className="bg-gray-50 rounded-2xl p-4 space-y-2">
               <p className="text-xs font-semibold text-gray-500">{ROADMAP_STAGE_META[i].phase} · {ROADMAP_STAGE_META[i].weekRange}</p>
-              <input
-                value={stage.title}
-                onChange={(e) => updateStage(i, { title: e.target.value })}
-                placeholder="편하게 움직이기"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
               <textarea
-                value={stage.description}
-                onChange={(e) => updateStage(i, { description: e.target.value })}
-                rows={2}
-                placeholder="몸이 운동에 적응하는 시기예요. 무게보다 바른 움직임을 먼저 익혀요."
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-              <input
-                value={stage.tagsText}
-                onChange={(e) => updateStage(i, { tagsText: e.target.value })}
-                placeholder="숨 쉬며 버티기, 무릎 방향 잡고 앉기, 한 발 균형"
-                className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                value={text}
+                onChange={(e) => updateStageText(i, e.target.value)}
+                rows={5}
+                placeholder={"편하게 움직이기\n몸이 운동에 적응하는 시기예요. 무게보다 바른 움직임을 먼저 익혀요.\n#숨쉬며버티기 #무릎방향잡고앉기 #한발균형"}
+                className="w-full px-3 py-2.5 border border-gray-200 rounded-lg text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           ))}

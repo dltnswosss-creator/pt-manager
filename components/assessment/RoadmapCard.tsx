@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import { ROADMAP_STAGE_META, type RoadmapStage } from "@/lib/types";
 import { HowItWorksIcon, LogoMark } from "./icons";
-import { CARD_FONT_FAMILY } from "./shared";
+import { CARD_FONT_FAMILY, DISPLAY_FONT_FAMILY } from "./shared";
 
 type Props = {
   clientName: string;
@@ -9,11 +9,7 @@ type Props = {
   stages: RoadmapStage[];
 };
 
-const WEEK_BADGE_STYLE: React.CSSProperties[] = [
-  { background: "#2B3650", color: "#F6F1E9" },
-  { background: "#E4D8C5", color: "#2B3650" },
-  { background: "#FFFFFF", color: "#7A5C40", border: "3px solid #B8875A" },
-];
+const wordWrap: React.CSSProperties = { overflowWrap: "break-word", wordBreak: "keep-all" };
 
 const pillStyle: React.CSSProperties = {
   display: "inline-flex",
@@ -42,7 +38,7 @@ const RoadmapCard = forwardRef<HTMLDivElement, Props>(function RoadmapCard({ cli
       ref={ref}
       style={{
         width: 1080,
-        height: 2340,
+        minHeight: 2340,
         boxSizing: "border-box",
         padding: "80px 72px 72px",
         background: "#F6F1E9",
@@ -58,15 +54,15 @@ const RoadmapCard = forwardRef<HTMLDivElement, Props>(function RoadmapCard({ cli
           <p style={{ margin: 0, fontSize: 26, fontWeight: 600, color: "#7A5C40", letterSpacing: 1 }}>이음PT 운동 스튜디오</p>
           <LogoMark />
         </div>
-        <p style={{ margin: "20px 0 0", fontSize: 36, fontWeight: 600, color: "#3A3F4B" }}>{clientName} 회원님</p>
-        <h1 style={{ margin: 0, fontFamily: "'Gowun Batang', 'Nanum Myeongjo', serif", fontSize: 76, lineHeight: "96px", fontWeight: 700, color: "#2B3650" }}>
+        <p style={{ margin: "20px 0 0", fontSize: 36, fontWeight: 600, color: "#3A3F4B", ...wordWrap }}>{clientName} 회원님</p>
+        <h1 style={{ margin: 0, fontFamily: DISPLAY_FONT_FAMILY, fontSize: 68, lineHeight: "88px", fontWeight: 400, color: "#2B3650", letterSpacing: -1 }}>
           12주 운동 로드맵
         </h1>
       </div>
 
       <div style={{ background: "#E4D8C5", borderRadius: 12, padding: "30px 36px", display: "flex", flexDirection: "column", gap: 8 }}>
         <p style={{ margin: 0, fontSize: 24, fontWeight: 600, color: "#7A5C40" }}>회원님이 말씀하신 목표</p>
-        <p style={{ margin: 0, fontSize: 36, lineHeight: "50px", fontWeight: 700, color: "#2B3650" }}>{goal}</p>
+        <p style={{ margin: 0, fontSize: 36, lineHeight: "50px", fontWeight: 700, color: "#2B3650", ...wordWrap }}>{goal}</p>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
@@ -75,16 +71,19 @@ const RoadmapCard = forwardRef<HTMLDivElement, Props>(function RoadmapCard({ cli
           const isLast = i === stages.length - 1;
           return (
             <div key={i} style={{ display: "flex", gap: 28, paddingTop: i === 0 ? 0 : 24 }}>
-              <div style={{ flex: "none", width: 132, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
-                <div style={{ width: 132, height: 60, borderRadius: 999, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, fontWeight: 700, boxSizing: "border-box", ...WEEK_BADGE_STYLE[i % WEEK_BADGE_STYLE.length] }}>
-                  {meta?.weekRange}
+              <div style={{ flex: "none", width: 100, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0 }}>
+                  <span style={{ fontFamily: DISPLAY_FONT_FAMILY, fontWeight: 400, fontSize: 48, lineHeight: "52px", color: "#B8875A" }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span style={{ fontSize: 18, fontWeight: 600, color: "#7A5C40", whiteSpace: "nowrap" }}>{meta?.weekRange}</span>
                 </div>
                 {!isLast && <div style={{ flex: 1, width: 4, background: "#B8875A", minHeight: 24 }} />}
               </div>
               <div style={{ flex: 1, minWidth: 0, background: "#FFFFFF", border: "2px solid #D9CDB9", borderRadius: 12, padding: "30px 34px", display: "flex", flexDirection: "column", gap: 12 }}>
                 <p style={{ margin: 0, fontSize: 22, fontWeight: 600, color: "#7A5C40", letterSpacing: 1 }}>{meta?.phase}</p>
-                <p style={{ margin: 0, fontSize: 36, lineHeight: "46px", fontWeight: 700, color: "#2B3650" }}>{stage.title}</p>
-                <p style={{ margin: 0, fontSize: 27, lineHeight: "40px", color: "#3A3F4B" }}>{stage.description}</p>
+                <p style={{ margin: 0, fontSize: 36, lineHeight: "46px", fontWeight: 700, color: "#2B3650", ...wordWrap }}>{stage.title}</p>
+                <p style={{ margin: 0, fontSize: 27, lineHeight: "40px", color: "#3A3F4B", ...wordWrap }}>{stage.description}</p>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
                   {stage.tags.map((tag, j) => (
                     <span key={j} style={pillStyle}>{tag}</span>
@@ -118,7 +117,7 @@ const RoadmapCard = forwardRef<HTMLDivElement, Props>(function RoadmapCard({ cli
       </div>
 
       <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 20 }}>
-        <p style={{ margin: 0, fontFamily: "'Gowun Batang', 'Nanum Myeongjo', serif", fontSize: 34, lineHeight: "50px", fontWeight: 700, color: "#2B3650" }}>
+        <p style={{ margin: 0, fontFamily: DISPLAY_FONT_FAMILY, fontWeight: 400, fontSize: 36, lineHeight: "48px", color: "#2B3650", ...wordWrap }}>
           앞에서 끌지 않고, 옆에서
           <br />
           같은 속도로 함께 걷겠습니다.

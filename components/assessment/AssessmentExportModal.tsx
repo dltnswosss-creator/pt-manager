@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Copy, Check, Loader2, X } from "lucide-react";
 import type { MovementAssessmentItem, RoadmapStage } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -28,9 +28,24 @@ export default function AssessmentExportModal({ clientName, date, items, strengt
   const [loadingDown, setLoadingDown] = useState(false);
   const mainRef = useRef<HTMLDivElement>(null);
   const roadmapRef = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState({ main: 2160, roadmap: 2340 });
+
+  useEffect(() => {
+    const measure = () => {
+      setHeights({
+        main: mainRef.current?.offsetHeight || 2160,
+        roadmap: roadmapRef.current?.offsetHeight || 2340,
+      });
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (mainRef.current) ro.observe(mainRef.current);
+    if (roadmapRef.current) ro.observe(roadmapRef.current);
+    return () => ro.disconnect();
+  }, [clientName, date, items, strengths, priorities, goal, stages]);
 
   const activeRef = tab === "main" ? mainRef : roadmapRef;
-  const activeHeight = tab === "main" ? 2160 : 2340;
+  const activeHeight = tab === "main" ? heights.main : heights.roadmap;
   const scale = PREVIEW_WIDTH / 1080;
 
   const getBlob = async (): Promise<Blob | null> => {
