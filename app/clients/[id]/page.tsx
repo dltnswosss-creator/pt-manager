@@ -2,11 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import ClientDetail from "@/components/ClientDetail";
 import { usedSessionsOf } from "@/lib/packageUsage";
+import { getSettings } from "@/lib/settings";
 import { seoulNow } from "@/lib/utils";
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const today = seoulNow().date;
+  const settings = await getSettings();
   const client = await prisma.client.findUnique({
     where: { id: Number(id) },
     include: {
@@ -44,5 +46,10 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
     }))
   );
 
-  return <ClientDetail client={JSON.parse(JSON.stringify({ ...client, packages: packagesWithUsage }))} />;
+  return (
+    <ClientDetail
+      client={JSON.parse(JSON.stringify({ ...client, packages: packagesWithUsage }))}
+      bpLimits={{ sbp: settings.restingSbpLimit, dbp: settings.restingDbpLimit }}
+    />
+  );
 }

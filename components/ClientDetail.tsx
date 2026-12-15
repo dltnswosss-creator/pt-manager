@@ -22,6 +22,9 @@ import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
 import WorkoutPlanPanel from "@/components/WorkoutPlanPanel";
 import AssessmentExportModal from "@/components/assessment/AssessmentExportModal";
+import FitnessTestResultModal from "@/components/assessment/FitnessTestResultModal";
+import { buildFitnessReportItems, type FitnessReportItem } from "@/lib/fitnessReport";
+import { calcAgeAtDate } from "@/lib/fitnessCalc";
 import PackagePanel from "@/components/PackagePanel";
 import ConsentPanel from "@/components/ConsentPanel";
 import HabitPanel from "@/components/HabitPanel";
@@ -29,13 +32,24 @@ import HabitPanel from "@/components/HabitPanel";
 type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
 type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
 type MenstrualCycle = { lastStartDate: string; cycleLength: number; periodLength: number; memo: string | null } | null;
-type InBodyRecord = { id: number; date: string; weight: number | null; skeletalMuscleMass: number | null; bodyFatMass: number | null; bodyFatPercent: number | null; bmr: number | null };
+type InBodyRecord = {
+  id: number; date: string; weight: number | null; skeletalMuscleMass: number | null; bodyFatMass: number | null;
+  bodyFatPercent: number | null; bmr: number | null; waistCm1?: number | null; waistCm2?: number | null;
+};
 type WorkoutPlan = { id: number; date: string; exercises: QuickExerciseInput[] };
 type MovementAssessment = {
   id: number; date: string; items: MovementAssessmentItem[]; strengths: string[]; priorities: string[];
   goal: string | null; stages: RoadmapStage[];
 };
-type FitnessTest = { id: number; date: string; cardioMode: string | null; pushupVariant: string | null; pushupReps: number | null };
+type FitnessTest = {
+  id: number; date: string; cardioMode: string | null; pushupVariant: string | null; pushupReps: number | null;
+  restingSbp: number | null; restingDbp: number | null;
+  gripRight1: number | null; gripRight2: number | null; gripRight3: number | null;
+  gripLeft1: number | null; gripLeft2: number | null; gripLeft3: number | null;
+  wallSitLevel: string | null; wallSitSeconds: number | null;
+  tmSpeedKmh: number | null; tmHrLast15s: number | null; tmHrMin3: number | null;
+  stepRecoveryHr1min: number | null;
+};
 type PackageItem = { id: number; totalSessions: number; startDate: string; expiryDate: string | null; memo: string | null; usedSessions: number };
 type ConsentItem = { type: string; agreed: boolean; agreedAt: string };
 type Client = {
@@ -43,6 +57,7 @@ type Client = {
   job: string | null; startDate: string | null; goal: string | null; exerciseLevel: string | null;
   exerciseHistory: string | null; medicalHistory: string | null; painAreas: string | null; medications: string | null;
   mealCount: number | null; mealPattern: string | null; sleepHours: number | null; memo: string | null;
+  dominantHand: string; medicationAffectsHR: boolean;
   sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[]; workoutPlans: WorkoutPlan[];
   movementAssessments: MovementAssessment[];
   assessments: FitnessTest[]; packages: PackageItem[]; consents: ConsentItem[];
@@ -50,7 +65,7 @@ type Client = {
   dailyWeights: { id: number; date: string; weightKg: number }[];
 };
 
-export default function ClientDetail({ client }: { client: Client }) {
+export default function ClientDetail({ client, bpLimits }: { client: Client; bpLimits: { sbp: number; dbp: number } }) {
   const router = useRouter();
 
   const exerciseHistory = useMemo(() => {
@@ -161,6 +176,37 @@ export default function ClientDetail({ client }: { client: Client }) {
     await fetch(`/api/fitness-tests/${testId}`, { method: "DELETE" });
     router.refresh();
   };
+
+  const [fitnessReportFor, setFitnessReportFor] = useState<FitnessTest | null>(null);
+  const fitnessReportItems: FitnessReportItem[] | null = fitnessReportFor
+    ? buildFitnessReportItems({
+        sex: client.gender === "female" ? "female" : "male",
+        age: client.birthDate ? calcAgeAtDate(client.birthDate, fitnessReportFor.date) : null,
+        dominantHand: client.dominantHand === "left" ? "left" : "right",
+        medicationAffectsHR: client.medicationAffectsHR,
+        bpLimits,
+        weightKg: client.inBodyRecords.find((r) => r.date === fitnessReportFor.date)?.weight ?? null,
+        waistCm1: client.inBodyRecords.find((r) => r.date === fitnessReportFor.date)?.waistCm1 ?? null,
+        waistCm2: client.inBodyRecords.find((r) => r.date === fitnessReportFor.date)?.waistCm2 ?? null,
+        restingSbp: fitnessReportFor.restingSbp,
+        restingDbp: fitnessReportFor.restingDbp,
+        gripRight1: fitnessReportFor.gripRight1,
+        gripRight2: fitnessReportFor.gripRight2,
+        gripRight3: fitnessReportFor.gripRight3,
+        gripLeft1: fitnessReportFor.gripLeft1,
+        gripLeft2: fitnessReportFor.gripLeft2,
+        gripLeft3: fitnessReportFor.gripLeft3,
+        pushupVariant: fitnessReportFor.pushupVariant,
+        pushupReps: fitnessReportFor.pushupReps,
+        wallSitLevel: fitnessReportFor.wallSitLevel,
+        wallSitSeconds: fitnessReportFor.wallSitSeconds,
+        cardioMode: fitnessReportFor.cardioMode,
+        tmSpeedKmh: fitnessReportFor.tmSpeedKmh,
+        tmHrLast15s: fitnessReportFor.tmHrLast15s,
+        tmHrMin3: fitnessReportFor.tmHrMin3,
+        stepRecoveryHr1min: fitnessReportFor.stepRecoveryHr1min,
+      })
+    : null;
 
   return (
     <div className="max-w-4xl mx-auto px-5 pb-28 lg:pb-10 space-y-5">
@@ -546,6 +592,9 @@ export default function ClientDetail({ client }: { client: Client }) {
                     </p>
                   </div>
                   <div className="flex items-center gap-0.5 shrink-0">
+                    <button onClick={() => setFitnessReportFor(t)} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors" title="결과 리포트">
+                      <ImageIcon size={14} />
+                    </button>
                     <Link href={`/clients/${client.id}/fitness-test/${t.id}/edit`} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors">
                       <Pencil size={14} />
                     </Link>
@@ -556,6 +605,15 @@ export default function ClientDetail({ client }: { client: Client }) {
                 </div>
               ))}
             </div>
+          )}
+
+          {fitnessReportFor && fitnessReportItems && (
+            <FitnessTestResultModal
+              clientName={client.name}
+              date={formatDate(fitnessReportFor.date)}
+              items={fitnessReportItems}
+              onClose={() => setFitnessReportFor(null)}
+            />
           )}
         </div>
       )}
