@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { Mic, ChevronRight } from "lucide-react";
-import { seoulNow, relativeDayLabel } from "@/lib/utils";
+import { Mic, ChevronRight, Bell } from "lucide-react";
+import { seoulNow, relativeDayLabel, cn } from "@/lib/utils";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -38,6 +38,14 @@ export default async function HomePage() {
     orderBy: { startTime: "asc" },
   });
 
+  const openAlerts = await prisma.alert.findMany({ where: { status: "open" }, select: { level: true } });
+  const alertCounts = {
+    warning: openAlerts.filter((a) => a.level === "warning").length,
+    caution: openAlerts.filter((a) => a.level === "caution").length,
+    info: openAlerts.filter((a) => a.level === "info").length,
+  };
+  const topAlertLevel = alertCounts.warning > 0 ? "warning" : alertCounts.caution > 0 ? "caution" : alertCounts.info > 0 ? "info" : null;
+
   const recentSessions = await prisma.session.findMany({
     take: 5,
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -60,7 +68,25 @@ export default async function HomePage() {
   return (
     <div className="max-w-2xl mx-auto px-5 pt-8 pb-28 lg:pb-10">
       <header className="space-y-1.5">
-        <p className="text-[15px] text-gray-500">{m}월 {d}일 {weekday}요일</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[15px] text-gray-500">{m}월 {d}일 {weekday}요일</p>
+          <Link
+            href="/alerts"
+            className={cn(
+              "press flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13px] font-semibold",
+              topAlertLevel === "warning"
+                ? "bg-rose-50 text-rose-700"
+                : topAlertLevel === "caution"
+                ? "bg-amber-50 text-amber-700"
+                : topAlertLevel === "info"
+                ? "bg-sky-50 text-sky-700"
+                : "bg-gray-50 text-gray-400"
+            )}
+          >
+            <Bell size={14} strokeWidth={2} />
+            {openAlerts.length > 0 ? `${openAlerts.length}건` : "알림 없음"}
+          </Link>
+        </div>
         <h1 className="text-[28px] leading-snug font-bold text-gray-900">
           {todaySchedules.length > 0 ? (
             <>오늘 수업 <span className="text-indigo-600">{todaySchedules.length}개</span></>

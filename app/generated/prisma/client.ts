@@ -91,3 +91,38 @@ export type Location = Prisma.LocationModel
  * 
  */
 export type Schedule = Prisma.ScheduleModel
+/**
+ * Model Assessment
+ * 
+ */
+export type Assessment = Prisma.AssessmentModel
+/**
+ * Model Consent
+ * 
+ */
+export type Consent = Prisma.ConsentModel
+/**
+ * Model Package
+ * 
+ */
+export type Package = Prisma.PackageModel
+/**
+ * Model DailyWeight
+ * 
+ */
+export type DailyWeight = Prisma.DailyWeightModel
+/**
+ * Model WeeklySelfExercise
+ * 
+ */
+export type WeeklySelfExercise = Prisma.WeeklySelfExerciseModel
+/**
+ * Model Alert
+ * 
+ */
+export type Alert = Prisma.AlertModel
+/**
+ * Model Settings
+ * 
+ */
+export type Settings = Prisma.SettingsModel

@@ -35,6 +35,13 @@ model Client {
   // 메모
   memo            String?
 
+  // 측정·알림 기능
+  dominantHand             String  @default("right") // left/right, 악력 측정 기준
+  status                   String  @default("active") // active/on_hold/ended
+  plannedSessionsPerWeek   Int     @default(2) // 출석률 계산 기준
+  bodyWeightSharingOptIn   Boolean @default(false) // 아침 체중 공유 동의 여부
+  medicationAffectsHR      Boolean @default(false) // 베타차단제 등 — true면 심폐 체력 추정치 계산 제외
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -45,6 +52,12 @@ model Client {
   inBodyRecords       InBodyRecord[]
   workoutPlans        WorkoutPlan[]
   movementAssessments MovementAssessment[]
+  assessments         Assessment[]
+  consents            Consent[]
+  packages            Package[]
+  dailyWeights        DailyWeight[]
+  weeklySelfExercises WeeklySelfExercise[]
+  alerts              Alert[]
 }
 
 model Session {
@@ -122,6 +135,14 @@ model InBodyRecord {
   bodyFatMass        Float?   // 체지방량 (kg)
   bodyFatPercent     Float?   // 체지방률 (%)
   bmr                Int?     // 기초대사량 (kcal)
+  totalBodyWaterL    Float?   // 체수분 (L)
+
+  // 측정 회차 공통 항목 (4주 간격 측정 시 함께 기록)
+  waistCm1           Float?   // 허리둘레 1회차
+  waistCm2           Float?   // 허리둘레 2회차
+  biaConditionsOk    Boolean? // BIA 측정 조건 체크리스트 충족 여부 (2시간 공복·배뇨·운동 전 등)
+  menstruation       Boolean? // 측정일 생리 여부 (해석 참고용)
+
   createdAt          DateTime @default(now())
 
   @@unique([clientId, date])
@@ -176,5 +197,153 @@ model Schedule {
   locationId   Int?
   location     Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
   memo         String?
+
+  // 수업 빠른 입력 (30초) — status가 cancelled/no_show/completed일 때 기록
+  cancelReason   String? // work/pain/condition/other (cancelled일 때)
+  painNrs        Int?    // 0~10, 수업 시작 시 "가장 불편한 곳 몇 점"
+  painLocation   String?
+  fearScore      Int?    // 0~10, "오늘 운동이 얼마나 걱정되세요?"
+  sessionRpe     Int?    // 0~10, 수업 종료 후 체감 강도
+  conditionNote  String? // 수면·피로 등 한 줄
+
   createdAt    DateTime  @default(now())
+}
+
+// 측정 회차 (4주 간격). 체성분(체중·골격근량·체지방·체수분)은 InBodyRecord(같은 clientId+date)에 저장
+model Assessment {
+  id       Int    @id @default(autoincrement())
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date     String
+
+  restingSbp Int? // 안정 시 수축기 혈압 (안전 확인용)
+  restingDbp Int? // 안정 시 이완기 혈압
+
+  // 악력 (각 3회, kg)
+  gripRight1 Float?
+  gripRight2 Float?
+  gripRight3 Float?
+  gripLeft1  Float?
+  gripLeft2  Float?
+  gripLeft3  Float?
+
+  // 푸쉬업
+  pushupVariant String? // standard/knee/box/wall
+  pushupReps    Int?
+
+  // 월스쿼트 → 박스 스쿼트
+  wallSitLevel     String? // 1_shallow/2_mid/3_90deg
+  wallSitSeconds   Int? // 최대 120
+  boxSquatReps1min Int?
+  boxHeightCm      Int?
+
+  // 심폐: 트레드밀(Ebbeling) 또는 스텝박스 중 택1
+  cardioMode         String? // treadmill/stepbox
+  tmSpeedKmh         Float? // 3.2~7.2
+  tmHrLast15s        Int? // 5% 경사 4분째 마지막 15초 심박
+  tmHrMin3           Int? // 안정 상태 확인용 (3분째)
+  stepBoxHeightCm    Int? // 남 30 / 여 20
+  stepCadencePerMin  Int? // 남 30 / 여 24
+  stepRecoveryHr1min Int? // 휴식 1분 시점 심박
+
+  testStoppedReason String? // 중단 시 사유
+  trainerNote       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, date])
+}
+
+// 동의 (건강정보 동의 없이는 측정·주관지표·체중 입력 화면을 막는다)
+model Consent {
+  id              Int      @id @default(autoincrement())
+  clientId        Int
+  client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type            String // personal_info/sensitive_health/marketing_photo/anonymous_stats
+  agreed          Boolean  @default(true)
+  agreedAt        DateTime @default(now())
+  retentionUntil  String? // 보유 기간 (date)
+  documentVersion String?
+  createdAt       DateTime @default(now())
+
+  @@unique([clientId, type])
+}
+
+// 이용권
+model Package {
+  id            Int      @id @default(autoincrement())
+  clientId      Int
+  client        Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  totalSessions Int
+  startDate     String
+  expiryDate    String?
+  memo          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 아침 체중 (회원 자가 보고)
+model DailyWeight {
+  id        Int      @id @default(autoincrement())
+  clientId  Int
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date      String
+  weightKg  Float
+  source    String   @default("manual") // manual/kakao
+  createdAt DateTime @default(now())
+
+  @@unique([clientId, date])
+}
+
+// 개인 운동 (주 단위 체크)
+model WeeklySelfExercise {
+  id        Int      @id @default(autoincrement())
+  clientId  Int
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  weekStart String // 해당 주 월요일 날짜
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([clientId, weekStart])
+}
+
+// 자동 알림
+model Alert {
+  id             Int       @id @default(autoincrement())
+  clientId       Int
+  client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  code           String // A01..A10
+  level          String // info/caution/warning
+  message        String
+  status         String    @default("open") // open/done/snoozed/dismissed
+  snoozedUntil   String?
+  resolutionNote String?
+  conditionCleared Boolean @default(false) // 조건은 사라졌지만 트레이너가 아직 처리 기록을 안 남긴 상태
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+}
+
+// 알림 임계값 등 운영 설정값 (싱글톤 row, id=1)
+model Settings {
+  id Int @id @default(1)
+
+  restingSbpLimit Int @default(140) // 안정 시 수축기 혈압 상한 — 이 이상이면 재측정 안내
+  restingDbpLimit Int @default(90)
+
+  alertNoShowDays           Int   @default(7) // A01
+  alertSilenceDays          Int   @default(14) // A02
+  alertAttendanceWindowDays Int   @default(28) // A03 집계 기간
+  alertAttendanceRate       Float @default(0.6) // A03 기준 비율
+  alertPainNrsThreshold     Int   @default(7) // A05 통증 절대값 기준
+  alertPainJump             Int   @default(3) // A05 직전 대비 증가폭 기준
+  alertPainWindowDays       Int   @default(28) // A05 집계 기간
+  alertPainCount            Int   @default(2) // A05 집계 기간 내 cancelReason=pain 횟수 기준
+  alertRemainingSessions    Int   @default(3) // A06 잔여 회차 기준
+  alertAssessmentDueDays    Int   @default(28) // A07
+  alertNoExerciseWeeks      Int   @default(2) // A08 연속 주
+  alertNoWeightDays         Int   @default(7) // A09
+  alertExpirySoonDays       Int   @default(14) // A10
+
+  updatedAt DateTime @updatedAt
 }

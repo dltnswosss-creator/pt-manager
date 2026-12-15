@@ -30,12 +30,18 @@ export type ScheduleAvgAggregateOutputType = {
   id: number | null
   clientId: number | null
   locationId: number | null
+  painNrs: number | null
+  fearScore: number | null
+  sessionRpe: number | null
 }
 
 export type ScheduleSumAggregateOutputType = {
   id: number | null
   clientId: number | null
   locationId: number | null
+  painNrs: number | null
+  fearScore: number | null
+  sessionRpe: number | null
 }
 
 export type ScheduleMinAggregateOutputType = {
@@ -48,6 +54,12 @@ export type ScheduleMinAggregateOutputType = {
   clientId: number | null
   locationId: number | null
   memo: string | null
+  cancelReason: string | null
+  painNrs: number | null
+  painLocation: string | null
+  fearScore: number | null
+  sessionRpe: number | null
+  conditionNote: string | null
   createdAt: Date | null
 }
 
@@ -61,6 +73,12 @@ export type ScheduleMaxAggregateOutputType = {
   clientId: number | null
   locationId: number | null
   memo: string | null
+  cancelReason: string | null
+  painNrs: number | null
+  painLocation: string | null
+  fearScore: number | null
+  sessionRpe: number | null
+  conditionNote: string | null
   createdAt: Date | null
 }
 
@@ -75,6 +93,12 @@ export type ScheduleCountAggregateOutputType = {
   participants: number
   locationId: number
   memo: number
+  cancelReason: number
+  painNrs: number
+  painLocation: number
+  fearScore: number
+  sessionRpe: number
+  conditionNote: number
   createdAt: number
   _all: number
 }
@@ -84,12 +108,18 @@ export type ScheduleAvgAggregateInputType = {
   id?: true
   clientId?: true
   locationId?: true
+  painNrs?: true
+  fearScore?: true
+  sessionRpe?: true
 }
 
 export type ScheduleSumAggregateInputType = {
   id?: true
   clientId?: true
   locationId?: true
+  painNrs?: true
+  fearScore?: true
+  sessionRpe?: true
 }
 
 export type ScheduleMinAggregateInputType = {
@@ -102,6 +132,12 @@ export type ScheduleMinAggregateInputType = {
   clientId?: true
   locationId?: true
   memo?: true
+  cancelReason?: true
+  painNrs?: true
+  painLocation?: true
+  fearScore?: true
+  sessionRpe?: true
+  conditionNote?: true
   createdAt?: true
 }
 
@@ -115,6 +151,12 @@ export type ScheduleMaxAggregateInputType = {
   clientId?: true
   locationId?: true
   memo?: true
+  cancelReason?: true
+  painNrs?: true
+  painLocation?: true
+  fearScore?: true
+  sessionRpe?: true
+  conditionNote?: true
   createdAt?: true
 }
 
@@ -129,6 +171,12 @@ export type ScheduleCountAggregateInputType = {
   participants?: true
   locationId?: true
   memo?: true
+  cancelReason?: true
+  painNrs?: true
+  painLocation?: true
+  fearScore?: true
+  sessionRpe?: true
+  conditionNote?: true
   createdAt?: true
   _all?: true
 }
@@ -230,6 +278,12 @@ export type ScheduleGroupByOutputType = {
   participants: string[]
   locationId: number | null
   memo: string | null
+  cancelReason: string | null
+  painNrs: number | null
+  painLocation: string | null
+  fearScore: number | null
+  sessionRpe: number | null
+  conditionNote: string | null
   createdAt: Date
   _count: ScheduleCountAggregateOutputType | null
   _avg: ScheduleAvgAggregateOutputType | null
@@ -267,6 +321,12 @@ export type ScheduleWhereInput = {
   participants?: Prisma.StringNullableListFilter<"Schedule">
   locationId?: Prisma.IntNullableFilter<"Schedule"> | number | null
   memo?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  painNrs?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  painLocation?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  fearScore?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  sessionRpe?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  conditionNote?: Prisma.StringNullableFilter<"Schedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Schedule"> | Date | string
   client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
@@ -283,6 +343,12 @@ export type ScheduleOrderByWithRelationInput = {
   participants?: Prisma.SortOrder
   locationId?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  painNrs?: Prisma.SortOrderInput | Prisma.SortOrder
+  painLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  fearScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrderInput | Prisma.SortOrder
+  conditionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   client?: Prisma.ClientOrderByWithRelationInput
   location?: Prisma.LocationOrderByWithRelationInput
@@ -302,6 +368,12 @@ export type ScheduleWhereUniqueInput = Prisma.AtLeast<{
   participants?: Prisma.StringNullableListFilter<"Schedule">
   locationId?: Prisma.IntNullableFilter<"Schedule"> | number | null
   memo?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  painNrs?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  painLocation?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  fearScore?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  sessionRpe?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  conditionNote?: Prisma.StringNullableFilter<"Schedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Schedule"> | Date | string
   client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
   location?: Prisma.XOR<Prisma.LocationNullableScalarRelationFilter, Prisma.LocationWhereInput> | null
@@ -318,6 +390,12 @@ export type ScheduleOrderByWithAggregationInput = {
   participants?: Prisma.SortOrder
   locationId?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  painNrs?: Prisma.SortOrderInput | Prisma.SortOrder
+  painLocation?: Prisma.SortOrderInput | Prisma.SortOrder
+  fearScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrderInput | Prisma.SortOrder
+  conditionNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ScheduleCountOrderByAggregateInput
   _avg?: Prisma.ScheduleAvgOrderByAggregateInput
@@ -340,6 +418,12 @@ export type ScheduleScalarWhereWithAggregatesInput = {
   participants?: Prisma.StringNullableListFilter<"Schedule">
   locationId?: Prisma.IntNullableWithAggregatesFilter<"Schedule"> | number | null
   memo?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
+  cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
+  painNrs?: Prisma.IntNullableWithAggregatesFilter<"Schedule"> | number | null
+  painLocation?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
+  fearScore?: Prisma.IntNullableWithAggregatesFilter<"Schedule"> | number | null
+  sessionRpe?: Prisma.IntNullableWithAggregatesFilter<"Schedule"> | number | null
+  conditionNote?: Prisma.StringNullableWithAggregatesFilter<"Schedule"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Schedule"> | Date | string
 }
 
@@ -351,6 +435,12 @@ export type ScheduleCreateInput = {
   status?: string
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
   client?: Prisma.ClientCreateNestedOneWithoutSchedulesInput
   location?: Prisma.LocationCreateNestedOneWithoutSchedulesInput
@@ -367,6 +457,12 @@ export type ScheduleUncheckedCreateInput = {
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   locationId?: number | null
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -378,6 +474,12 @@ export type ScheduleUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneWithoutSchedulesNestedInput
   location?: Prisma.LocationUpdateOneWithoutSchedulesNestedInput
@@ -394,6 +496,12 @@ export type ScheduleUncheckedUpdateInput = {
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -408,6 +516,12 @@ export type ScheduleCreateManyInput = {
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   locationId?: number | null
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -419,6 +533,12 @@ export type ScheduleUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -433,6 +553,12 @@ export type ScheduleUncheckedUpdateManyInput = {
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -457,6 +583,12 @@ export type ScheduleCountOrderByAggregateInput = {
   participants?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  painNrs?: Prisma.SortOrder
+  painLocation?: Prisma.SortOrder
+  fearScore?: Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrder
+  conditionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -464,6 +596,9 @@ export type ScheduleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
+  painNrs?: Prisma.SortOrder
+  fearScore?: Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrder
 }
 
 export type ScheduleMaxOrderByAggregateInput = {
@@ -476,6 +611,12 @@ export type ScheduleMaxOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  painNrs?: Prisma.SortOrder
+  painLocation?: Prisma.SortOrder
+  fearScore?: Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrder
+  conditionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -489,6 +630,12 @@ export type ScheduleMinOrderByAggregateInput = {
   clientId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  cancelReason?: Prisma.SortOrder
+  painNrs?: Prisma.SortOrder
+  painLocation?: Prisma.SortOrder
+  fearScore?: Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrder
+  conditionNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -496,6 +643,9 @@ export type ScheduleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clientId?: Prisma.SortOrder
   locationId?: Prisma.SortOrder
+  painNrs?: Prisma.SortOrder
+  fearScore?: Prisma.SortOrder
+  sessionRpe?: Prisma.SortOrder
 }
 
 export type ScheduleCreateNestedManyWithoutClientInput = {
@@ -599,6 +749,12 @@ export type ScheduleCreateWithoutClientInput = {
   status?: string
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
   location?: Prisma.LocationCreateNestedOneWithoutSchedulesInput
 }
@@ -613,6 +769,12 @@ export type ScheduleUncheckedCreateWithoutClientInput = {
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   locationId?: number | null
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -656,6 +818,12 @@ export type ScheduleScalarWhereInput = {
   participants?: Prisma.StringNullableListFilter<"Schedule">
   locationId?: Prisma.IntNullableFilter<"Schedule"> | number | null
   memo?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  cancelReason?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  painNrs?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  painLocation?: Prisma.StringNullableFilter<"Schedule"> | string | null
+  fearScore?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  sessionRpe?: Prisma.IntNullableFilter<"Schedule"> | number | null
+  conditionNote?: Prisma.StringNullableFilter<"Schedule"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Schedule"> | Date | string
 }
 
@@ -667,6 +835,12 @@ export type ScheduleCreateWithoutLocationInput = {
   status?: string
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
   client?: Prisma.ClientCreateNestedOneWithoutSchedulesInput
 }
@@ -681,6 +855,12 @@ export type ScheduleUncheckedCreateWithoutLocationInput = {
   clientId?: number | null
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -720,6 +900,12 @@ export type ScheduleCreateManyClientInput = {
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   locationId?: number | null
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -731,6 +917,12 @@ export type ScheduleUpdateWithoutClientInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   location?: Prisma.LocationUpdateOneWithoutSchedulesNestedInput
 }
@@ -745,6 +937,12 @@ export type ScheduleUncheckedUpdateWithoutClientInput = {
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -758,6 +956,12 @@ export type ScheduleUncheckedUpdateManyWithoutClientInput = {
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   locationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -771,6 +975,12 @@ export type ScheduleCreateManyLocationInput = {
   clientId?: number | null
   participants?: Prisma.ScheduleCreateparticipantsInput | string[]
   memo?: string | null
+  cancelReason?: string | null
+  painNrs?: number | null
+  painLocation?: string | null
+  fearScore?: number | null
+  sessionRpe?: number | null
+  conditionNote?: string | null
   createdAt?: Date | string
 }
 
@@ -782,6 +992,12 @@ export type ScheduleUpdateWithoutLocationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneWithoutSchedulesNestedInput
 }
@@ -796,6 +1012,12 @@ export type ScheduleUncheckedUpdateWithoutLocationInput = {
   clientId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -809,6 +1031,12 @@ export type ScheduleUncheckedUpdateManyWithoutLocationInput = {
   clientId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   participants?: Prisma.ScheduleUpdateparticipantsInput | string[]
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painNrs?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  painLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fearScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sessionRpe?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  conditionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -825,6 +1053,12 @@ export type ScheduleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   participants?: boolean
   locationId?: boolean
   memo?: boolean
+  cancelReason?: boolean
+  painNrs?: boolean
+  painLocation?: boolean
+  fearScore?: boolean
+  sessionRpe?: boolean
+  conditionNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.Schedule$clientArgs<ExtArgs>
   location?: boolean | Prisma.Schedule$locationArgs<ExtArgs>
@@ -841,6 +1075,12 @@ export type ScheduleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   participants?: boolean
   locationId?: boolean
   memo?: boolean
+  cancelReason?: boolean
+  painNrs?: boolean
+  painLocation?: boolean
+  fearScore?: boolean
+  sessionRpe?: boolean
+  conditionNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.Schedule$clientArgs<ExtArgs>
   location?: boolean | Prisma.Schedule$locationArgs<ExtArgs>
@@ -857,6 +1097,12 @@ export type ScheduleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   participants?: boolean
   locationId?: boolean
   memo?: boolean
+  cancelReason?: boolean
+  painNrs?: boolean
+  painLocation?: boolean
+  fearScore?: boolean
+  sessionRpe?: boolean
+  conditionNote?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.Schedule$clientArgs<ExtArgs>
   location?: boolean | Prisma.Schedule$locationArgs<ExtArgs>
@@ -873,10 +1119,16 @@ export type ScheduleSelectScalar = {
   participants?: boolean
   locationId?: boolean
   memo?: boolean
+  cancelReason?: boolean
+  painNrs?: boolean
+  painLocation?: boolean
+  fearScore?: boolean
+  sessionRpe?: boolean
+  conditionNote?: boolean
   createdAt?: boolean
 }
 
-export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "date" | "startTime" | "endTime" | "type" | "status" | "clientId" | "participants" | "locationId" | "memo" | "createdAt", ExtArgs["result"]["schedule"]>
+export type ScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "date" | "startTime" | "endTime" | "type" | "status" | "clientId" | "participants" | "locationId" | "memo" | "cancelReason" | "painNrs" | "painLocation" | "fearScore" | "sessionRpe" | "conditionNote" | "createdAt", ExtArgs["result"]["schedule"]>
 export type ScheduleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.Schedule$clientArgs<ExtArgs>
   location?: boolean | Prisma.Schedule$locationArgs<ExtArgs>
@@ -907,6 +1159,12 @@ export type $SchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     participants: string[]
     locationId: number | null
     memo: string | null
+    cancelReason: string | null
+    painNrs: number | null
+    painLocation: string | null
+    fearScore: number | null
+    sessionRpe: number | null
+    conditionNote: string | null
     createdAt: Date
   }, ExtArgs["result"]["schedule"]>
   composites: {}
@@ -1343,6 +1601,12 @@ export interface ScheduleFieldRefs {
   readonly participants: Prisma.FieldRef<"Schedule", 'String[]'>
   readonly locationId: Prisma.FieldRef<"Schedule", 'Int'>
   readonly memo: Prisma.FieldRef<"Schedule", 'String'>
+  readonly cancelReason: Prisma.FieldRef<"Schedule", 'String'>
+  readonly painNrs: Prisma.FieldRef<"Schedule", 'Int'>
+  readonly painLocation: Prisma.FieldRef<"Schedule", 'String'>
+  readonly fearScore: Prisma.FieldRef<"Schedule", 'Int'>
+  readonly sessionRpe: Prisma.FieldRef<"Schedule", 'Int'>
+  readonly conditionNote: Prisma.FieldRef<"Schedule", 'String'>
   readonly createdAt: Prisma.FieldRef<"Schedule", 'DateTime'>
 }
     

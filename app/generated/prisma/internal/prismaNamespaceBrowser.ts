@@ -60,7 +60,14 @@ export const ModelName = {
   WorkoutPlan: 'WorkoutPlan',
   MovementAssessment: 'MovementAssessment',
   Location: 'Location',
-  Schedule: 'Schedule'
+  Schedule: 'Schedule',
+  Assessment: 'Assessment',
+  Consent: 'Consent',
+  Package: 'Package',
+  DailyWeight: 'DailyWeight',
+  WeeklySelfExercise: 'WeeklySelfExercise',
+  Alert: 'Alert',
+  Settings: 'Settings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -98,6 +105,11 @@ export const ClientScalarFieldEnum = {
   mealPattern: 'mealPattern',
   sleepHours: 'sleepHours',
   memo: 'memo',
+  dominantHand: 'dominantHand',
+  status: 'status',
+  plannedSessionsPerWeek: 'plannedSessionsPerWeek',
+  bodyWeightSharingOptIn: 'bodyWeightSharingOptIn',
+  medicationAffectsHR: 'medicationAffectsHR',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -180,6 +192,11 @@ export const InBodyRecordScalarFieldEnum = {
   bodyFatMass: 'bodyFatMass',
   bodyFatPercent: 'bodyFatPercent',
   bmr: 'bmr',
+  totalBodyWaterL: 'totalBodyWaterL',
+  waistCm1: 'waistCm1',
+  waistCm2: 'waistCm2',
+  biaConditionsOk: 'biaConditionsOk',
+  menstruation: 'menstruation',
   createdAt: 'createdAt'
 } as const
 
@@ -237,10 +254,141 @@ export const ScheduleScalarFieldEnum = {
   participants: 'participants',
   locationId: 'locationId',
   memo: 'memo',
+  cancelReason: 'cancelReason',
+  painNrs: 'painNrs',
+  painLocation: 'painLocation',
+  fearScore: 'fearScore',
+  sessionRpe: 'sessionRpe',
+  conditionNote: 'conditionNote',
   createdAt: 'createdAt'
 } as const
 
 export type ScheduleScalarFieldEnum = (typeof ScheduleScalarFieldEnum)[keyof typeof ScheduleScalarFieldEnum]
+
+
+export const AssessmentScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  date: 'date',
+  restingSbp: 'restingSbp',
+  restingDbp: 'restingDbp',
+  gripRight1: 'gripRight1',
+  gripRight2: 'gripRight2',
+  gripRight3: 'gripRight3',
+  gripLeft1: 'gripLeft1',
+  gripLeft2: 'gripLeft2',
+  gripLeft3: 'gripLeft3',
+  pushupVariant: 'pushupVariant',
+  pushupReps: 'pushupReps',
+  wallSitLevel: 'wallSitLevel',
+  wallSitSeconds: 'wallSitSeconds',
+  boxSquatReps1min: 'boxSquatReps1min',
+  boxHeightCm: 'boxHeightCm',
+  cardioMode: 'cardioMode',
+  tmSpeedKmh: 'tmSpeedKmh',
+  tmHrLast15s: 'tmHrLast15s',
+  tmHrMin3: 'tmHrMin3',
+  stepBoxHeightCm: 'stepBoxHeightCm',
+  stepCadencePerMin: 'stepCadencePerMin',
+  stepRecoveryHr1min: 'stepRecoveryHr1min',
+  testStoppedReason: 'testStoppedReason',
+  trainerNote: 'trainerNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentScalarFieldEnum = (typeof AssessmentScalarFieldEnum)[keyof typeof AssessmentScalarFieldEnum]
+
+
+export const ConsentScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  type: 'type',
+  agreed: 'agreed',
+  agreedAt: 'agreedAt',
+  retentionUntil: 'retentionUntil',
+  documentVersion: 'documentVersion',
+  createdAt: 'createdAt'
+} as const
+
+export type ConsentScalarFieldEnum = (typeof ConsentScalarFieldEnum)[keyof typeof ConsentScalarFieldEnum]
+
+
+export const PackageScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  totalSessions: 'totalSessions',
+  startDate: 'startDate',
+  expiryDate: 'expiryDate',
+  memo: 'memo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PackageScalarFieldEnum = (typeof PackageScalarFieldEnum)[keyof typeof PackageScalarFieldEnum]
+
+
+export const DailyWeightScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  date: 'date',
+  weightKg: 'weightKg',
+  source: 'source',
+  createdAt: 'createdAt'
+} as const
+
+export type DailyWeightScalarFieldEnum = (typeof DailyWeightScalarFieldEnum)[keyof typeof DailyWeightScalarFieldEnum]
+
+
+export const WeeklySelfExerciseScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  weekStart: 'weekStart',
+  count: 'count',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WeeklySelfExerciseScalarFieldEnum = (typeof WeeklySelfExerciseScalarFieldEnum)[keyof typeof WeeklySelfExerciseScalarFieldEnum]
+
+
+export const AlertScalarFieldEnum = {
+  id: 'id',
+  clientId: 'clientId',
+  code: 'code',
+  level: 'level',
+  message: 'message',
+  status: 'status',
+  snoozedUntil: 'snoozedUntil',
+  resolutionNote: 'resolutionNote',
+  conditionCleared: 'conditionCleared',
+  createdAt: 'createdAt',
+  resolvedAt: 'resolvedAt'
+} as const
+
+export type AlertScalarFieldEnum = (typeof AlertScalarFieldEnum)[keyof typeof AlertScalarFieldEnum]
+
+
+export const SettingsScalarFieldEnum = {
+  id: 'id',
+  restingSbpLimit: 'restingSbpLimit',
+  restingDbpLimit: 'restingDbpLimit',
+  alertNoShowDays: 'alertNoShowDays',
+  alertSilenceDays: 'alertSilenceDays',
+  alertAttendanceWindowDays: 'alertAttendanceWindowDays',
+  alertAttendanceRate: 'alertAttendanceRate',
+  alertPainNrsThreshold: 'alertPainNrsThreshold',
+  alertPainJump: 'alertPainJump',
+  alertPainWindowDays: 'alertPainWindowDays',
+  alertPainCount: 'alertPainCount',
+  alertRemainingSessions: 'alertRemainingSessions',
+  alertAssessmentDueDays: 'alertAssessmentDueDays',
+  alertNoExerciseWeeks: 'alertNoExerciseWeeks',
+  alertNoWeightDays: 'alertNoWeightDays',
+  alertExpirySoonDays: 'alertExpirySoonDays',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SettingsScalarFieldEnum = (typeof SettingsScalarFieldEnum)[keyof typeof SettingsScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -34,6 +34,9 @@ export type InBodyRecordAvgAggregateOutputType = {
   bodyFatMass: number | null
   bodyFatPercent: number | null
   bmr: number | null
+  totalBodyWaterL: number | null
+  waistCm1: number | null
+  waistCm2: number | null
 }
 
 export type InBodyRecordSumAggregateOutputType = {
@@ -44,6 +47,9 @@ export type InBodyRecordSumAggregateOutputType = {
   bodyFatMass: number | null
   bodyFatPercent: number | null
   bmr: number | null
+  totalBodyWaterL: number | null
+  waistCm1: number | null
+  waistCm2: number | null
 }
 
 export type InBodyRecordMinAggregateOutputType = {
@@ -55,6 +61,11 @@ export type InBodyRecordMinAggregateOutputType = {
   bodyFatMass: number | null
   bodyFatPercent: number | null
   bmr: number | null
+  totalBodyWaterL: number | null
+  waistCm1: number | null
+  waistCm2: number | null
+  biaConditionsOk: boolean | null
+  menstruation: boolean | null
   createdAt: Date | null
 }
 
@@ -67,6 +78,11 @@ export type InBodyRecordMaxAggregateOutputType = {
   bodyFatMass: number | null
   bodyFatPercent: number | null
   bmr: number | null
+  totalBodyWaterL: number | null
+  waistCm1: number | null
+  waistCm2: number | null
+  biaConditionsOk: boolean | null
+  menstruation: boolean | null
   createdAt: Date | null
 }
 
@@ -79,6 +95,11 @@ export type InBodyRecordCountAggregateOutputType = {
   bodyFatMass: number
   bodyFatPercent: number
   bmr: number
+  totalBodyWaterL: number
+  waistCm1: number
+  waistCm2: number
+  biaConditionsOk: number
+  menstruation: number
   createdAt: number
   _all: number
 }
@@ -92,6 +113,9 @@ export type InBodyRecordAvgAggregateInputType = {
   bodyFatMass?: true
   bodyFatPercent?: true
   bmr?: true
+  totalBodyWaterL?: true
+  waistCm1?: true
+  waistCm2?: true
 }
 
 export type InBodyRecordSumAggregateInputType = {
@@ -102,6 +126,9 @@ export type InBodyRecordSumAggregateInputType = {
   bodyFatMass?: true
   bodyFatPercent?: true
   bmr?: true
+  totalBodyWaterL?: true
+  waistCm1?: true
+  waistCm2?: true
 }
 
 export type InBodyRecordMinAggregateInputType = {
@@ -113,6 +140,11 @@ export type InBodyRecordMinAggregateInputType = {
   bodyFatMass?: true
   bodyFatPercent?: true
   bmr?: true
+  totalBodyWaterL?: true
+  waistCm1?: true
+  waistCm2?: true
+  biaConditionsOk?: true
+  menstruation?: true
   createdAt?: true
 }
 
@@ -125,6 +157,11 @@ export type InBodyRecordMaxAggregateInputType = {
   bodyFatMass?: true
   bodyFatPercent?: true
   bmr?: true
+  totalBodyWaterL?: true
+  waistCm1?: true
+  waistCm2?: true
+  biaConditionsOk?: true
+  menstruation?: true
   createdAt?: true
 }
 
@@ -137,6 +174,11 @@ export type InBodyRecordCountAggregateInputType = {
   bodyFatMass?: true
   bodyFatPercent?: true
   bmr?: true
+  totalBodyWaterL?: true
+  waistCm1?: true
+  waistCm2?: true
+  biaConditionsOk?: true
+  menstruation?: true
   createdAt?: true
   _all?: true
 }
@@ -236,6 +278,11 @@ export type InBodyRecordGroupByOutputType = {
   bodyFatMass: number | null
   bodyFatPercent: number | null
   bmr: number | null
+  totalBodyWaterL: number | null
+  waistCm1: number | null
+  waistCm2: number | null
+  biaConditionsOk: boolean | null
+  menstruation: boolean | null
   createdAt: Date
   _count: InBodyRecordCountAggregateOutputType | null
   _avg: InBodyRecordAvgAggregateOutputType | null
@@ -271,6 +318,11 @@ export type InBodyRecordWhereInput = {
   bodyFatMass?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bodyFatPercent?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bmr?: Prisma.IntNullableFilter<"InBodyRecord"> | number | null
+  totalBodyWaterL?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm1?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm2?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  biaConditionsOk?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
+  menstruation?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
   createdAt?: Prisma.DateTimeFilter<"InBodyRecord"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
 }
@@ -284,6 +336,11 @@ export type InBodyRecordOrderByWithRelationInput = {
   bodyFatMass?: Prisma.SortOrderInput | Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrderInput | Prisma.SortOrder
   bmr?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrderInput | Prisma.SortOrder
+  waistCm1?: Prisma.SortOrderInput | Prisma.SortOrder
+  waistCm2?: Prisma.SortOrderInput | Prisma.SortOrder
+  biaConditionsOk?: Prisma.SortOrderInput | Prisma.SortOrder
+  menstruation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   client?: Prisma.ClientOrderByWithRelationInput
 }
@@ -301,6 +358,11 @@ export type InBodyRecordWhereUniqueInput = Prisma.AtLeast<{
   bodyFatMass?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bodyFatPercent?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bmr?: Prisma.IntNullableFilter<"InBodyRecord"> | number | null
+  totalBodyWaterL?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm1?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm2?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  biaConditionsOk?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
+  menstruation?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
   createdAt?: Prisma.DateTimeFilter<"InBodyRecord"> | Date | string
   client?: Prisma.XOR<Prisma.ClientScalarRelationFilter, Prisma.ClientWhereInput>
 }, "id" | "clientId_date">
@@ -314,6 +376,11 @@ export type InBodyRecordOrderByWithAggregationInput = {
   bodyFatMass?: Prisma.SortOrderInput | Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrderInput | Prisma.SortOrder
   bmr?: Prisma.SortOrderInput | Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrderInput | Prisma.SortOrder
+  waistCm1?: Prisma.SortOrderInput | Prisma.SortOrder
+  waistCm2?: Prisma.SortOrderInput | Prisma.SortOrder
+  biaConditionsOk?: Prisma.SortOrderInput | Prisma.SortOrder
+  menstruation?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.InBodyRecordCountOrderByAggregateInput
   _avg?: Prisma.InBodyRecordAvgOrderByAggregateInput
@@ -334,6 +401,11 @@ export type InBodyRecordScalarWhereWithAggregatesInput = {
   bodyFatMass?: Prisma.FloatNullableWithAggregatesFilter<"InBodyRecord"> | number | null
   bodyFatPercent?: Prisma.FloatNullableWithAggregatesFilter<"InBodyRecord"> | number | null
   bmr?: Prisma.IntNullableWithAggregatesFilter<"InBodyRecord"> | number | null
+  totalBodyWaterL?: Prisma.FloatNullableWithAggregatesFilter<"InBodyRecord"> | number | null
+  waistCm1?: Prisma.FloatNullableWithAggregatesFilter<"InBodyRecord"> | number | null
+  waistCm2?: Prisma.FloatNullableWithAggregatesFilter<"InBodyRecord"> | number | null
+  biaConditionsOk?: Prisma.BoolNullableWithAggregatesFilter<"InBodyRecord"> | boolean | null
+  menstruation?: Prisma.BoolNullableWithAggregatesFilter<"InBodyRecord"> | boolean | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"InBodyRecord"> | Date | string
 }
 
@@ -344,6 +416,11 @@ export type InBodyRecordCreateInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
   client: Prisma.ClientCreateNestedOneWithoutInBodyRecordsInput
 }
@@ -357,6 +434,11 @@ export type InBodyRecordUncheckedCreateInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
 }
 
@@ -367,6 +449,11 @@ export type InBodyRecordUpdateInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   client?: Prisma.ClientUpdateOneRequiredWithoutInBodyRecordsNestedInput
 }
@@ -380,6 +467,11 @@ export type InBodyRecordUncheckedUpdateInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -392,6 +484,11 @@ export type InBodyRecordCreateManyInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
 }
 
@@ -402,6 +499,11 @@ export type InBodyRecordUpdateManyMutationInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -414,6 +516,11 @@ export type InBodyRecordUncheckedUpdateManyInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -441,6 +548,11 @@ export type InBodyRecordCountOrderByAggregateInput = {
   bodyFatMass?: Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrder
   bmr?: Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrder
+  waistCm1?: Prisma.SortOrder
+  waistCm2?: Prisma.SortOrder
+  biaConditionsOk?: Prisma.SortOrder
+  menstruation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -452,6 +564,9 @@ export type InBodyRecordAvgOrderByAggregateInput = {
   bodyFatMass?: Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrder
   bmr?: Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrder
+  waistCm1?: Prisma.SortOrder
+  waistCm2?: Prisma.SortOrder
 }
 
 export type InBodyRecordMaxOrderByAggregateInput = {
@@ -463,6 +578,11 @@ export type InBodyRecordMaxOrderByAggregateInput = {
   bodyFatMass?: Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrder
   bmr?: Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrder
+  waistCm1?: Prisma.SortOrder
+  waistCm2?: Prisma.SortOrder
+  biaConditionsOk?: Prisma.SortOrder
+  menstruation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -475,6 +595,11 @@ export type InBodyRecordMinOrderByAggregateInput = {
   bodyFatMass?: Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrder
   bmr?: Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrder
+  waistCm1?: Prisma.SortOrder
+  waistCm2?: Prisma.SortOrder
+  biaConditionsOk?: Prisma.SortOrder
+  menstruation?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -486,6 +611,9 @@ export type InBodyRecordSumOrderByAggregateInput = {
   bodyFatMass?: Prisma.SortOrder
   bodyFatPercent?: Prisma.SortOrder
   bmr?: Prisma.SortOrder
+  totalBodyWaterL?: Prisma.SortOrder
+  waistCm1?: Prisma.SortOrder
+  waistCm2?: Prisma.SortOrder
 }
 
 export type InBodyRecordCreateNestedManyWithoutClientInput = {
@@ -530,6 +658,10 @@ export type InBodyRecordUncheckedUpdateManyWithoutClientNestedInput = {
   deleteMany?: Prisma.InBodyRecordScalarWhereInput | Prisma.InBodyRecordScalarWhereInput[]
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type InBodyRecordCreateWithoutClientInput = {
   date: string
   weight?: number | null
@@ -537,6 +669,11 @@ export type InBodyRecordCreateWithoutClientInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
 }
 
@@ -548,6 +685,11 @@ export type InBodyRecordUncheckedCreateWithoutClientInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
 }
 
@@ -589,6 +731,11 @@ export type InBodyRecordScalarWhereInput = {
   bodyFatMass?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bodyFatPercent?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
   bmr?: Prisma.IntNullableFilter<"InBodyRecord"> | number | null
+  totalBodyWaterL?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm1?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  waistCm2?: Prisma.FloatNullableFilter<"InBodyRecord"> | number | null
+  biaConditionsOk?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
+  menstruation?: Prisma.BoolNullableFilter<"InBodyRecord"> | boolean | null
   createdAt?: Prisma.DateTimeFilter<"InBodyRecord"> | Date | string
 }
 
@@ -600,6 +747,11 @@ export type InBodyRecordCreateManyClientInput = {
   bodyFatMass?: number | null
   bodyFatPercent?: number | null
   bmr?: number | null
+  totalBodyWaterL?: number | null
+  waistCm1?: number | null
+  waistCm2?: number | null
+  biaConditionsOk?: boolean | null
+  menstruation?: boolean | null
   createdAt?: Date | string
 }
 
@@ -610,6 +762,11 @@ export type InBodyRecordUpdateWithoutClientInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -621,6 +778,11 @@ export type InBodyRecordUncheckedUpdateWithoutClientInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -632,6 +794,11 @@ export type InBodyRecordUncheckedUpdateManyWithoutClientInput = {
   bodyFatMass?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bodyFatPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   bmr?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalBodyWaterL?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm1?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  waistCm2?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  biaConditionsOk?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  menstruation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -646,6 +813,11 @@ export type InBodyRecordSelect<ExtArgs extends runtime.Types.Extensions.Internal
   bodyFatMass?: boolean
   bodyFatPercent?: boolean
   bmr?: boolean
+  totalBodyWaterL?: boolean
+  waistCm1?: boolean
+  waistCm2?: boolean
+  biaConditionsOk?: boolean
+  menstruation?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inBodyRecord"]>
@@ -659,6 +831,11 @@ export type InBodyRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   bodyFatMass?: boolean
   bodyFatPercent?: boolean
   bmr?: boolean
+  totalBodyWaterL?: boolean
+  waistCm1?: boolean
+  waistCm2?: boolean
+  biaConditionsOk?: boolean
+  menstruation?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inBodyRecord"]>
@@ -672,6 +849,11 @@ export type InBodyRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   bodyFatMass?: boolean
   bodyFatPercent?: boolean
   bmr?: boolean
+  totalBodyWaterL?: boolean
+  waistCm1?: boolean
+  waistCm2?: boolean
+  biaConditionsOk?: boolean
+  menstruation?: boolean
   createdAt?: boolean
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inBodyRecord"]>
@@ -685,10 +867,15 @@ export type InBodyRecordSelectScalar = {
   bodyFatMass?: boolean
   bodyFatPercent?: boolean
   bmr?: boolean
+  totalBodyWaterL?: boolean
+  waistCm1?: boolean
+  waistCm2?: boolean
+  biaConditionsOk?: boolean
+  menstruation?: boolean
   createdAt?: boolean
 }
 
-export type InBodyRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "date" | "weight" | "skeletalMuscleMass" | "bodyFatMass" | "bodyFatPercent" | "bmr" | "createdAt", ExtArgs["result"]["inBodyRecord"]>
+export type InBodyRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clientId" | "date" | "weight" | "skeletalMuscleMass" | "bodyFatMass" | "bodyFatPercent" | "bmr" | "totalBodyWaterL" | "waistCm1" | "waistCm2" | "biaConditionsOk" | "menstruation" | "createdAt", ExtArgs["result"]["inBodyRecord"]>
 export type InBodyRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   client?: boolean | Prisma.ClientDefaultArgs<ExtArgs>
 }
@@ -713,6 +900,11 @@ export type $InBodyRecordPayload<ExtArgs extends runtime.Types.Extensions.Intern
     bodyFatMass: number | null
     bodyFatPercent: number | null
     bmr: number | null
+    totalBodyWaterL: number | null
+    waistCm1: number | null
+    waistCm2: number | null
+    biaConditionsOk: boolean | null
+    menstruation: boolean | null
     createdAt: Date
   }, ExtArgs["result"]["inBodyRecord"]>
   composites: {}
@@ -1146,6 +1338,11 @@ export interface InBodyRecordFieldRefs {
   readonly bodyFatMass: Prisma.FieldRef<"InBodyRecord", 'Float'>
   readonly bodyFatPercent: Prisma.FieldRef<"InBodyRecord", 'Float'>
   readonly bmr: Prisma.FieldRef<"InBodyRecord", 'Int'>
+  readonly totalBodyWaterL: Prisma.FieldRef<"InBodyRecord", 'Float'>
+  readonly waistCm1: Prisma.FieldRef<"InBodyRecord", 'Float'>
+  readonly waistCm2: Prisma.FieldRef<"InBodyRecord", 'Float'>
+  readonly biaConditionsOk: Prisma.FieldRef<"InBodyRecord", 'Boolean'>
+  readonly menstruation: Prisma.FieldRef<"InBodyRecord", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"InBodyRecord", 'DateTime'>
 }
     

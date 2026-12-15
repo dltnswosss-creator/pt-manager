@@ -8,6 +8,7 @@ import {
   EXERCISE_LEVEL_LABELS, PAIN_INTENSITY_LABELS, PAIN_INTENSITY_COLORS,
   BODY_PART_LABELS, BODY_PART_ORDER, COMMON_EXERCISES, type PainArea, type MenstrualPhase, type BodyPart,
   type MovementAssessmentItem, type RoadmapStage,
+  CARDIO_MODE_LABELS, type CardioMode,
 } from "@/lib/types";
 import type { QuickExerciseInput } from "@/lib/quickInput";
 import { calcAge, formatDate } from "@/lib/utils";
@@ -21,6 +22,9 @@ import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
 import WorkoutPlanPanel from "@/components/WorkoutPlanPanel";
 import AssessmentExportModal from "@/components/assessment/AssessmentExportModal";
+import PackagePanel from "@/components/PackagePanel";
+import ConsentPanel from "@/components/ConsentPanel";
+import HabitPanel from "@/components/HabitPanel";
 
 type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
 type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
@@ -31,6 +35,9 @@ type MovementAssessment = {
   id: number; date: string; items: MovementAssessmentItem[]; strengths: string[]; priorities: string[];
   goal: string | null; stages: RoadmapStage[];
 };
+type FitnessTest = { id: number; date: string; cardioMode: string | null; pushupVariant: string | null; pushupReps: number | null };
+type PackageItem = { id: number; totalSessions: number; startDate: string; expiryDate: string | null; memo: string | null; usedSessions: number };
+type ConsentItem = { type: string; agreed: boolean; agreedAt: string };
 type Client = {
   id: number; name: string; gender: string; birthDate: string | null; phone: string | null; email: string | null;
   job: string | null; startDate: string | null; goal: string | null; exerciseLevel: string | null;
@@ -38,6 +45,9 @@ type Client = {
   mealCount: number | null; mealPattern: string | null; sleepHours: number | null; memo: string | null;
   sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[]; workoutPlans: WorkoutPlan[];
   movementAssessments: MovementAssessment[];
+  assessments: FitnessTest[]; packages: PackageItem[]; consents: ConsentItem[];
+  weeklySelfExercises: { weekStart: string; count: number }[];
+  dailyWeights: { id: number; date: string; weightKg: number }[];
 };
 
 export default function ClientDetail({ client }: { client: Client }) {
@@ -96,7 +106,7 @@ export default function ClientDetail({ client }: { client: Client }) {
   const tabs = [
     "인적사항", "수업 기록",
     ...(exerciseHistory.length > 0 ? ["진행 추이"] : []),
-    "인바디", "평가",
+    "인바디", "체력측정", "평가",
     ...(client.gender === "female" ? ["생리주기"] : []),
   ];
   const [tab, setTab] = useState(tabs[0]);
@@ -143,6 +153,12 @@ export default function ClientDetail({ client }: { client: Client }) {
   const deleteAssessment = async (assessmentId: number) => {
     if (!confirm("이 평가 기록을 삭제하시겠습니까?")) return;
     await fetch(`/api/clients/${client.id}/assessments/${assessmentId}`, { method: "DELETE" });
+    router.refresh();
+  };
+
+  const deleteFitnessTest = async (testId: number) => {
+    if (!confirm("이 체력측정 기록을 삭제하시겠습니까? (인바디 기록은 남습니다)")) return;
+    await fetch(`/api/fitness-tests/${testId}`, { method: "DELETE" });
     router.refresh();
   };
 
@@ -254,6 +270,15 @@ export default function ClientDetail({ client }: { client: Client }) {
             <InfoRow label="수면 시간" value={client.sleepHours ? `${client.sleepHours}시간` : null} />
             <InfoRow label="식사 패턴" value={client.mealPattern} multiline />
           </InfoCard>
+
+          <PackagePanel clientId={client.id} packages={client.packages} />
+          <HabitPanel
+            clientId={client.id}
+            weeklyExercise={client.weeklySelfExercises}
+            dailyWeights={client.dailyWeights}
+            sensitiveHealthAgreed={client.consents.some((c) => c.type === "sensitive_health" && c.agreed)}
+          />
+          <ConsentPanel clientId={client.id} consents={client.consents} />
 
           {client.memo && (
             <div className="lg:col-span-2">
@@ -490,6 +515,49 @@ export default function ClientDetail({ client }: { client: Client }) {
       {/* 인바디 탭 */}
       {tab === "인바디" && (
         <InBodyPanel clientId={client.id} records={client.inBodyRecords} />
+      )}
+
+      {/* 체력측정 탭 */}
+      {tab === "체력측정" && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Link
+              href={`/clients/${client.id}/fitness-test/new`}
+              className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
+            >
+              <Plus size={16} />
+              새 측정
+            </Link>
+          </div>
+
+          {client.assessments.length === 0 ? (
+            <div className="bg-gray-50 rounded-2xl p-12 text-center">
+              <p className="text-gray-400">체력측정 기록이 없습니다. 4주 간격으로 기록해 보세요.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {client.assessments.map((t) => (
+                <div key={t.id} className="bg-gray-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-gray-900">{formatDate(t.date)}</p>
+                    <p className="text-xs text-gray-500">
+                      {t.cardioMode ? CARDIO_MODE_LABELS[t.cardioMode as CardioMode] : "심폐 미측정"}
+                      {t.pushupReps != null && ` · 푸쉬업 ${t.pushupReps}회`}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <Link href={`/clients/${client.id}/fitness-test/${t.id}/edit`} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors">
+                      <Pencil size={14} />
+                    </Link>
+                    <button onClick={() => deleteFitnessTest(t.id)} className="p-1.5 hover:text-red-500 text-gray-300 transition-colors">
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       )}
 
       {/* 평가 탭 */}

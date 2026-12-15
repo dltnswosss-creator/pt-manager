@@ -1,9 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import ClientDetail from "@/components/ClientDetail";
+import { usedSessionsOf } from "@/lib/packageUsage";
+import { seoulNow } from "@/lib/utils";
 
 export default async function ClientDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const today = seoulNow().date;
   const client = await prisma.client.findUnique({
     where: { id: Number(id) },
     include: {
@@ -21,8 +24,25 @@ export default async function ClientDetailPage({ params }: { params: Promise<{ i
       movementAssessments: {
         orderBy: { date: "desc" },
       },
+      assessments: {
+        orderBy: { date: "desc" },
+      },
+      packages: {
+        orderBy: { startDate: "desc" },
+      },
+      consents: true,
+      weeklySelfExercises: true,
+      dailyWeights: true,
     },
   });
   if (!client) notFound();
-  return <ClientDetail client={JSON.parse(JSON.stringify(client))} />;
+
+  const packagesWithUsage = await Promise.all(
+    client.packages.map(async (pkg) => ({
+      ...pkg,
+      usedSessions: await usedSessionsOf(client.id, pkg.startDate, today),
+    }))
+  );
+
+  return <ClientDetail client={JSON.parse(JSON.stringify({ ...client, packages: packagesWithUsage }))} />;
 }

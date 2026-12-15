@@ -164,3 +164,88 @@ export function emptyMovementAssessmentItems(): MovementAssessmentItem[] {
 export function emptyRoadmapStages(): RoadmapStage[] {
   return ROADMAP_STAGE_META.map(() => ({ title: "", description: "" }));
 }
+
+// ===== 측정·알림 기능 =====
+
+export type ClientStatus = "active" | "on_hold" | "ended";
+export const CLIENT_STATUS_LABELS: Record<ClientStatus, string> = {
+  active: "활동 중",
+  on_hold: "홀딩",
+  ended: "종료",
+};
+
+export const DOMINANT_HAND_LABELS: Record<string, string> = { left: "왼손", right: "오른손" };
+
+export type PushupVariant = "standard" | "knee" | "box" | "wall";
+export const PUSHUP_VARIANT_LABELS: Record<PushupVariant, string> = {
+  standard: "정자세",
+  knee: "무릎",
+  box: "박스(손 받침)",
+  wall: "벽 푸쉬업",
+};
+
+export type WallSitLevel = "1_shallow" | "2_mid" | "3_90deg";
+export const WALL_SIT_LEVEL_LABELS: Record<WallSitLevel, string> = {
+  "1_shallow": "1단계 (얕은 각도)",
+  "2_mid": "2단계 (중간 각도)",
+  "3_90deg": "3단계 (90도)",
+};
+
+export type CardioMode = "treadmill" | "stepbox";
+export const CARDIO_MODE_LABELS: Record<CardioMode, string> = {
+  treadmill: "트레드밀 (Ebbeling)",
+  stepbox: "스텝박스",
+};
+
+export type ConsentType = "personal_info" | "sensitive_health" | "marketing_photo" | "anonymous_stats";
+export const CONSENT_TYPE_LABELS: Record<ConsentType, string> = {
+  personal_info: "개인정보 수집·이용",
+  sensitive_health: "건강정보(민감정보) 수집·이용",
+  marketing_photo: "홍보용 사진·영상 활용",
+  anonymous_stats: "익명 통계 활용",
+};
+
+export type CancelReason = "work" | "pain" | "condition" | "other";
+export const CANCEL_REASON_LABELS: Record<CancelReason, string> = {
+  work: "업무/일정",
+  pain: "통증",
+  condition: "컨디션 난조",
+  other: "기타",
+};
+
+export type AlertCode = "A01" | "A02" | "A03" | "A04" | "A05" | "A06" | "A07" | "A08" | "A09" | "A10";
+export type AlertLevel = "info" | "caution" | "warning";
+export type AlertStatus = "open" | "done" | "snoozed" | "dismissed";
+
+export const ALERT_LEVEL_LABELS: Record<AlertLevel, string> = { info: "안내", caution: "주의", warning: "경고" };
+export const ALERT_LEVEL_COLORS: Record<AlertLevel, string> = {
+  info: "bg-sky-50 text-sky-700 border-sky-200",
+  caution: "bg-amber-50 text-amber-700 border-amber-200",
+  warning: "bg-rose-50 text-rose-700 border-rose-200",
+};
+export const ALERT_STATUS_LABELS: Record<AlertStatus, string> = {
+  open: "처리 전",
+  done: "연락 완료",
+  snoozed: "나중에",
+  dismissed: "해당 없음",
+};
+
+export const DAILY_WEIGHT_SOURCE_LABELS: Record<string, string> = { manual: "직접 입력", kakao: "카카오" };
+
+export const BP_UNSAFE_MESSAGE = "안정 시 혈압이 기준값보다 높아요. 쉬었다가 다시 측정해 주세요.";
+export const BP_UNSAFE_RETEST_MESSAGE = "재측정에서도 높게 나왔어요. 오늘은 심폐 검사를 진행하지 마세요.";
+
+// 악력 z-점수·등급(Grade) 표시 라벨 — FitnessTestForm, FitnessTrendSection 공용
+export const GRIP_Z_LABEL_KO: Record<string, string> = {
+  above_peer_avg: "또래 평균 이상",
+  near_avg: "평균 근처",
+  needs_improvement: "키워야 할 근력",
+  no_reference: "참고 기준 없음",
+};
+
+export const GRADE_LABEL_KO: Record<string, string> = {
+  g1: "1등급 (또래 상위 30%)",
+  g2: "2등급 (또래 중간 이상)",
+  g3: "3등급 (또래 하위 30%는 벗어남)",
+  below_grade3: "키워야 할 체력",
+};

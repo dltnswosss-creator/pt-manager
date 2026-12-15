@@ -587,10 +587,6 @@ export type ExerciseUpdatevideoUrlsInput = {
   push?: string | string[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ExerciseUpdatebodyPartsInput = {
   set?: string[]
   push?: string | string[]

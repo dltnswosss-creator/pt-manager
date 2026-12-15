@@ -35,6 +35,12 @@ export default async function EditSchedulePage(props: {
           participants: schedule.participants,
           locationId: schedule.locationId,
           memo: schedule.memo ?? "",
+          cancelReason: schedule.cancelReason,
+          painNrs: schedule.painNrs,
+          painLocation: schedule.painLocation ?? "",
+          fearScore: schedule.fearScore,
+          sessionRpe: schedule.sessionRpe,
+          conditionNote: schedule.conditionNote ?? "",
         }}
       />
     </div>

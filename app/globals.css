@@ -78,3 +78,11 @@ body {
   0%, 100% { transform: scale(0.92); }
   50% { transform: scale(1.06); }
 }
+
+/* 월간 리포트 인쇄: A4 1장 기준 여백 */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}

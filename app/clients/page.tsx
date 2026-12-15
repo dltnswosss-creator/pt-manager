@@ -38,9 +38,17 @@ export default async function ClientsPage() {
         <h1 className="text-[28px] leading-snug font-bold text-gray-900">
           회원 <span className="text-indigo-600">{clients.length}</span>명
         </h1>
-        <Link href="/clients/new" className="press h-11 px-2 -mr-2 flex items-center text-[17px] font-semibold text-indigo-600">
-          추가
-        </Link>
+        <div className="flex items-center">
+          <Link href="/settings" className="press h-11 px-2 flex items-center text-[15px] font-medium text-gray-500">
+            설정
+          </Link>
+          <Link href="/norms" className="press h-11 px-2 flex items-center text-[15px] font-medium text-gray-500">
+            측정 기준표
+          </Link>
+          <Link href="/clients/new" className="press h-11 px-2 -mr-2 flex items-center text-[17px] font-semibold text-indigo-600">
+            추가
+          </Link>
+        </div>
       </header>
 
       {clients.length === 0 ? (

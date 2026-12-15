@@ -30,12 +30,14 @@ export type ClientAvgAggregateOutputType = {
   id: number | null
   mealCount: number | null
   sleepHours: number | null
+  plannedSessionsPerWeek: number | null
 }
 
 export type ClientSumAggregateOutputType = {
   id: number | null
   mealCount: number | null
   sleepHours: number | null
+  plannedSessionsPerWeek: number | null
 }
 
 export type ClientMinAggregateOutputType = {
@@ -57,6 +59,11 @@ export type ClientMinAggregateOutputType = {
   mealPattern: string | null
   sleepHours: number | null
   memo: string | null
+  dominantHand: string | null
+  status: string | null
+  plannedSessionsPerWeek: number | null
+  bodyWeightSharingOptIn: boolean | null
+  medicationAffectsHR: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -80,6 +87,11 @@ export type ClientMaxAggregateOutputType = {
   mealPattern: string | null
   sleepHours: number | null
   memo: string | null
+  dominantHand: string | null
+  status: string | null
+  plannedSessionsPerWeek: number | null
+  bodyWeightSharingOptIn: boolean | null
+  medicationAffectsHR: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -103,6 +115,11 @@ export type ClientCountAggregateOutputType = {
   mealPattern: number
   sleepHours: number
   memo: number
+  dominantHand: number
+  status: number
+  plannedSessionsPerWeek: number
+  bodyWeightSharingOptIn: number
+  medicationAffectsHR: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -113,12 +130,14 @@ export type ClientAvgAggregateInputType = {
   id?: true
   mealCount?: true
   sleepHours?: true
+  plannedSessionsPerWeek?: true
 }
 
 export type ClientSumAggregateInputType = {
   id?: true
   mealCount?: true
   sleepHours?: true
+  plannedSessionsPerWeek?: true
 }
 
 export type ClientMinAggregateInputType = {
@@ -140,6 +159,11 @@ export type ClientMinAggregateInputType = {
   mealPattern?: true
   sleepHours?: true
   memo?: true
+  dominantHand?: true
+  status?: true
+  plannedSessionsPerWeek?: true
+  bodyWeightSharingOptIn?: true
+  medicationAffectsHR?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -163,6 +187,11 @@ export type ClientMaxAggregateInputType = {
   mealPattern?: true
   sleepHours?: true
   memo?: true
+  dominantHand?: true
+  status?: true
+  plannedSessionsPerWeek?: true
+  bodyWeightSharingOptIn?: true
+  medicationAffectsHR?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -186,6 +215,11 @@ export type ClientCountAggregateInputType = {
   mealPattern?: true
   sleepHours?: true
   memo?: true
+  dominantHand?: true
+  status?: true
+  plannedSessionsPerWeek?: true
+  bodyWeightSharingOptIn?: true
+  medicationAffectsHR?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -296,6 +330,11 @@ export type ClientGroupByOutputType = {
   mealPattern: string | null
   sleepHours: number | null
   memo: string | null
+  dominantHand: string
+  status: string
+  plannedSessionsPerWeek: number
+  bodyWeightSharingOptIn: boolean
+  medicationAffectsHR: boolean
   createdAt: Date
   updatedAt: Date
   _count: ClientCountAggregateOutputType | null
@@ -342,6 +381,11 @@ export type ClientWhereInput = {
   mealPattern?: Prisma.StringNullableFilter<"Client"> | string | null
   sleepHours?: Prisma.FloatNullableFilter<"Client"> | number | null
   memo?: Prisma.StringNullableFilter<"Client"> | string | null
+  dominantHand?: Prisma.StringFilter<"Client"> | string
+  status?: Prisma.StringFilter<"Client"> | string
+  plannedSessionsPerWeek?: Prisma.IntFilter<"Client"> | number
+  bodyWeightSharingOptIn?: Prisma.BoolFilter<"Client"> | boolean
+  medicationAffectsHR?: Prisma.BoolFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
@@ -351,6 +395,12 @@ export type ClientWhereInput = {
   inBodyRecords?: Prisma.InBodyRecordListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
   movementAssessments?: Prisma.MovementAssessmentListRelationFilter
+  assessments?: Prisma.AssessmentListRelationFilter
+  consents?: Prisma.ConsentListRelationFilter
+  packages?: Prisma.PackageListRelationFilter
+  dailyWeights?: Prisma.DailyWeightListRelationFilter
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseListRelationFilter
+  alerts?: Prisma.AlertListRelationFilter
 }
 
 export type ClientOrderByWithRelationInput = {
@@ -372,6 +422,11 @@ export type ClientOrderByWithRelationInput = {
   mealPattern?: Prisma.SortOrderInput | Prisma.SortOrder
   sleepHours?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  dominantHand?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
+  bodyWeightSharingOptIn?: Prisma.SortOrder
+  medicationAffectsHR?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   sessions?: Prisma.SessionOrderByRelationAggregateInput
@@ -381,6 +436,12 @@ export type ClientOrderByWithRelationInput = {
   inBodyRecords?: Prisma.InBodyRecordOrderByRelationAggregateInput
   workoutPlans?: Prisma.WorkoutPlanOrderByRelationAggregateInput
   movementAssessments?: Prisma.MovementAssessmentOrderByRelationAggregateInput
+  assessments?: Prisma.AssessmentOrderByRelationAggregateInput
+  consents?: Prisma.ConsentOrderByRelationAggregateInput
+  packages?: Prisma.PackageOrderByRelationAggregateInput
+  dailyWeights?: Prisma.DailyWeightOrderByRelationAggregateInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseOrderByRelationAggregateInput
+  alerts?: Prisma.AlertOrderByRelationAggregateInput
 }
 
 export type ClientWhereUniqueInput = Prisma.AtLeast<{
@@ -405,6 +466,11 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   mealPattern?: Prisma.StringNullableFilter<"Client"> | string | null
   sleepHours?: Prisma.FloatNullableFilter<"Client"> | number | null
   memo?: Prisma.StringNullableFilter<"Client"> | string | null
+  dominantHand?: Prisma.StringFilter<"Client"> | string
+  status?: Prisma.StringFilter<"Client"> | string
+  plannedSessionsPerWeek?: Prisma.IntFilter<"Client"> | number
+  bodyWeightSharingOptIn?: Prisma.BoolFilter<"Client"> | boolean
+  medicationAffectsHR?: Prisma.BoolFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Client"> | Date | string
   sessions?: Prisma.SessionListRelationFilter
@@ -414,6 +480,12 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   inBodyRecords?: Prisma.InBodyRecordListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
   movementAssessments?: Prisma.MovementAssessmentListRelationFilter
+  assessments?: Prisma.AssessmentListRelationFilter
+  consents?: Prisma.ConsentListRelationFilter
+  packages?: Prisma.PackageListRelationFilter
+  dailyWeights?: Prisma.DailyWeightListRelationFilter
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseListRelationFilter
+  alerts?: Prisma.AlertListRelationFilter
 }, "id">
 
 export type ClientOrderByWithAggregationInput = {
@@ -435,6 +507,11 @@ export type ClientOrderByWithAggregationInput = {
   mealPattern?: Prisma.SortOrderInput | Prisma.SortOrder
   sleepHours?: Prisma.SortOrderInput | Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
+  dominantHand?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
+  bodyWeightSharingOptIn?: Prisma.SortOrder
+  medicationAffectsHR?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ClientCountOrderByAggregateInput
@@ -466,6 +543,11 @@ export type ClientScalarWhereWithAggregatesInput = {
   mealPattern?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
   sleepHours?: Prisma.FloatNullableWithAggregatesFilter<"Client"> | number | null
   memo?: Prisma.StringNullableWithAggregatesFilter<"Client"> | string | null
+  dominantHand?: Prisma.StringWithAggregatesFilter<"Client"> | string
+  status?: Prisma.StringWithAggregatesFilter<"Client"> | string
+  plannedSessionsPerWeek?: Prisma.IntWithAggregatesFilter<"Client"> | number
+  bodyWeightSharingOptIn?: Prisma.BoolWithAggregatesFilter<"Client"> | boolean
+  medicationAffectsHR?: Prisma.BoolWithAggregatesFilter<"Client"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Client"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Client"> | Date | string
 }
@@ -488,6 +570,11 @@ export type ClientCreateInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -497,6 +584,12 @@ export type ClientCreateInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateInput = {
@@ -518,6 +611,11 @@ export type ClientUncheckedCreateInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -527,6 +625,12 @@ export type ClientUncheckedCreateInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientUpdateInput = {
@@ -547,6 +651,11 @@ export type ClientUpdateInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -556,6 +665,12 @@ export type ClientUpdateInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateInput = {
@@ -577,6 +692,11 @@ export type ClientUncheckedUpdateInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -586,6 +706,12 @@ export type ClientUncheckedUpdateInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateManyInput = {
@@ -607,6 +733,11 @@ export type ClientCreateManyInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -629,6 +760,11 @@ export type ClientUpdateManyMutationInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -652,6 +788,11 @@ export type ClientUncheckedUpdateManyInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -675,6 +816,11 @@ export type ClientCountOrderByAggregateInput = {
   mealPattern?: Prisma.SortOrder
   sleepHours?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  dominantHand?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
+  bodyWeightSharingOptIn?: Prisma.SortOrder
+  medicationAffectsHR?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -683,6 +829,7 @@ export type ClientAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   mealCount?: Prisma.SortOrder
   sleepHours?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
 }
 
 export type ClientMaxOrderByAggregateInput = {
@@ -704,6 +851,11 @@ export type ClientMaxOrderByAggregateInput = {
   mealPattern?: Prisma.SortOrder
   sleepHours?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  dominantHand?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
+  bodyWeightSharingOptIn?: Prisma.SortOrder
+  medicationAffectsHR?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -727,6 +879,11 @@ export type ClientMinOrderByAggregateInput = {
   mealPattern?: Prisma.SortOrder
   sleepHours?: Prisma.SortOrder
   memo?: Prisma.SortOrder
+  dominantHand?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
+  bodyWeightSharingOptIn?: Prisma.SortOrder
+  medicationAffectsHR?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -735,6 +892,7 @@ export type ClientSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   mealCount?: Prisma.SortOrder
   sleepHours?: Prisma.SortOrder
+  plannedSessionsPerWeek?: Prisma.SortOrder
 }
 
 export type ClientScalarRelationFilter = {
@@ -771,16 +929,20 @@ export type NullableFloatFieldUpdateOperationsInput = {
   divide?: number
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
-}
-
 export type IntFieldUpdateOperationsInput = {
   set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type DateTimeFieldUpdateOperationsInput = {
+  set?: Date | string
 }
 
 export type ClientCreateNestedOneWithoutSessionsInput = {
@@ -883,6 +1045,90 @@ export type ClientUpdateOneWithoutSchedulesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutSchedulesInput, Prisma.ClientUpdateWithoutSchedulesInput>, Prisma.ClientUncheckedUpdateWithoutSchedulesInput>
 }
 
+export type ClientCreateNestedOneWithoutAssessmentsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutAssessmentsInput, Prisma.ClientUncheckedCreateWithoutAssessmentsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutAssessmentsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutAssessmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutAssessmentsInput, Prisma.ClientUncheckedCreateWithoutAssessmentsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutAssessmentsInput
+  upsert?: Prisma.ClientUpsertWithoutAssessmentsInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutAssessmentsInput, Prisma.ClientUpdateWithoutAssessmentsInput>, Prisma.ClientUncheckedUpdateWithoutAssessmentsInput>
+}
+
+export type ClientCreateNestedOneWithoutConsentsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutConsentsInput, Prisma.ClientUncheckedCreateWithoutConsentsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutConsentsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutConsentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutConsentsInput, Prisma.ClientUncheckedCreateWithoutConsentsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutConsentsInput
+  upsert?: Prisma.ClientUpsertWithoutConsentsInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutConsentsInput, Prisma.ClientUpdateWithoutConsentsInput>, Prisma.ClientUncheckedUpdateWithoutConsentsInput>
+}
+
+export type ClientCreateNestedOneWithoutPackagesInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutPackagesInput, Prisma.ClientUncheckedCreateWithoutPackagesInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutPackagesInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutPackagesNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutPackagesInput, Prisma.ClientUncheckedCreateWithoutPackagesInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutPackagesInput
+  upsert?: Prisma.ClientUpsertWithoutPackagesInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutPackagesInput, Prisma.ClientUpdateWithoutPackagesInput>, Prisma.ClientUncheckedUpdateWithoutPackagesInput>
+}
+
+export type ClientCreateNestedOneWithoutDailyWeightsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutDailyWeightsInput, Prisma.ClientUncheckedCreateWithoutDailyWeightsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutDailyWeightsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutDailyWeightsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutDailyWeightsInput, Prisma.ClientUncheckedCreateWithoutDailyWeightsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutDailyWeightsInput
+  upsert?: Prisma.ClientUpsertWithoutDailyWeightsInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutDailyWeightsInput, Prisma.ClientUpdateWithoutDailyWeightsInput>, Prisma.ClientUncheckedUpdateWithoutDailyWeightsInput>
+}
+
+export type ClientCreateNestedOneWithoutWeeklySelfExercisesInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedCreateWithoutWeeklySelfExercisesInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutWeeklySelfExercisesInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutWeeklySelfExercisesNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedCreateWithoutWeeklySelfExercisesInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutWeeklySelfExercisesInput
+  upsert?: Prisma.ClientUpsertWithoutWeeklySelfExercisesInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutWeeklySelfExercisesInput, Prisma.ClientUpdateWithoutWeeklySelfExercisesInput>, Prisma.ClientUncheckedUpdateWithoutWeeklySelfExercisesInput>
+}
+
+export type ClientCreateNestedOneWithoutAlertsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutAlertsInput, Prisma.ClientUncheckedCreateWithoutAlertsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutAlertsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneRequiredWithoutAlertsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutAlertsInput, Prisma.ClientUncheckedCreateWithoutAlertsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutAlertsInput
+  upsert?: Prisma.ClientUpsertWithoutAlertsInput
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutAlertsInput, Prisma.ClientUpdateWithoutAlertsInput>, Prisma.ClientUncheckedUpdateWithoutAlertsInput>
+}
+
 export type ClientCreateWithoutSessionsInput = {
   name: string
   gender: string
@@ -901,6 +1147,11 @@ export type ClientCreateWithoutSessionsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
@@ -909,6 +1160,12 @@ export type ClientCreateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutSessionsInput = {
@@ -930,6 +1187,11 @@ export type ClientUncheckedCreateWithoutSessionsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
@@ -938,6 +1200,12 @@ export type ClientUncheckedCreateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutSessionsInput = {
@@ -974,6 +1242,11 @@ export type ClientUpdateWithoutSessionsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
@@ -982,6 +1255,12 @@ export type ClientUpdateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutSessionsInput = {
@@ -1003,6 +1282,11 @@ export type ClientUncheckedUpdateWithoutSessionsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
@@ -1011,6 +1295,12 @@ export type ClientUncheckedUpdateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutMenstrualCycleInput = {
@@ -1031,6 +1321,11 @@ export type ClientCreateWithoutMenstrualCycleInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1039,6 +1334,12 @@ export type ClientCreateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutMenstrualCycleInput = {
@@ -1060,6 +1361,11 @@ export type ClientUncheckedCreateWithoutMenstrualCycleInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1068,6 +1374,12 @@ export type ClientUncheckedCreateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutMenstrualCycleInput = {
@@ -1104,6 +1416,11 @@ export type ClientUpdateWithoutMenstrualCycleInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1112,6 +1429,12 @@ export type ClientUpdateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutMenstrualCycleInput = {
@@ -1133,6 +1456,11 @@ export type ClientUncheckedUpdateWithoutMenstrualCycleInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1141,6 +1469,12 @@ export type ClientUncheckedUpdateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutMonthlyGoalsInput = {
@@ -1161,6 +1495,11 @@ export type ClientCreateWithoutMonthlyGoalsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1169,6 +1508,12 @@ export type ClientCreateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutMonthlyGoalsInput = {
@@ -1190,6 +1535,11 @@ export type ClientUncheckedCreateWithoutMonthlyGoalsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1198,6 +1548,12 @@ export type ClientUncheckedCreateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutMonthlyGoalsInput = {
@@ -1234,6 +1590,11 @@ export type ClientUpdateWithoutMonthlyGoalsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1242,6 +1603,12 @@ export type ClientUpdateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutMonthlyGoalsInput = {
@@ -1263,6 +1630,11 @@ export type ClientUncheckedUpdateWithoutMonthlyGoalsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1271,6 +1643,12 @@ export type ClientUncheckedUpdateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutInBodyRecordsInput = {
@@ -1291,6 +1669,11 @@ export type ClientCreateWithoutInBodyRecordsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1299,6 +1682,12 @@ export type ClientCreateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutInBodyRecordsInput = {
@@ -1320,6 +1709,11 @@ export type ClientUncheckedCreateWithoutInBodyRecordsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1328,6 +1722,12 @@ export type ClientUncheckedCreateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutInBodyRecordsInput = {
@@ -1364,6 +1764,11 @@ export type ClientUpdateWithoutInBodyRecordsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1372,6 +1777,12 @@ export type ClientUpdateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutInBodyRecordsInput = {
@@ -1393,6 +1804,11 @@ export type ClientUncheckedUpdateWithoutInBodyRecordsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1401,6 +1817,12 @@ export type ClientUncheckedUpdateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutWorkoutPlansInput = {
@@ -1421,6 +1843,11 @@ export type ClientCreateWithoutWorkoutPlansInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1429,6 +1856,12 @@ export type ClientCreateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutWorkoutPlansInput = {
@@ -1450,6 +1883,11 @@ export type ClientUncheckedCreateWithoutWorkoutPlansInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1458,6 +1896,12 @@ export type ClientUncheckedCreateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutWorkoutPlansInput = {
@@ -1494,6 +1938,11 @@ export type ClientUpdateWithoutWorkoutPlansInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1502,6 +1951,12 @@ export type ClientUpdateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutWorkoutPlansInput = {
@@ -1523,6 +1978,11 @@ export type ClientUncheckedUpdateWithoutWorkoutPlansInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1531,6 +1991,12 @@ export type ClientUncheckedUpdateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutMovementAssessmentsInput = {
@@ -1551,6 +2017,11 @@ export type ClientCreateWithoutMovementAssessmentsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1559,6 +2030,12 @@ export type ClientCreateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutMovementAssessmentsInput = {
@@ -1580,6 +2057,11 @@ export type ClientUncheckedCreateWithoutMovementAssessmentsInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1588,6 +2070,12 @@ export type ClientUncheckedCreateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutMovementAssessmentsInput = {
@@ -1624,6 +2112,11 @@ export type ClientUpdateWithoutMovementAssessmentsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1632,6 +2125,12 @@ export type ClientUpdateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutMovementAssessmentsInput = {
@@ -1653,6 +2152,11 @@ export type ClientUncheckedUpdateWithoutMovementAssessmentsInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1661,6 +2165,12 @@ export type ClientUncheckedUpdateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
 }
 
 export type ClientCreateWithoutSchedulesInput = {
@@ -1681,6 +2191,11 @@ export type ClientCreateWithoutSchedulesInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
@@ -1689,6 +2204,12 @@ export type ClientCreateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
 }
 
 export type ClientUncheckedCreateWithoutSchedulesInput = {
@@ -1710,6 +2231,11 @@ export type ClientUncheckedCreateWithoutSchedulesInput = {
   mealPattern?: string | null
   sleepHours?: number | null
   memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
@@ -1718,6 +2244,12 @@ export type ClientUncheckedCreateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
 }
 
 export type ClientCreateOrConnectWithoutSchedulesInput = {
@@ -1754,6 +2286,11 @@ export type ClientUpdateWithoutSchedulesInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
@@ -1762,6 +2299,12 @@ export type ClientUpdateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
 }
 
 export type ClientUncheckedUpdateWithoutSchedulesInput = {
@@ -1783,6 +2326,11 @@ export type ClientUncheckedUpdateWithoutSchedulesInput = {
   mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
@@ -1791,6 +2339,1056 @@ export type ClientUncheckedUpdateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutAssessmentsInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutAssessmentsInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutAssessmentsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutAssessmentsInput, Prisma.ClientUncheckedCreateWithoutAssessmentsInput>
+}
+
+export type ClientUpsertWithoutAssessmentsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutAssessmentsInput, Prisma.ClientUncheckedUpdateWithoutAssessmentsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutAssessmentsInput, Prisma.ClientUncheckedCreateWithoutAssessmentsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutAssessmentsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutAssessmentsInput, Prisma.ClientUncheckedUpdateWithoutAssessmentsInput>
+}
+
+export type ClientUpdateWithoutAssessmentsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutAssessmentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutConsentsInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutConsentsInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutConsentsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutConsentsInput, Prisma.ClientUncheckedCreateWithoutConsentsInput>
+}
+
+export type ClientUpsertWithoutConsentsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutConsentsInput, Prisma.ClientUncheckedUpdateWithoutConsentsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutConsentsInput, Prisma.ClientUncheckedCreateWithoutConsentsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutConsentsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutConsentsInput, Prisma.ClientUncheckedUpdateWithoutConsentsInput>
+}
+
+export type ClientUpdateWithoutConsentsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutConsentsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutPackagesInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutPackagesInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutPackagesInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutPackagesInput, Prisma.ClientUncheckedCreateWithoutPackagesInput>
+}
+
+export type ClientUpsertWithoutPackagesInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutPackagesInput, Prisma.ClientUncheckedUpdateWithoutPackagesInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutPackagesInput, Prisma.ClientUncheckedCreateWithoutPackagesInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutPackagesInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutPackagesInput, Prisma.ClientUncheckedUpdateWithoutPackagesInput>
+}
+
+export type ClientUpdateWithoutPackagesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutPackagesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutDailyWeightsInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutDailyWeightsInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutDailyWeightsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutDailyWeightsInput, Prisma.ClientUncheckedCreateWithoutDailyWeightsInput>
+}
+
+export type ClientUpsertWithoutDailyWeightsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutDailyWeightsInput, Prisma.ClientUncheckedUpdateWithoutDailyWeightsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutDailyWeightsInput, Prisma.ClientUncheckedCreateWithoutDailyWeightsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutDailyWeightsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutDailyWeightsInput, Prisma.ClientUncheckedUpdateWithoutDailyWeightsInput>
+}
+
+export type ClientUpdateWithoutDailyWeightsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutDailyWeightsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutWeeklySelfExercisesInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutWeeklySelfExercisesInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutWeeklySelfExercisesInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedCreateWithoutWeeklySelfExercisesInput>
+}
+
+export type ClientUpsertWithoutWeeklySelfExercisesInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedUpdateWithoutWeeklySelfExercisesInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedCreateWithoutWeeklySelfExercisesInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutWeeklySelfExercisesInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutWeeklySelfExercisesInput, Prisma.ClientUncheckedUpdateWithoutWeeklySelfExercisesInput>
+}
+
+export type ClientUpdateWithoutWeeklySelfExercisesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutWeeklySelfExercisesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutAlertsInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutAlertsInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutAlertsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutAlertsInput, Prisma.ClientUncheckedCreateWithoutAlertsInput>
+}
+
+export type ClientUpsertWithoutAlertsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutAlertsInput, Prisma.ClientUncheckedUpdateWithoutAlertsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutAlertsInput, Prisma.ClientUncheckedCreateWithoutAlertsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutAlertsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutAlertsInput, Prisma.ClientUncheckedUpdateWithoutAlertsInput>
+}
+
+export type ClientUpdateWithoutAlertsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutAlertsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
 }
 
 
@@ -1805,6 +3403,12 @@ export type ClientCountOutputType = {
   inBodyRecords: number
   workoutPlans: number
   movementAssessments: number
+  assessments: number
+  consents: number
+  packages: number
+  dailyWeights: number
+  weeklySelfExercises: number
+  alerts: number
 }
 
 export type ClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1814,6 +3418,12 @@ export type ClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   inBodyRecords?: boolean | ClientCountOutputTypeCountInBodyRecordsArgs
   workoutPlans?: boolean | ClientCountOutputTypeCountWorkoutPlansArgs
   movementAssessments?: boolean | ClientCountOutputTypeCountMovementAssessmentsArgs
+  assessments?: boolean | ClientCountOutputTypeCountAssessmentsArgs
+  consents?: boolean | ClientCountOutputTypeCountConsentsArgs
+  packages?: boolean | ClientCountOutputTypeCountPackagesArgs
+  dailyWeights?: boolean | ClientCountOutputTypeCountDailyWeightsArgs
+  weeklySelfExercises?: boolean | ClientCountOutputTypeCountWeeklySelfExercisesArgs
+  alerts?: boolean | ClientCountOutputTypeCountAlertsArgs
 }
 
 /**
@@ -1868,6 +3478,48 @@ export type ClientCountOutputTypeCountMovementAssessmentsArgs<ExtArgs extends ru
   where?: Prisma.MovementAssessmentWhereInput
 }
 
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountAssessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AssessmentWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountConsentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConsentWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountPackagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PackageWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountDailyWeightsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DailyWeightWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountWeeklySelfExercisesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WeeklySelfExerciseWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountAlertsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AlertWhereInput
+}
+
 
 export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1888,6 +3540,11 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   mealPattern?: boolean
   sleepHours?: boolean
   memo?: boolean
+  dominantHand?: boolean
+  status?: boolean
+  plannedSessionsPerWeek?: boolean
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sessions?: boolean | Prisma.Client$sessionsArgs<ExtArgs>
@@ -1897,6 +3554,12 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   inBodyRecords?: boolean | Prisma.Client$inBodyRecordsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Client$workoutPlansArgs<ExtArgs>
   movementAssessments?: boolean | Prisma.Client$movementAssessmentsArgs<ExtArgs>
+  assessments?: boolean | Prisma.Client$assessmentsArgs<ExtArgs>
+  consents?: boolean | Prisma.Client$consentsArgs<ExtArgs>
+  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
+  dailyWeights?: boolean | Prisma.Client$dailyWeightsArgs<ExtArgs>
+  weeklySelfExercises?: boolean | Prisma.Client$weeklySelfExercisesArgs<ExtArgs>
+  alerts?: boolean | Prisma.Client$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["client"]>
 
@@ -1919,6 +3582,11 @@ export type ClientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   mealPattern?: boolean
   sleepHours?: boolean
   memo?: boolean
+  dominantHand?: boolean
+  status?: boolean
+  plannedSessionsPerWeek?: boolean
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["client"]>
@@ -1942,6 +3610,11 @@ export type ClientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   mealPattern?: boolean
   sleepHours?: boolean
   memo?: boolean
+  dominantHand?: boolean
+  status?: boolean
+  plannedSessionsPerWeek?: boolean
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["client"]>
@@ -1965,11 +3638,16 @@ export type ClientSelectScalar = {
   mealPattern?: boolean
   sleepHours?: boolean
   memo?: boolean
+  dominantHand?: boolean
+  status?: boolean
+  plannedSessionsPerWeek?: boolean
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "gender" | "birthDate" | "phone" | "email" | "job" | "startDate" | "goal" | "exerciseLevel" | "exerciseHistory" | "medicalHistory" | "painAreas" | "medications" | "mealCount" | "mealPattern" | "sleepHours" | "memo" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
+export type ClientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "gender" | "birthDate" | "phone" | "email" | "job" | "startDate" | "goal" | "exerciseLevel" | "exerciseHistory" | "medicalHistory" | "painAreas" | "medications" | "mealCount" | "mealPattern" | "sleepHours" | "memo" | "dominantHand" | "status" | "plannedSessionsPerWeek" | "bodyWeightSharingOptIn" | "medicationAffectsHR" | "createdAt" | "updatedAt", ExtArgs["result"]["client"]>
 export type ClientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | Prisma.Client$sessionsArgs<ExtArgs>
   menstrualCycle?: boolean | Prisma.Client$menstrualCycleArgs<ExtArgs>
@@ -1978,6 +3656,12 @@ export type ClientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   inBodyRecords?: boolean | Prisma.Client$inBodyRecordsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Client$workoutPlansArgs<ExtArgs>
   movementAssessments?: boolean | Prisma.Client$movementAssessmentsArgs<ExtArgs>
+  assessments?: boolean | Prisma.Client$assessmentsArgs<ExtArgs>
+  consents?: boolean | Prisma.Client$consentsArgs<ExtArgs>
+  packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
+  dailyWeights?: boolean | Prisma.Client$dailyWeightsArgs<ExtArgs>
+  weeklySelfExercises?: boolean | Prisma.Client$weeklySelfExercisesArgs<ExtArgs>
+  alerts?: boolean | Prisma.Client$alertsArgs<ExtArgs>
   _count?: boolean | Prisma.ClientCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1993,6 +3677,12 @@ export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     inBodyRecords: Prisma.$InBodyRecordPayload<ExtArgs>[]
     workoutPlans: Prisma.$WorkoutPlanPayload<ExtArgs>[]
     movementAssessments: Prisma.$MovementAssessmentPayload<ExtArgs>[]
+    assessments: Prisma.$AssessmentPayload<ExtArgs>[]
+    consents: Prisma.$ConsentPayload<ExtArgs>[]
+    packages: Prisma.$PackagePayload<ExtArgs>[]
+    dailyWeights: Prisma.$DailyWeightPayload<ExtArgs>[]
+    weeklySelfExercises: Prisma.$WeeklySelfExercisePayload<ExtArgs>[]
+    alerts: Prisma.$AlertPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2013,6 +3703,11 @@ export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     mealPattern: string | null
     sleepHours: number | null
     memo: string | null
+    dominantHand: string
+    status: string
+    plannedSessionsPerWeek: number
+    bodyWeightSharingOptIn: boolean
+    medicationAffectsHR: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["client"]>
@@ -2416,6 +4111,12 @@ export interface Prisma__ClientClient<T, Null = never, ExtArgs extends runtime.T
   inBodyRecords<T extends Prisma.Client$inBodyRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$inBodyRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InBodyRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workoutPlans<T extends Prisma.Client$workoutPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$workoutPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movementAssessments<T extends Prisma.Client$movementAssessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$movementAssessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovementAssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assessments<T extends Prisma.Client$assessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$assessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  consents<T extends Prisma.Client$consentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$consentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  packages<T extends Prisma.Client$packagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$packagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  dailyWeights<T extends Prisma.Client$dailyWeightsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$dailyWeightsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DailyWeightPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  weeklySelfExercises<T extends Prisma.Client$weeklySelfExercisesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$weeklySelfExercisesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WeeklySelfExercisePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  alerts<T extends Prisma.Client$alertsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$alertsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2463,6 +4164,11 @@ export interface ClientFieldRefs {
   readonly mealPattern: Prisma.FieldRef<"Client", 'String'>
   readonly sleepHours: Prisma.FieldRef<"Client", 'Float'>
   readonly memo: Prisma.FieldRef<"Client", 'String'>
+  readonly dominantHand: Prisma.FieldRef<"Client", 'String'>
+  readonly status: Prisma.FieldRef<"Client", 'String'>
+  readonly plannedSessionsPerWeek: Prisma.FieldRef<"Client", 'Int'>
+  readonly bodyWeightSharingOptIn: Prisma.FieldRef<"Client", 'Boolean'>
+  readonly medicationAffectsHR: Prisma.FieldRef<"Client", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Client", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Client", 'DateTime'>
 }
@@ -3018,6 +4724,150 @@ export type Client$movementAssessmentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.MovementAssessmentScalarFieldEnum | Prisma.MovementAssessmentScalarFieldEnum[]
+}
+
+/**
+ * Client.assessments
+ */
+export type Client$assessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Assessment
+   */
+  select?: Prisma.AssessmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Assessment
+   */
+  omit?: Prisma.AssessmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentInclude<ExtArgs> | null
+  where?: Prisma.AssessmentWhereInput
+  orderBy?: Prisma.AssessmentOrderByWithRelationInput | Prisma.AssessmentOrderByWithRelationInput[]
+  cursor?: Prisma.AssessmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AssessmentScalarFieldEnum | Prisma.AssessmentScalarFieldEnum[]
+}
+
+/**
+ * Client.consents
+ */
+export type Client$consentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Consent
+   */
+  select?: Prisma.ConsentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Consent
+   */
+  omit?: Prisma.ConsentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsentInclude<ExtArgs> | null
+  where?: Prisma.ConsentWhereInput
+  orderBy?: Prisma.ConsentOrderByWithRelationInput | Prisma.ConsentOrderByWithRelationInput[]
+  cursor?: Prisma.ConsentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConsentScalarFieldEnum | Prisma.ConsentScalarFieldEnum[]
+}
+
+/**
+ * Client.packages
+ */
+export type Client$packagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Package
+   */
+  select?: Prisma.PackageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Package
+   */
+  omit?: Prisma.PackageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PackageInclude<ExtArgs> | null
+  where?: Prisma.PackageWhereInput
+  orderBy?: Prisma.PackageOrderByWithRelationInput | Prisma.PackageOrderByWithRelationInput[]
+  cursor?: Prisma.PackageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PackageScalarFieldEnum | Prisma.PackageScalarFieldEnum[]
+}
+
+/**
+ * Client.dailyWeights
+ */
+export type Client$dailyWeightsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DailyWeight
+   */
+  select?: Prisma.DailyWeightSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DailyWeight
+   */
+  omit?: Prisma.DailyWeightOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DailyWeightInclude<ExtArgs> | null
+  where?: Prisma.DailyWeightWhereInput
+  orderBy?: Prisma.DailyWeightOrderByWithRelationInput | Prisma.DailyWeightOrderByWithRelationInput[]
+  cursor?: Prisma.DailyWeightWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DailyWeightScalarFieldEnum | Prisma.DailyWeightScalarFieldEnum[]
+}
+
+/**
+ * Client.weeklySelfExercises
+ */
+export type Client$weeklySelfExercisesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WeeklySelfExercise
+   */
+  select?: Prisma.WeeklySelfExerciseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WeeklySelfExercise
+   */
+  omit?: Prisma.WeeklySelfExerciseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WeeklySelfExerciseInclude<ExtArgs> | null
+  where?: Prisma.WeeklySelfExerciseWhereInput
+  orderBy?: Prisma.WeeklySelfExerciseOrderByWithRelationInput | Prisma.WeeklySelfExerciseOrderByWithRelationInput[]
+  cursor?: Prisma.WeeklySelfExerciseWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WeeklySelfExerciseScalarFieldEnum | Prisma.WeeklySelfExerciseScalarFieldEnum[]
+}
+
+/**
+ * Client.alerts
+ */
+export type Client$alertsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Alert
+   */
+  select?: Prisma.AlertSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Alert
+   */
+  omit?: Prisma.AlertOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AlertInclude<ExtArgs> | null
+  where?: Prisma.AlertWhereInput
+  orderBy?: Prisma.AlertOrderByWithRelationInput | Prisma.AlertOrderByWithRelationInput[]
+  cursor?: Prisma.AlertWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AlertScalarFieldEnum | Prisma.AlertScalarFieldEnum[]
 }
 
 /**

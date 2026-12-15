@@ -4,13 +4,18 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ChevronLeft, ChevronRight,
-  ImageIcon, Download, Copy, Check, Loader2, X,
+  ImageIcon, Printer, Download, Copy, Check, Loader2, X,
 } from "lucide-react";
 import { formatYearMonth, shiftYearMonth, type MonthlyFeedback, type GoalSuggestion } from "@/lib/monthlyReport";
 import MonthlyGoalForm from "@/components/MonthlyGoalForm";
 import BodyMap from "@/components/BodyMap";
 import ExerciseSummaryChart from "@/components/ExerciseSummaryChart";
 import ExerciseFeedbackSection from "@/components/ExerciseFeedbackSection";
+import FitnessTrendSection, {
+  type BodyCompPoint,
+  type AssessmentLite,
+  type PainFearPoint,
+} from "@/components/FitnessTrendSection";
 
 type ExerciseSummary = { name: string; totalSets: number; maxWeight: number | null; maxReps: number | null; unit: string };
 type BodyPartVolume = { part: string; label: string; totalSets: number };
@@ -34,6 +39,19 @@ export default function MemberReportView({
   feedback,
   suggestion,
   savedGoal,
+  sex,
+  birthDate,
+  dominantHand,
+  medicationAffectsHR,
+  bodyCompTrend,
+  latestTest,
+  previousTest,
+  monthlyAttendanceRate,
+  weeklyExerciseWeeksLogged,
+  weeklyExerciseTotalCount,
+  weeksInMonth,
+  dailyWeightDaysLogged,
+  painFearSeries,
 }: {
   yearMonth: string;
   clientId: number;
@@ -45,6 +63,19 @@ export default function MemberReportView({
   feedback: MonthlyFeedback;
   suggestion: GoalSuggestion;
   savedGoal: SavedGoal;
+  sex: "male" | "female";
+  birthDate: string | null;
+  dominantHand: "left" | "right";
+  medicationAffectsHR: boolean;
+  bodyCompTrend: BodyCompPoint[];
+  latestTest: AssessmentLite | null;
+  previousTest: AssessmentLite | null;
+  monthlyAttendanceRate: number | null;
+  weeklyExerciseWeeksLogged: number;
+  weeklyExerciseTotalCount: number;
+  weeksInMonth: number;
+  dailyWeightDaysLogged: number;
+  painFearSeries: PainFearPoint[];
 }) {
   const [showExport, setShowExport] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
@@ -53,7 +84,7 @@ export default function MemberReportView({
   return (
     <div className="p-6 max-w-3xl mx-auto space-y-4">
       {/* 상단 바 */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 print:hidden">
         <Link href="/monthly-report" className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-800 transition-colors whitespace-nowrap shrink-0">
           <ArrowLeft size={16} />
           전체 회원
@@ -69,6 +100,14 @@ export default function MemberReportView({
             </Link>
           </div>
           <button
+            onClick={() => window.print()}
+            title="인쇄 / PDF로 저장"
+            className="flex items-center gap-1.5 text-sm text-gray-500 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors whitespace-nowrap"
+          >
+            <Printer size={15} />
+            <span className="hidden sm:inline">인쇄/PDF</span>
+          </button>
+          <button
             onClick={() => setShowExport(true)}
             title="이미지로 저장"
             className="flex items-center gap-1.5 text-sm text-gray-500 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors whitespace-nowrap"
@@ -79,8 +118,8 @@ export default function MemberReportView({
         </div>
       </div>
 
-      {/* 캡처 대상: 리포트 본문 */}
-      <div ref={reportRef} className="bg-gray-50 rounded-2xl p-6 space-y-6">
+      {/* 캡처 대상: 리포트 본문 (인쇄 시 이 영역만 출력) */}
+      <div ref={reportRef} className="bg-gray-50 rounded-2xl p-6 space-y-6 print:bg-white print:rounded-none print:p-0">
         <div>
           <p className="text-xs text-gray-400">{formatYearMonth(yearMonth)} 월간 리포트</p>
           <h2 className="text-2xl font-bold text-gray-900 mt-0.5">{clientName}</h2>
@@ -91,6 +130,23 @@ export default function MemberReportView({
           <StatTile label="이번 달 수업" value={`${sessionCount}회`} />
           <StatTile label="세션당 평균" value={`${Math.round(avgSetsPerSession * 10) / 10}세트`} />
         </div>
+
+        {/* 측정 기반 추세: 체성분·근력·심폐·습관·몸의 느낌 */}
+        <FitnessTrendSection
+          sex={sex}
+          birthDate={birthDate}
+          dominantHand={dominantHand}
+          medicationAffectsHR={medicationAffectsHR}
+          bodyCompTrend={bodyCompTrend}
+          latestTest={latestTest}
+          previousTest={previousTest}
+          monthlyAttendanceRate={monthlyAttendanceRate}
+          weeklyExerciseWeeksLogged={weeklyExerciseWeeksLogged}
+          weeklyExerciseTotalCount={weeklyExerciseTotalCount}
+          weeksInMonth={weeksInMonth}
+          dailyWeightDaysLogged={dailyWeightDaysLogged}
+          painFearSeries={painFearSeries}
+        />
 
         {/* 피드백 */}
         <ExerciseFeedbackSection feedback={feedback} />
@@ -133,17 +189,21 @@ export default function MemberReportView({
         )}
       </div>
 
-      {/* 목표 설정 (편집용, 이미지 캡처 대상 아님) */}
-      <MonthlyGoalForm yearMonth={yearMonth} clientId={clientId} suggestion={suggestion} savedGoal={savedGoal} />
+      {/* 목표 설정 (편집용, 이미지 캡처·인쇄 대상 아님) */}
+      <div className="print:hidden">
+        <MonthlyGoalForm yearMonth={yearMonth} clientId={clientId} suggestion={suggestion} savedGoal={savedGoal} />
+      </div>
 
       {showExport && (
-        <ExportModal
-          targetRef={reportRef}
-          fileName={`${clientName}_${yearMonth}_월간리포트.png`}
-          title="월간 리포트 이미지 저장"
-          description={`${clientName} 회원의 ${formatYearMonth(yearMonth)} 리포트를 이미지로 저장합니다.`}
-          onClose={() => setShowExport(false)}
-        />
+        <div className="print:hidden">
+          <ExportModal
+            targetRef={reportRef}
+            fileName={`${clientName}_${yearMonth}_월간리포트.png`}
+            title="월간 리포트 이미지 저장"
+            description={`${clientName} 회원의 ${formatYearMonth(yearMonth)} 리포트를 이미지로 저장합니다.`}
+            onClose={() => setShowExport(false)}
+          />
+        </div>
       )}
     </div>
   );

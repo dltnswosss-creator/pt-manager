@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="h-full bg-white font-sans antialiased">
         <div className="flex h-full">
           <Sidebar />
-          <main className="flex-1 overflow-y-auto pb-20 lg:pb-0">
+          <main className="flex-1 overflow-y-auto pb-20 lg:pb-0 print:overflow-visible print:pb-0">
             {children}
           </main>
         </div>

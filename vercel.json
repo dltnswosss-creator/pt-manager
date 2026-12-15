@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/alerts/recompute",
+      "schedule": "0 22 * * *"
+    }
+  ]
+}

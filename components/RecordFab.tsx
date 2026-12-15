@@ -26,7 +26,7 @@ export default function RecordFab() {
       href={href}
       aria-label="수업 녹음"
       title="수업 녹음"
-      className="press fixed right-5 z-40 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-8 lg:right-8 w-14 h-14 rounded-full bg-indigo-600 text-white shadow-[0_4px_12px_rgba(49,130,246,0.24)] flex items-center justify-center active:bg-indigo-700"
+      className="press fixed right-5 z-40 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-8 lg:right-8 w-14 h-14 rounded-full bg-indigo-600 text-white shadow-[0_4px_12px_rgba(49,130,246,0.24)] flex items-center justify-center active:bg-indigo-700 print:hidden"
     >
       <Mic size={24} strokeWidth={2} />
     </Link>

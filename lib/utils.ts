@@ -72,6 +72,38 @@ export function seoulNow(d: Date = new Date()) {
   };
 }
 
+// 날짜 문자열("YYYY-MM-DD") 전용 산술 — 측정·알림 계산에서 공용으로 쓴다
+export function addDaysToDateStr(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return todayLocal(d);
+}
+
+export function daysBetweenDateStr(fromDateStr: string, toDateStr: string): number {
+  const a = new Date(`${fromDateStr}T00:00:00`);
+  const b = new Date(`${toDateStr}T00:00:00`);
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000);
+}
+
+// 해당 날짜가 속한 주의 월요일
+export function mondayOf(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00`);
+  const day = d.getDay(); // 0=일 ... 6=토
+  const diff = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + diff);
+  return todayLocal(d);
+}
+
+// today가 속한 주를 포함해 과거로 n주치 월요일 날짜 (오래된 → 최근 순)
+export function recentWeekStarts(todayStr: string, n: number): string[] {
+  const thisMonday = mondayOf(todayStr);
+  const result: string[] = [];
+  for (let i = n - 1; i >= 0; i--) {
+    result.push(addDaysToDateStr(thisMonday, -i * 7));
+  }
+  return result;
+}
+
 // "오늘" / "어제" / "11월 8일"
 export function relativeDayLabel(dateStr: string, today: string) {
   if (dateStr === today) return "오늘";
