@@ -3,6 +3,8 @@
 // - 수업 빈도는 트레이너와의 계약(주 N회)으로 이미 고정되는 경우가 많아 ACSM 주당 빈도 기준과 비교하지 않고,
 //   월별 실제 수업 횟수(sessionCount)만 그대로 기록한다.
 
+import { addDaysToDateStr } from "./utils";
+
 export type ExerciseEntry = {
   name: string;
   sets: number | null;
@@ -144,6 +146,30 @@ export function getMonthStats(sessions: SessionEntry[], yearMonth: string): Mont
     exercises,
     bodyPartVolume,
   };
+}
+
+// 일/주/월 볼륨 비교용 — 스트레칭 등 보조 운동(isMain: false)은 getMonthStats와 동일하게 제외
+export type VolumeStats = { sessionCount: number; totalSets: number };
+
+function sumMainSets(sessions: SessionEntry[]): VolumeStats {
+  let totalSets = 0;
+  for (const s of sessions) {
+    for (const e of s.exercises.filter((ex) => ex.isMain)) {
+      totalSets += e.sets ?? 0;
+    }
+  }
+  return { sessionCount: sessions.length, totalSets };
+}
+
+export function getDayStats(sessions: SessionEntry[], date: string): VolumeStats {
+  return sumMainSets(sessions.filter((s) => s.date === date));
+}
+
+// weekStart는 호출 쪽에서 lib/utils의 mondayOf()로 구해서 넘긴다 ("YYYY-MM-DD", 월요일)
+export function getWeekStats(sessions: SessionEntry[], weekStart: string): VolumeStats & { weekStart: string; weekEnd: string } {
+  const weekEnd = addDaysToDateStr(weekStart, 6);
+  const weekSessions = sessions.filter((s) => s.date >= weekStart && s.date <= weekEnd);
+  return { ...sumMainSets(weekSessions), weekStart, weekEnd };
 }
 
 // 특정 메인 운동이 정체됐을 때 함께 추천할 보조 운동 (키워드 매칭, 구체적인 것부터 순서대로 검사)

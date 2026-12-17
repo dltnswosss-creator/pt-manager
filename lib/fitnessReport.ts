@@ -19,6 +19,7 @@ import {
   ebbelingVO2max,
   vo2maxGrade,
 } from "./fitnessCalc";
+import { gripTier, pushupTier, pullExerciseHint, pressExerciseHint } from "./exerciseLibrary";
 
 export type FitnessReportItem = {
   key: string;
@@ -109,7 +110,10 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
       value: `${avg}kg`,
       note: [GRIP_Z_LABEL_KO[zLabel], grade ? `참고 등급 · ${GRADE_LABEL_KO[grade]}` : null].filter(Boolean).join(" · "),
       flagged,
-      tip: flagged ? "악력이 또래보다 낮은 편이에요. 데드리프트·로우처럼 쥐는 힘을 쓰는 운동을 꾸준히 늘려봐요." : undefined,
+      // 악력 자체가 아니라 전신 근력의 대리 지표로 보고 "전신 저항운동"으로 안내 (ACSM 2026 + WHO 2020)
+      tip: flagged
+        ? `악력은 전신 근력을 보여주는 지표예요. 전신 저항운동을 주 2회 이상, 주요 근육군을 포함해서 끝까지 움직이는 범위로 2~3세트씩 꾸준히 넣어보면 좋아요. 지금 단계에서는 ${pullExerciseHint(gripTier(grade))} 같은 운동부터 시작해보세요.`
+        : undefined,
     });
   }
 
@@ -124,7 +128,12 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
       value: `${t.pushupReps}회`,
       note: grade ? `참고 등급 · ${PUSHUP_BAND_LABELS_KO[grade]}` : undefined,
       flagged,
-      tip: flagged ? "상체를 미는 힘을 키워볼 시기예요. 푸쉬업이나 벤치프레스를 운동에 자주 포함해봐요." : undefined,
+      // 근지구력용 강도·반복수는 ACSM 2009 Position Stand(Progression Models in Resistance Training) 기준:
+      // 가벼운~중간 무게(1RM의 40~60%)로 15회 초과 반복, 세트 간 휴식 90초 미만.
+      // 이 앱은 1RM을 측정하지 않아 %는 회원 리포트에 숫자로 노출하지 않고, 반복수 기준만 안내한다.
+      tip: flagged
+        ? `상체를 미는 힘과 지구력을 키워볼 시기예요. 가벼운~중간 무게로 15회 넘게 반복하고(휴식은 세트 사이 90초 이내), 지금 단계에서는 ${pressExerciseHint(pushupTier(grade))} 같은 운동부터 시작해보세요.`
+        : undefined,
     });
   }
 
@@ -152,7 +161,11 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
         value: `추정 ${vo2max.toFixed(1)} ml/kg/min`,
         note: grade ? `참고 등급 · ${GRADE_LABEL_KO[grade.grade]} (국민체력100 공식 측정 아님)` : undefined,
         flagged: !!flagged,
-        tip: flagged ? "심폐지구력을 조금 더 끌어올리면 좋겠어요. 주 2~3회, 숨이 약간 찬 강도의 유산소 운동을 꾸준히 넣어봐요." : undefined,
+        // WHO 2020 신체활동 가이드라인 성인 기준: 중강도 150~300분/주, 또는 고강도 75~150분/주, 또는 혼합.
+        // 10분 미만으로 나눠도 무방(최소 지속시간 기준 삭제됨). 강도 선택은 트레이너가 상담해서 정한다.
+        tip: flagged
+          ? "심폐지구력을 조금 더 끌어올리면 좋겠어요. 주당 중강도 유산소 150~300분, 또는 고강도 75~150분(혹은 둘을 섞어서)을 목표로 해보세요. 한 번에 길게 못해도 짧게 나눠서 자주 하는 것도 괜찮아요."
+          : undefined,
       });
     }
   } else if (t.cardioMode === "stepbox" && t.stepRecoveryHr1min != null) {

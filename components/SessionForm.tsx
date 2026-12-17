@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, type BodyPart, type SessionAnalysis } from "@/lib/types";
+import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, isLikelyNonMainExercise, type BodyPart, type SessionAnalysis } from "@/lib/types";
 import { cn, uploadWithProgress, todayLocal } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
 import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quickInput";
@@ -318,7 +318,7 @@ export default function SessionForm({
 
     if (parsed.exercises.length > 0) {
       const newRows: ExerciseRow[] = parsed.exercises.map((p) => {
-        const merged = { ...emptyExercise(), ...p };
+        const merged = { ...emptyExercise(), ...p, isMain: !isLikelyNonMainExercise(p.name) };
         return { ...merged, expanded: hasSecondaryData(merged) };
       });
       setExercises((prev) => {
@@ -360,7 +360,12 @@ export default function SessionForm({
   };
 
   const setEx = (i: number, k: keyof ExerciseRow, v: string) => {
-    setExercises((prev) => prev.map((e, idx) => (idx === i ? { ...e, [k]: v } : e)));
+    setExercises((prev) => prev.map((e, idx) => {
+      if (idx !== i) return e;
+      // 스트레칭·폼롤러 등으로 이름을 바꾸면 월간 리포트 집계에서 자동 제외되도록 isMain을 함께 갱신
+      const isMain = k === "name" ? !isLikelyNonMainExercise(v) : e.isMain;
+      return { ...e, [k]: v, isMain };
+    }));
     if (k === "name") {
       const results = buildSuggestions(v);
       setSuggestion(results.length ? { idx: i, results } : null);

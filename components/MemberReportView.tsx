@@ -19,6 +19,8 @@ import FitnessTrendSection, {
 
 type ExerciseSummary = { name: string; totalSets: number; maxWeight: number | null; maxReps: number | null; unit: string };
 type BodyPartVolume = { part: string; label: string; totalSets: number };
+type VolumeStats = { sessionCount: number; totalSets: number };
+type VolumeComparison = { today: VolumeStats; week: VolumeStats; month: VolumeStats } | null;
 type SavedGoal = {
   targetFrequency: number | null;
   targetSets: number | null;
@@ -34,6 +36,7 @@ export default function MemberReportView({
   clientName,
   sessionCount,
   avgSetsPerSession,
+  volumeComparison,
   exerciseSummary,
   bodyPartVolume,
   feedback,
@@ -58,6 +61,7 @@ export default function MemberReportView({
   clientName: string;
   sessionCount: number;
   avgSetsPerSession: number;
+  volumeComparison: VolumeComparison;
   exerciseSummary: ExerciseSummary[];
   bodyPartVolume: BodyPartVolume[];
   feedback: MonthlyFeedback;
@@ -130,6 +134,18 @@ export default function MemberReportView({
           <StatTile label="이번 달 수업" value={`${sessionCount}회`} />
           <StatTile label="세션당 평균" value={`${Math.round(avgSetsPerSession * 10) / 10}세트`} />
         </div>
+
+        {/* 오늘/이번 주/이번 달 볼륨 비교 (스트레칭 등 보조 운동은 세트 수 집계에서 자동 제외) */}
+        {volumeComparison && (
+          <div className="space-y-2">
+            <p className="text-sm font-semibold text-gray-700">볼륨 비교</p>
+            <div className="grid grid-cols-3 gap-3">
+              <StatTile label="오늘" value={`${volumeComparison.today.totalSets}세트`} />
+              <StatTile label="이번 주" value={`${volumeComparison.week.totalSets}세트`} />
+              <StatTile label="이번 달" value={`${volumeComparison.month.totalSets}세트`} />
+            </div>
+          </div>
+        )}
 
         {/* 측정 기반 추세: 체성분·근력·심폐·습관·몸의 느낌 */}
         <FitnessTrendSection

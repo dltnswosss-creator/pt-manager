@@ -5,12 +5,15 @@ import { notFound } from "next/navigation";
 import {
   currentYearMonth,
   getMonthStats,
+  getDayStats,
+  getWeekStats,
   generateFeedback,
   suggestGoal,
   shiftYearMonth,
   type SessionEntry,
 } from "@/lib/monthlyReport";
 import { waistAvg } from "@/lib/fitnessCalc";
+import { seoulNow, mondayOf } from "@/lib/utils";
 import { BODY_PART_ORDER, BODY_PART_LABELS, type PainArea, type BodyPart } from "@/lib/types";
 import MemberReportView from "@/components/MemberReportView";
 
@@ -41,6 +44,17 @@ export default async function MemberMonthlyReportPage({
   const current = getMonthStats(sessions, yearMonth);
   const previous = getMonthStats(sessions, prevYearMonth);
   const previousOrNull = previous.sessionCount > 0 ? previous : null;
+
+  // 오늘/이번 주/이번 달 볼륨 비교 (조회 중인 월이 이번 달일 때만 의미가 있음)
+  const todayStr = seoulNow().date;
+  const volumeComparison =
+    yearMonth === currentYearMonth()
+      ? {
+          today: getDayStats(sessions, todayStr),
+          week: getWeekStats(sessions, mondayOf(todayStr)),
+          month: { sessionCount: current.sessionCount, totalSets: current.totalSets },
+        }
+      : null;
   const feedback = generateFeedback(current, previousOrNull);
   const painAreas: PainArea[] = client.painAreas ? JSON.parse(client.painAreas) : [];
   const suggestion = suggestGoal(current, previousOrNull, { exerciseLevel: client.exerciseLevel, painAreas });
@@ -126,6 +140,7 @@ export default async function MemberMonthlyReportPage({
       clientName={client.name}
       sessionCount={current.sessionCount}
       avgSetsPerSession={current.avgSetsPerSession}
+      volumeComparison={volumeComparison}
       exerciseSummary={exerciseSummary}
       bodyPartVolume={bodyPartVolume}
       feedback={feedback}

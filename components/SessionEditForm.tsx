@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, type BodyPart } from "@/lib/types";
+import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, isLikelyNonMainExercise, type BodyPart } from "@/lib/types";
 import { cn, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
 import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown, Lock } from "lucide-react";
@@ -54,7 +54,12 @@ export default function SessionEditForm({ session }: { session: Session }) {
   };
 
   const setEx = (i: number, k: keyof ExerciseRow, v: string) => {
-    setExercises((prev) => prev.map((e, idx) => (idx === i ? { ...e, [k]: v } : e)));
+    setExercises((prev) => prev.map((e, idx) => {
+      if (idx !== i) return e;
+      // 스트레칭·폼롤러 등으로 이름을 바꾸면 월간 리포트 집계에서 자동 제외되도록 isMain을 함께 갱신
+      const isMain = k === "name" ? !isLikelyNonMainExercise(v) : e.isMain;
+      return { ...e, [k]: v, isMain };
+    }));
     if (k === "name") {
       const q = v.toLowerCase();
       const results = q ? COMMON_EXERCISES.filter((ex) => ex.toLowerCase().includes(q)).slice(0, 5) : [];

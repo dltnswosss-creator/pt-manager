@@ -96,7 +96,20 @@ export const COMMON_EXERCISES = [
   "풀업", "친업", "딥스", "런지", "레그프레스", "레그컬", "레그익스텐션",
   "케이블로우", "랫풀다운", "페이스풀", "사이드레터럴레이즈", "버드독",
   "플랭크", "힙쓰러스트", "글루트브릿지", "케틀벨스윙", "트레드밀", "사이클",
+  "스트레칭", "폼롤러", "워밍업", "쿨다운",
 ];
+
+// 이 키워드를 포함하면 '본운동'이 아닌 보조 활동(스트레칭·마사지·웜업 등)으로 보고
+// isMain을 자동으로 false 처리한다 — /api/sessions/analyze의 AI 분류 기준과 동일한 경계를 수동 입력에도 적용
+const NON_MAIN_EXERCISE_KEYWORDS = [
+  "스트레칭", "폼롤러", "폼롤링", "워밍업", "웜업", "쿨다운", "마사지건", "모빌리티",
+];
+
+export function isLikelyNonMainExercise(name: string): boolean {
+  const n = name.trim();
+  if (!n) return false;
+  return NON_MAIN_EXERCISE_KEYWORDS.some((k) => n.includes(k));
+}
 
 // 수업 녹음 전사본을 AI(/api/sessions/analyze)가 분석한 결과
 export type SessionAnalysis = {
