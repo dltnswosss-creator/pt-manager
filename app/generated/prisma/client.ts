@@ -82,6 +82,11 @@ export type WorkoutPlan = Prisma.WorkoutPlanModel
  */
 export type MovementAssessment = Prisma.MovementAssessmentModel
 /**
+ * Model TrialReport
+ * 
+ */
+export type TrialReport = Prisma.TrialReportModel
+/**
  * Model Location
  * 
  */

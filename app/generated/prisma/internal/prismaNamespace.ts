@@ -405,6 +405,7 @@ export const ModelName = {
   InBodyRecord: 'InBodyRecord',
   WorkoutPlan: 'WorkoutPlan',
   MovementAssessment: 'MovementAssessment',
+  TrialReport: 'TrialReport',
   Location: 'Location',
   Schedule: 'Schedule',
   Assessment: 'Assessment',
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "movementAssessment" | "location" | "schedule" | "assessment" | "consent" | "package" | "dailyWeight" | "weeklySelfExercise" | "alert" | "settings"
+    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "movementAssessment" | "trialReport" | "location" | "schedule" | "assessment" | "consent" | "package" | "dailyWeight" | "weeklySelfExercise" | "alert" | "settings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1022,6 +1023,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.MovementAssessmentCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.MovementAssessmentCountAggregateOutputType> | number
+        }
+      }
+    }
+    TrialReport: {
+      payload: Prisma.$TrialReportPayload<ExtArgs>
+      fields: Prisma.TrialReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TrialReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TrialReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        findFirst: {
+          args: Prisma.TrialReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TrialReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        findMany: {
+          args: Prisma.TrialReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>[]
+        }
+        create: {
+          args: Prisma.TrialReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        createMany: {
+          args: Prisma.TrialReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TrialReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>[]
+        }
+        delete: {
+          args: Prisma.TrialReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        update: {
+          args: Prisma.TrialReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.TrialReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TrialReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrialReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.TrialReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrialReportPayload>
+        }
+        aggregate: {
+          args: Prisma.TrialReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTrialReport>
+        }
+        groupBy: {
+          args: Prisma.TrialReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrialReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TrialReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TrialReportCountAggregateOutputType> | number
         }
       }
     }
@@ -1875,6 +1950,18 @@ export const MovementAssessmentScalarFieldEnum = {
 export type MovementAssessmentScalarFieldEnum = (typeof MovementAssessmentScalarFieldEnum)[keyof typeof MovementAssessmentScalarFieldEnum]
 
 
+export const TrialReportScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  date: 'date',
+  content: 'content',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrialReportScalarFieldEnum = (typeof TrialReportScalarFieldEnum)[keyof typeof TrialReportScalarFieldEnum]
+
+
 export const LocationScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -2316,6 +2403,7 @@ export type GlobalOmitConfig = {
   inBodyRecord?: Prisma.InBodyRecordOmit
   workoutPlan?: Prisma.WorkoutPlanOmit
   movementAssessment?: Prisma.MovementAssessmentOmit
+  trialReport?: Prisma.TrialReportOmit
   location?: Prisma.LocationOmit
   schedule?: Prisma.ScheduleOmit
   assessment?: Prisma.AssessmentOmit

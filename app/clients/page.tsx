@@ -39,6 +39,9 @@ export default async function ClientsPage() {
           회원 <span className="text-indigo-600">{clients.length}</span>명
         </h1>
         <div className="flex items-center">
+          <Link href="/trial-reports" className="press h-11 px-2 flex items-center text-[15px] font-medium text-gray-500">
+            체험 리포트
+          </Link>
           <Link href="/settings" className="press h-11 px-2 flex items-center text-[15px] font-medium text-gray-500">
             설정
           </Link>

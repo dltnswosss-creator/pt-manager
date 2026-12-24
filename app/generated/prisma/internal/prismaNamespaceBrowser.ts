@@ -59,6 +59,7 @@ export const ModelName = {
   InBodyRecord: 'InBodyRecord',
   WorkoutPlan: 'WorkoutPlan',
   MovementAssessment: 'MovementAssessment',
+  TrialReport: 'TrialReport',
   Location: 'Location',
   Schedule: 'Schedule',
   Assessment: 'Assessment',
@@ -229,6 +230,18 @@ export const MovementAssessmentScalarFieldEnum = {
 } as const
 
 export type MovementAssessmentScalarFieldEnum = (typeof MovementAssessmentScalarFieldEnum)[keyof typeof MovementAssessmentScalarFieldEnum]
+
+
+export const TrialReportScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  date: 'date',
+  content: 'content',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TrialReportScalarFieldEnum = (typeof TrialReportScalarFieldEnum)[keyof typeof TrialReportScalarFieldEnum]
 
 
 export const LocationScalarFieldEnum = {

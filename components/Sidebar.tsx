@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, Users, CalendarDays, ChartNoAxesColumn, Table2, Bell, Settings } from "lucide-react";
+import { House, Users, CalendarDays, ChartNoAxesColumn, Table2, Bell, Settings, ClipboardList } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // 수업 기록은 탭 대신 어디서나 보이는 녹음 버튼(RecordFab)과 홈의 "수업 기록하기"로 들어간다
@@ -50,6 +50,7 @@ export default function Sidebar() {
           ))}
           <div className="pt-3 mt-3 border-t border-gray-100 space-y-1">
             {[
+              { href: "/trial-reports", label: "체험 리포트", icon: ClipboardList },
               { href: "/alerts", label: "알림", icon: Bell },
               { href: "/norms", label: "측정 기준표", icon: Table2 },
               { href: "/settings", label: "설정", icon: Settings },
