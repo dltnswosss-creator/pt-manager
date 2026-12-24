@@ -68,6 +68,12 @@ describe("buildFitnessReportItems", () => {
     expect(grip.value).toBe("41kg");
   });
 
+  it("체중이 있으면 악력 메모에 상대악력(%) 표시", () => {
+    const items = buildFitnessReportItems({ ...base, weightKg: 80, gripRight1: 40, gripRight2: 44 });
+    const grip = items.find((i) => i.key === "grip")!;
+    expect(grip.note).toContain("상대악력 55%");
+  });
+
   it("20세 미만은 악력 또래비교 없이 flagged 아님", () => {
     const items = buildFitnessReportItems({ ...base, age: 18, gripRight1: 10, gripRight2: 10, gripRight3: 10 });
     const grip = items.find((i) => i.key === "grip")!;

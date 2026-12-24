@@ -10,6 +10,7 @@ import {
   PUSHUP_NORMS,
   WAIST_CUTOFF,
 } from "@/lib/normsDisplay";
+import RelativeGripCalculator from "./RelativeGripCalculator";
 
 type Sex = "male" | "female";
 
@@ -94,6 +95,9 @@ export default function NormsTables() {
         source="[별표 3] 성인의 등급별 체력인증 기준 · 주사용 손 최고값 ÷ 체중 × 100"
         note="19~64세만 해당. 값 이상이면 해당 등급, 3등급 미만은 참고 등급 없음"
       >
+        <div className="mb-3">
+          <RelativeGripCalculator sex={sex} />
+        </div>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-gray-200">

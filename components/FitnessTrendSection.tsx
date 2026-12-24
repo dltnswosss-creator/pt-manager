@@ -227,6 +227,7 @@ export default function FitnessTrendSection({
                 value={`${grip.max}kg`}
                 note={[
                   grip.z != null ? GRIP_Z_LABEL_KO[gripZLabel(grip.z)] : null,
+                  grip.relPct != null ? `상대악력 ${grip.relPct}%` : null,
                   grip.grade ? `참고 등급 · ${GRADE_LABEL_KO[grip.grade]}` : null,
                   diffNote(grip.max, prevGrip?.max ?? null, "kg"),
                 ]

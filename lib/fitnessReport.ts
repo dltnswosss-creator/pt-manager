@@ -106,7 +106,13 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
       key: "grip",
       label: "악력",
       value: `${max}kg`,
-      note: [GRIP_Z_LABEL_KO[zLabel], grade ? `참고 등급 · ${GRADE_LABEL_KO[grade]}` : null].filter(Boolean).join(" · "),
+      note: [
+        GRIP_Z_LABEL_KO[zLabel],
+        relPct != null ? `상대악력 ${relPct}%` : null,
+        grade ? `참고 등급 · ${GRADE_LABEL_KO[grade]}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
       flagged,
       // 악력 자체가 아니라 전신 근력의 대리 지표로 보고 "전신 저항운동"으로 안내 (ACSM 2026 + WHO 2020)
       tip: flagged
