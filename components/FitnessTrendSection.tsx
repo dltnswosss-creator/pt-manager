@@ -1,7 +1,6 @@
 import {
   calcAgeAtDate,
-  gripDominantAvg,
-  gripDominantMax,
+  gripBest,
   gripZ,
   gripZLabel,
   relativeGripPct,
@@ -122,13 +121,12 @@ function Row({ label, value, note, spark }: { label: string; value: React.ReactN
 
 function gripResult(t: AssessmentLite, sex: Sex, age: number | null, dominantHand: "left" | "right") {
   const reps = dominantHand === "right" ? [t.gripRight1, t.gripRight2, t.gripRight3] : [t.gripLeft1, t.gripLeft2, t.gripLeft3];
-  if (!reps.every((v): v is number => v != null)) return null;
-  const avg = gripDominantAvg(reps as [number, number, number]);
-  const max = gripDominantMax(reps as number[]);
-  const z = age != null ? gripZ(avg, sex, age) : null;
+  const max = gripBest(reps);
+  if (max == null) return null;
+  const z = age != null ? gripZ(max, sex, age) : null;
   const relPct = t.weight != null ? relativeGripPct(max, t.weight) : null;
   const grade = relPct != null && age != null ? relativeGripGrade(relPct, sex, age) : null;
-  return { avg, max, z, relPct, grade };
+  return { max, z, relPct, grade };
 }
 
 function pushupResult(t: AssessmentLite, sex: Sex, age: number | null) {
@@ -226,11 +224,11 @@ export default function FitnessTrendSection({
             {grip && (
               <Row
                 label="악력 (주사용 손)"
-                value={`${grip.avg}kg`}
+                value={`${grip.max}kg`}
                 note={[
                   grip.z != null ? GRIP_Z_LABEL_KO[gripZLabel(grip.z)] : null,
                   grip.grade ? `참고 등급 · ${GRADE_LABEL_KO[grip.grade]}` : null,
-                  diffNote(grip.avg, prevGrip?.avg ?? null, "kg"),
+                  diffNote(grip.max, prevGrip?.max ?? null, "kg"),
                 ]
                   .filter(Boolean)
                   .join(" · ")}

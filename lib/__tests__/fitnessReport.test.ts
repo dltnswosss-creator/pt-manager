@@ -62,6 +62,12 @@ describe("buildFitnessReportItems", () => {
     expect(grip.tip).toBeTruthy();
   });
 
+  it("악력은 2회만 재도 최고값으로 표시", () => {
+    const items = buildFitnessReportItems({ ...base, gripRight1: 38.5, gripRight2: 41 });
+    const grip = items.find((i) => i.key === "grip")!;
+    expect(grip.value).toBe("41kg");
+  });
+
   it("20세 미만은 악력 또래비교 없이 flagged 아님", () => {
     const items = buildFitnessReportItems({ ...base, age: 18, gripRight1: 10, gripRight2: 10, gripRight3: 10 });
     const grip = items.find((i) => i.key === "grip")!;

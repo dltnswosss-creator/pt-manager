@@ -7,8 +7,7 @@ import { GRIP_Z_LABEL_KO, GRADE_LABEL_KO, WALL_SIT_LEVEL_LABELS, type WallSitLev
 import {
   waistAvg,
   waistDiffFromCutoff,
-  gripDominantAvg,
-  gripDominantMax,
+  gripBest,
   gripZ,
   gripZLabel,
   relativeGripPct,
@@ -96,10 +95,9 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
   // 악력
   const dominantReps =
     t.dominantHand === "right" ? [t.gripRight1, t.gripRight2, t.gripRight3] : [t.gripLeft1, t.gripLeft2, t.gripLeft3];
-  if (dominantReps.every((v): v is number => v != null)) {
-    const avg = gripDominantAvg(dominantReps as [number, number, number]);
-    const max = gripDominantMax(dominantReps as number[]);
-    const z = t.age != null ? gripZ(avg, t.sex, t.age) : null;
+  const max = gripBest(dominantReps);
+  if (max != null) {
+    const z = t.age != null ? gripZ(max, t.sex, t.age) : null;
     const zLabel = gripZLabel(z);
     const relPct = t.weightKg != null ? relativeGripPct(max, t.weightKg) : null;
     const grade: Grade | null = relPct != null && t.age != null ? relativeGripGrade(relPct, t.sex, t.age) : null;
@@ -107,7 +105,7 @@ export function buildFitnessReportItems(t: FitnessTestSnapshot): FitnessReportIt
     items.push({
       key: "grip",
       label: "악력",
-      value: `${avg}kg`,
+      value: `${max}kg`,
       note: [GRIP_Z_LABEL_KO[zLabel], grade ? `참고 등급 · ${GRADE_LABEL_KO[grade]}` : null].filter(Boolean).join(" · "),
       flagged,
       // 악력 자체가 아니라 전신 근력의 대리 지표로 보고 "전신 저항운동"으로 안내 (ACSM 2026 + WHO 2020)

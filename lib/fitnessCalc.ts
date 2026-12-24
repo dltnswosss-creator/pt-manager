@@ -43,12 +43,11 @@ export function waistDiffFromCutoff(avgCm: number, sex: Sex): number {
 }
 
 // ---------- 3.3 악력 ----------
-export function gripDominantAvg(reps: [number, number, number]): number {
-  return round1(mean(reps));
-}
-
-export function gripDominantMax(reps: number[]): number {
-  return Math.max(...reps);
+// 측정 횟수(1~3회)와 상관없이 입력된 기록 중 최고값을 대표 기록으로 사용.
+// 또래 비교(KNHANES 기준은 3회 평균)에도 최고값을 넣으므로 판정이 1~2kg가량 후하게 나올 수 있음 — 트레이너 결정(2026-12-24).
+export function gripBest(reps: (number | null | undefined)[]): number | null {
+  const valid = reps.filter((v): v is number => v != null && Number.isFinite(v));
+  return valid.length ? Math.max(...valid) : null;
 }
 
 // 20세 미만이면 또래 비교 기준 없음 → null

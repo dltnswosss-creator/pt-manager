@@ -6,8 +6,7 @@ import {
   calcAgeAtDate,
   waistAvg,
   waistDiffFromCutoff,
-  gripDominantAvg,
-  gripDominantMax,
+  gripBest,
   gripZ,
   gripZLabel,
   relativeGripPct,
@@ -197,10 +196,8 @@ export default function FitnessTestForm({ clientId, sex, birthDate, dominantHand
     dominantHand === "right"
       ? [n(gripRight1), n(gripRight2), n(gripRight3)]
       : [n(gripLeft1), n(gripLeft2), n(gripLeft3)];
-  const dominantRepsFilled = dominantReps.every((v): v is number => v != null);
-  const gripAvg = dominantRepsFilled ? gripDominantAvg(dominantReps as [number, number, number]) : null;
-  const gripMax = dominantRepsFilled ? gripDominantMax(dominantReps as number[]) : null;
-  const z = gripAvg != null && age != null ? gripZ(gripAvg, sex, age) : null;
+  const gripMax = gripBest(dominantReps);
+  const z = gripMax != null && age != null ? gripZ(gripMax, sex, age) : null;
   const relPct = gripMax != null && weightNum != null ? relativeGripPct(gripMax, weightNum) : null;
   const gripGrade = relPct != null && age != null ? relativeGripGrade(relPct, sex, age) : null;
 
@@ -358,7 +355,7 @@ export default function FitnessTestForm({ clientId, sex, birthDate, dominantHand
         )}
       </Section>
 
-      <Section title="악력" hint={`주사용 손(${dominantHand === "right" ? "오른손" : "왼손"})부터 번갈아 3회씩`}>
+      <Section title="악력" hint={`주사용 손(${dominantHand === "right" ? "오른손" : "왼손"})부터 번갈아 2~3회씩 · 최고값 기록`}>
         <div className="grid grid-cols-3 gap-3">
           <NumField label="오른손 1" value={gripRight1} onChange={setGripRight1} step={0.5} unit="kg" />
           <NumField label="오른손 2" value={gripRight2} onChange={setGripRight2} step={0.5} unit="kg" />
@@ -367,10 +364,9 @@ export default function FitnessTestForm({ clientId, sex, birthDate, dominantHand
           <NumField label="왼손 2" value={gripLeft2} onChange={setGripLeft2} step={0.5} unit="kg" />
           <NumField label="왼손 3" value={gripLeft3} onChange={setGripLeft3} step={0.5} unit="kg" />
         </div>
-        {gripAvg != null && (
+        {gripMax != null && (
           <div className="bg-white rounded-xl px-3 py-2 divide-y divide-gray-50">
-            <ResultRow label="주사용 손 평균" value={`${gripAvg}kg`} note={z != null ? GRIP_Z_LABEL_KO[gripZLabel(z)] : "또래 비교 기준 없음(20세 미만)"} />
-            {gripMax != null && <ResultRow label="주사용 손 최고값" value={`${gripMax}kg`} />}
+            <ResultRow label="주사용 손 최고값" value={`${gripMax}kg`} note={z != null ? GRIP_Z_LABEL_KO[gripZLabel(z)] : "또래 비교 기준 없음(20세 미만)"} />
             {relPct != null && <ResultRow label="상대악력" value={`${relPct}%`} note={gripGrade ? `참고 등급 · ${GRADE_LABEL_KO[gripGrade]}` : "19~64세만 등급 산출"} />}
           </div>
         )}

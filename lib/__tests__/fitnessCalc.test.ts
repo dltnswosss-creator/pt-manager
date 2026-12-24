@@ -3,8 +3,7 @@ import {
   calcAgeAtDate,
   waistAvg,
   waistDiffFromCutoff,
-  gripDominantAvg,
-  gripDominantMax,
+  gripBest,
   gripZ,
   relativeGripPct,
   relativeGripGrade,
@@ -43,9 +42,11 @@ describe("3.2 허리둘레", () => {
 });
 
 describe("3.3 악력", () => {
-  test("주사용 손 평균/최고값", () => {
-    expect(gripDominantAvg([40, 42, 41])).toBe(41);
-    expect(gripDominantMax([40, 42, 41])).toBe(42);
+  test("주사용 손 최고값 — 입력된 횟수와 상관없이", () => {
+    expect(gripBest([40, 42, 41])).toBe(42);
+    expect(gripBest([38.5, 40, null])).toBe(40);
+    expect(gripBest([null, 35, null])).toBe(35);
+    expect(gripBest([null, null, null])).toBeNull();
   });
 
   test("20세 미만은 또래 비교 기준 없음(null)", () => {
