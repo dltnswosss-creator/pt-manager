@@ -122,13 +122,23 @@ export type SessionAnalysis = {
     bodyParts: string[];
     isMain: boolean;
     memo: string | null;
+    // 코드 검증에서 걸린 확인 필요 사항 (중량·횟수 뒤바뀜 의심, 지난 기록과 큰 차이 등). 저장되지 않고 화면에서만 쓴다
+    warnings?: string[];
+    // 이 운동 기록의 근거가 된 전사본 문장 (확인용)
+    evidence?: string[];
+    // 중량↔횟수를 바꾸면 맞을 것 같을 때 true (한 번에 바꾸기 버튼)
+    swapSuggested?: boolean;
+    // 알려진 운동 이름과 다를 때 가장 비슷한 이름 (한 번에 바꾸기 버튼)
+    nameSuggestion?: string | null;
   }[];
-  // 대화에서 나온 구체적인 내용 (통증 호소, 컨디션, 회원이 한 말, 자세 교정, 다음 계획 등)
-  keyPoints: string[];
+  // 오늘 수업 종합 피드백 (회원에게 공유)
+  sessionFeedback: string | null;
+  // 회원과 함께 나눈 대화 중 회원에게 공유돼도 괜찮은 내용 (회원에게 공유)
+  conversation: string[];
+  // 트레이너가 기억해두면 좋을 대화 내용: 컨디션, 운동하며 느낀 점, 통증, 사생활 얘기 등 (트레이너 전용)
+  rememberNotes: string[];
   // 회원 특이사항을 챙기고 PT 만족도를 높이기 위한 트레이너용 제안 (최대 2개)
   suggestions: string[];
-  workoutFeedback: string | null;
-  lifestyleFeedback: string | null;
 };
 
 // 이음PT 움직임평가 & 12주 운동 로드맵 (신규 회원 등록 시 작성 후 이미지로 추출)

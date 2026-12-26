@@ -11,9 +11,10 @@ import NumberStepper from "@/components/NumberStepper";
 import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
 import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
 import NoteText from "@/components/NoteText";
+import { replaceSection } from "@/lib/noteSections";
 import {
   Plus, Trash2, Video, CheckCircle, Loader2, X,
-  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock,
+  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock, AlertTriangle,
 } from "lucide-react";
 
 type ExerciseRow = {
@@ -25,6 +26,13 @@ type ExerciseRow = {
   videoProgress: number;
   videoStage: "compressing" | "uploading";
   expanded: boolean;
+  // 녹음 AI 결과 확인용 (저장하지 않음): 확인 필요 사항, 근거 문장, 한 번에 고치기 후보
+  warnings: string[];
+  evidence: string[];
+  swapSuggested: boolean;
+  nameSuggestion: string | null;
+  // AI가 처음 쓴 운동 이름. 저장할 때 트레이너가 다른 이름으로 고쳤으면 별칭으로 학습한다
+  aiName: string | null;
 };
 type Client = { id: number; name: string };
 type ClientHistoryEntry = { name: string; sets: string; reps: string; weight: string; unit: string; bodyParts: string[]; lastDate: string };
@@ -43,6 +51,7 @@ const emptyExercise = (): ExerciseRow => ({
   bodyParts: [],
   videoUrls: [], videoUploading: false, videoProgress: 0, videoStage: "uploading",
   expanded: false,
+  warnings: [], evidence: [], swapSuggested: false, nameSuggestion: null, aiName: null,
 });
 
 // 녹음 분석 결과(AI) → 운동 카드
@@ -58,6 +67,11 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
       memo: e.memo ?? "",
       isMain: e.isMain,
       bodyParts: e.bodyParts.filter((p): p is BodyPart => (BODY_PART_ORDER as string[]).includes(p)),
+      warnings: e.warnings ?? [],
+      evidence: e.evidence ?? [],
+      swapSuggested: !!e.swapSuggested,
+      nameSuggestion: e.nameSuggestion ?? null,
+      aiName: e.name,
     };
     return { ...merged, expanded: hasSecondaryData(merged) };
   });
@@ -77,23 +91,82 @@ const mergeVideosIntoRows = (rows: ExerciseRow[], videos: PendingVideo[]): Exerc
   return result;
 };
 
-// 녹음 분석 결과(AI) → 트레이너 전용 메모 (회원 특이사항, 다음 수업 제안). 노션·회원에게 공유되지 않는다
+// 메모 섹션 제목. 보이스 피드백은 자기 섹션만 바꾸고 나머지(오늘 나눈 이야기, 다음 수업 제안)는 남긴다
+const FEEDBACK_HEADING = "📝 오늘 수업 피드백";
+const CONVERSATION_HEADING = "💬 오늘 나눈 이야기";
+const REMEMBER_HEADING = "기억해둘 것";
+const SUGGESTION_HEADING = "다음 수업 제안";
+const MEMO_HEADINGS = [FEEDBACK_HEADING, CONVERSATION_HEADING, "💪 운동 피드백", "🍎 영양&생활습관 피드백"];
+const NOTE_HEADINGS = [REMEMBER_HEADING, SUGGESTION_HEADING, "수업 메모"];
+
+const bullets = (list: string[] | undefined) => (list ?? []).map((k) => k.trim()).filter(Boolean).map((k) => `- ${k}`).join("\n");
+
+// 녹음 분석 결과(AI) → 트레이너 전용 메모 (기억해둘 대화, 다음 수업 제안). 노션·회원에게 공유되지 않는다
 const trainerNoteFromAnalysis = (result: SessionAnalysis): string => {
   const sections: string[] = [];
-  const keyPoints = (result.keyPoints ?? []).map((k) => k.trim()).filter(Boolean);
-  if (keyPoints.length) sections.push(`수업 메모\n${keyPoints.map((k) => `- ${k}`).join("\n")}`);
-  const suggestions = (result.suggestions ?? []).map((k) => k.trim()).filter(Boolean);
-  if (suggestions.length) sections.push(`다음 수업 제안\n${suggestions.map((k) => `- ${k}`).join("\n")}`);
+  const remember = bullets(result.rememberNotes);
+  if (remember) sections.push(`${REMEMBER_HEADING}\n${remember}`);
+  const suggestions = bullets(result.suggestions);
+  if (suggestions) sections.push(`${SUGGESTION_HEADING}\n${suggestions}`);
   return sections.join("\n\n");
 };
 
-// 녹음 분석 결과(AI) → 회원에게 보내는 피드백 메모 (빠른 입력과 같은 형식, 노션 일지에 들어감)
+// 녹음 분석 결과(AI) → 회원에게 보내는 메모 (종합 수업 피드백 + 함께 나눈 이야기, 노션 일지에 들어감)
 const memoFromAnalysis = (result: SessionAnalysis): string => {
   const sections: string[] = [];
-  if (result.workoutFeedback?.trim()) sections.push(`💪 운동 피드백\n${result.workoutFeedback.trim()}`);
-  if (result.lifestyleFeedback?.trim()) sections.push(`🍎 영양&생활습관 피드백\n${result.lifestyleFeedback.trim()}`);
+  if (result.sessionFeedback?.trim()) sections.push(`${FEEDBACK_HEADING}\n${result.sessionFeedback.trim()}`);
+  const conversation = bullets(result.conversation);
+  if (conversation) sections.push(`${CONVERSATION_HEADING}\n${conversation}`);
   return sections.join("\n\n");
 };
+
+// 숫자만 있는 횟수/중량일 때만 서로 바꿀 수 있다 ("12/10/8" 같은 세트별 횟수는 중량이 될 수 없음)
+const canSwap = (e: ExerciseRow) =>
+  (e.reps === "" || /^\d+(\.\d+)?$/.test(e.reps)) && (e.weight === "" || /^\d+(\.\d+)?$/.test(e.weight)) && (e.reps !== "" || e.weight !== "");
+
+// AI 기록에서 확인이 필요한 점 + 한 번에 고치기 버튼
+function ExerciseCheck({ row, onSwap, onRename, onDismiss }: {
+  row: ExerciseRow;
+  onSwap: () => void;
+  onRename: (name: string) => void;
+  onDismiss: () => void;
+}) {
+  if (row.warnings.length === 0) return null;
+  return (
+    <div className="rounded-xl bg-amber-50 px-3.5 py-3 space-y-2">
+      <p className="flex items-center gap-1 text-[13px] font-semibold text-amber-700">
+        <AlertTriangle size={14} strokeWidth={2.2} /> 확인해 주세요
+      </p>
+      <ul className="space-y-1">
+        {row.warnings.map((w, i) => (
+          <li key={i} className="text-[13px] leading-snug text-amber-800 break-keep">{w}</li>
+        ))}
+      </ul>
+      {row.evidence.length > 0 && (
+        <div className="space-y-0.5">
+          {row.evidence.map((q, i) => (
+            <p key={i} className="text-[12px] leading-snug text-amber-700/80 break-keep">녹음: “{q}”</p>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-wrap gap-1.5 pt-0.5">
+        {row.swapSuggested && canSwap(row) && (
+          <button type="button" onClick={onSwap} className="press h-8 px-3 rounded-lg bg-white text-[13px] font-semibold text-amber-800">
+            중량↔횟수 바꾸기
+          </button>
+        )}
+        {row.nameSuggestion && row.nameSuggestion !== row.name && (
+          <button type="button" onClick={() => onRename(row.nameSuggestion!)} className="press h-8 px-3 rounded-lg bg-white text-[13px] font-semibold text-amber-800">
+            &lsquo;{row.nameSuggestion}&rsquo;로 바꾸기
+          </button>
+        )}
+        <button type="button" onClick={onDismiss} className="press h-8 px-3 rounded-lg text-[13px] font-semibold text-amber-700">
+          맞아요
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function SessionForm({
   clients,
@@ -364,13 +437,27 @@ export default function SessionForm({
       if (idx !== i) return e;
       // 스트레칭·폼롤러 등으로 이름을 바꾸면 월간 리포트 집계에서 자동 제외되도록 isMain을 함께 갱신
       const isMain = k === "name" ? !isLikelyNonMainExercise(v) : e.isMain;
-      return { ...e, [k]: v, isMain };
+      // 트레이너가 이름·횟수·중량을 직접 고쳤으면 그 운동의 확인 표시는 끝난 것으로 본다
+      const checked = k === "name" || k === "reps" || k === "weight" || k === "sets";
+      return { ...e, [k]: v, isMain, ...(checked ? { warnings: [], swapSuggested: false, nameSuggestion: null } : {}) };
     }));
     if (k === "name") {
       const results = buildSuggestions(v);
       setSuggestion(results.length ? { idx: i, results } : null);
     }
   };
+
+  // 확인 박스의 한 번에 고치기
+  const swapWeightReps = (i: number) =>
+    setExercises((prev) => prev.map((e, idx) => idx === i
+      ? { ...e, weight: e.reps, reps: e.weight, warnings: [], swapSuggested: false }
+      : e));
+  const renameExercise = (i: number, name: string) =>
+    setExercises((prev) => prev.map((e, idx) => idx === i
+      ? { ...e, name, isMain: !isLikelyNonMainExercise(name), warnings: [], nameSuggestion: null, swapSuggested: false }
+      : e));
+  const dismissCheck = (i: number) =>
+    setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, warnings: [], swapSuggested: false, nameSuggestion: null } : e));
 
   const focusNameSuggestions = (i: number, currentName: string) => {
     const results = buildSuggestions(currentName);
@@ -380,9 +467,10 @@ export default function SessionForm({
   const applySuggestion = (i: number, item: SuggestionItem) => {
     setExercises((prev) => prev.map((e, idx) => {
       if (idx !== i) return e;
-      if (!item.fromHistory) return { ...e, name: item.name };
+      if (!item.fromHistory) return { ...e, name: item.name, warnings: [], swapSuggested: false, nameSuggestion: null };
       const next = {
         ...e,
+        warnings: [], swapSuggested: false, nameSuggestion: null,
         name: item.name,
         sets: item.sets ?? e.sets,
         reps: item.reps ?? e.reps,
@@ -487,6 +575,17 @@ export default function SessionForm({
     });
     if (res.ok) {
       const data = await res.json();
+      // AI가 쓴 이름을 트레이너가 고쳐서 저장했으면, 다음 녹음부터 자동으로 고쳐지게 학습시킨다 (실패해도 저장에는 영향 없음)
+      const pairs = exercises
+        .filter((e) => e.aiName && e.name.trim() && e.aiName.replace(/\s/g, "") !== e.name.trim().replace(/\s/g, ""))
+        .map((e) => ({ from: e.aiName!, to: e.name.trim() }));
+      if (pairs.length) {
+        fetch("/api/exercise-aliases", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pairs }),
+        }).catch(() => {});
+      }
       setNotionUrl(data.notionUrl ?? null);
       setSaved(true);
       // 녹음 화면에 보관된 그 회원의 문장/영상들도 이 기록으로 확정됐으므로 비운다
@@ -518,9 +617,9 @@ export default function SessionForm({
     : [];
 
   // 보이스로 받은 피드백은 회원 피드백(memo)·트레이너 메모(trainerNote)에 각각 반영
-  const applyFeedbackResult = (memoText: string, trainerNoteText: string) => {
-    if (memoText) setMemo(memoText);
-    if (trainerNoteText) setTrainerNote(trainerNoteText);
+  const applyFeedbackResult = (feedback: string, notes: string) => {
+    if (feedback) setMemo((prev) => replaceSection(prev, MEMO_HEADINGS, [FEEDBACK_HEADING, "💪 운동 피드백", "🍎 영양&생활습관 피드백"], FEEDBACK_HEADING, feedback));
+    if (notes) setTrainerNote((prev) => replaceSection(prev, NOTE_HEADINGS, [REMEMBER_HEADING, "수업 메모"], REMEMBER_HEADING, notes));
   };
 
   // 저장 완료 화면
@@ -586,6 +685,11 @@ export default function SessionForm({
 
         <div className="px-5 pt-2 space-y-2">
           <h1 className="text-[28px] leading-snug font-bold text-gray-900">이렇게 기록할게요</h1>
+          {filledExercises.some((e) => e.warnings.length > 0) && (
+            <p className="text-[15px] font-semibold text-amber-700">
+              확인이 필요한 운동이 {filledExercises.filter((e) => e.warnings.length > 0).length}개 있어요
+            </p>
+          )}
           <div className="flex items-center flex-wrap gap-2 text-[15px] text-gray-500">
             <span>
               {clientName ? `${clientName} 님 · ` : ""}
@@ -618,8 +722,10 @@ export default function SessionForm({
               e.sets && `${e.sets}세트`,
               e.reps && (/^\d+$/.test(e.reps) ? `${e.reps}회` : e.reps),
             ].filter(Boolean).join(" · ");
+            const rowIdx = exercises.indexOf(e);
             return (
-              <button key={i} type="button" onClick={() => setEditFull(true)} className="press w-full flex items-center gap-3 py-3.5 text-left">
+              <div key={i} className={cn(e.warnings.length > 0 && "pb-3")}>
+              <button type="button" onClick={() => setEditFull(true)} className="press w-full flex items-center gap-3 py-3.5 text-left">
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="block text-[17px] font-semibold text-gray-900 truncate">{e.name}</span>
@@ -642,6 +748,13 @@ export default function SessionForm({
                   </span>
                 )}
               </button>
+              <ExerciseCheck
+                row={e}
+                onSwap={() => swapWeightReps(rowIdx)}
+                onRename={(name) => renameExercise(rowIdx, name)}
+                onDismiss={() => dismissCheck(rowIdx)}
+              />
+              </div>
             );
           })}
           <button
@@ -833,6 +946,12 @@ export default function SessionForm({
         <div className="space-y-3">
           {exercises.map((ex, i) => (
             <div key={i} className="bg-white rounded-xl p-3 space-y-3">
+              <ExerciseCheck
+                row={ex}
+                onSwap={() => swapWeightReps(i)}
+                onRename={(name) => renameExercise(i, name)}
+                onDismiss={() => dismissCheck(i)}
+              />
               {/* 운동명 + 삭제 */}
               <div className="flex gap-2">
                 <div className="flex-1 relative">

@@ -15,7 +15,8 @@ export default function FeedbackRecorderButton({
   onResult,
   hasExisting,
 }: {
-  onResult: (memoText: string, trainerNoteText: string) => void;
+  // feedback: 회원에게 공유할 종합 수업 피드백 / notes: 트레이너만 볼 기억해둘 내용 (둘 다 제목 없는 본문)
+  onResult: (feedback: string, notes: string) => void;
   hasExisting: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,7 +101,7 @@ export default function FeedbackRecorderButton({
   };
 
   const handleOpen = () => {
-    if (hasExisting && !confirm("기존 피드백 내용을 새 녹음으로 바꿀까요?")) return;
+    if (hasExisting && !confirm("수업 피드백과 기억해둘 내용을 새 녹음으로 바꿀까요? (오늘 나눈 이야기·다음 수업 제안은 그대로 둬요)")) return;
     setOpen(true);
     start();
   };
@@ -133,18 +134,13 @@ export default function FeedbackRecorderButton({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "피드백 정리에 실패했어요");
 
-      const memoSections: string[] = [];
-      if (data.workoutFeedback?.trim()) memoSections.push(`💪 운동 피드백\n${data.workoutFeedback.trim()}`);
-      if (data.lifestyleFeedback?.trim()) memoSections.push(`🍎 영양&생활습관 피드백\n${data.lifestyleFeedback.trim()}`);
-
-      const trainerNoteSections: string[] = [];
-      if (data.conditionNotes?.trim()) trainerNoteSections.push(`수업 메모\n${data.conditionNotes.trim()}`);
-
-      if (memoSections.length === 0 && trainerNoteSections.length === 0) {
+      const feedback = typeof data.sessionFeedback === "string" ? data.sessionFeedback.trim() : "";
+      const notes = typeof data.conditionNotes === "string" ? data.conditionNotes.trim() : "";
+      if (!feedback && !notes) {
         setError("말씀하신 내용에서 피드백을 찾지 못했어요");
         return;
       }
-      onResult(memoSections.join("\n\n"), trainerNoteSections.join("\n\n"));
+      onResult(feedback, notes);
       setOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "피드백 정리에 실패했어요");
@@ -187,7 +183,7 @@ export default function FeedbackRecorderButton({
           ) : (
             <>
               <p className="text-xl font-bold text-gray-900 break-keep">수업 소감을<br />자유롭게 말해주세요</p>
-              <p className="text-[15px] text-gray-500 break-keep">운동 피드백, 컨디션, 식단·생활습관 얘기를<br />편하게 말씀하시면 정리해드려요</p>
+              <p className="text-[15px] text-gray-500 break-keep">오늘 수업 소감, 회원 컨디션, 식단·생활 얘기를<br />편하게 말씀하시면 정리해드려요</p>
               {error && <p className="text-[13px] text-red-500 break-keep">{error}</p>}
               <span className={cn("text-xl font-bold tabular-nums", recording ? "text-indigo-600" : "text-transparent")}>
                 {Math.floor(elapsedSec / 60)}:{String(elapsedSec % 60).padStart(2, "0")}

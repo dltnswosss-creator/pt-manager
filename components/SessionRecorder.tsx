@@ -488,7 +488,7 @@ export default function SessionRecorder({
       const res = await fetch("/api/sessions/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transcript, knownExercises }),
+        body: JSON.stringify({ transcript, knownExercises, clientId: clientId || null }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "녹음 분석에 실패했어요");

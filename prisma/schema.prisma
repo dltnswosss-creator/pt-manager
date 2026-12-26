@@ -357,3 +357,12 @@ model Settings {
 
   updatedAt DateTime @updatedAt
 }
+
+// 녹음 AI가 잘못 알아들은 운동 이름 → 트레이너가 고친 이름. 다음 분석부터 자동으로 바로잡는다.
+// alias는 공백·기호를 뺀 소문자 키 (lib/exerciseValidation.ts nameKey)
+model ExerciseAlias {
+  id        Int      @id @default(autoincrement())
+  alias     String   @unique
+  name      String
+  updatedAt DateTime @updatedAt
+}

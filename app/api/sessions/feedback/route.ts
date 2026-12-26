@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 // 수업이 끝난 뒤 트레이너가 자유롭게 구술한 소감(STT 전사본)을 OpenAI로 정리해 피드백으로 변환한다.
 // /api/sessions/analyze(수업 중 운동 콜아웃 전사본)와는 입력 성격이 달라 프롬프트를 분리했다:
 // 여기는 운동 목록을 뽑지 않고, 두서없이 말한 내용을 피드백 문단으로 자연스럽게 정리하는 데 집중한다.
-// 결과는 회원에게 공유되는 memo(workoutFeedback·lifestyleFeedback)와 트레이너만 보는 trainerNote(conditionNotes)로 나뉜다.
+// 결과는 회원에게 공유되는 memo(sessionFeedback)와 트레이너만 보는 trainerNote(conditionNotes)로 나뉜다.
 
 export const maxDuration = 60;
 
@@ -17,19 +17,17 @@ const SYSTEM_PROMPT = `너는 PT(퍼스널 트레이닝) 트레이너가 수업�
 전사본은 수업 중 운동 콜아웃이 아니라, 수업이 끝난 뒤 트레이너가 떠오르는 대로 편하게 말한 내용이야. 두서없이 말했거나 순서가 뒤섞였을 수 있으니 자연스럽게 정리해. 음성 인식 오류로 보이는 부분은 문맥으로 보정해.
 
 작성 규칙:
-1. workoutFeedback: 오늘 운동 수행에 대한 피드백 (자세, 잘한 점, 보완할 점, 다음 수업 계획). 2~5줄, 트레이너가 회원에게 보내는 말투(~했어요/~해볼게요). 회원에게 공유되는 내용이야. 언급이 없으면 null.
-2. lifestyleFeedback: 식단·수면·생활습관 관련 얘기가 있었으면 요약. 회원에게 공유되는 내용이야. 없으면 null.
-3. conditionNotes: 그날 회원의 컨디션·몸 상태·기분, 수업 중 있었던 일이나 이슈, 통증·불편함 호소, 다음 수업에 챙길 것 등 트레이너만 참고할 내용. 회원에게 공유되지 않아. 언급이 없으면 null.
-4. 전사본에 실제로 나온 내용만 반영해. 언급이 없는데 "오늘도 열심히 하셨어요" 같은 뻔한 말로 채우지 말고, 해당 내용이 없으면 null로 둬.`;
+1. sessionFeedback: 오늘 수업 종합 피드백. 운동·자세·좋아진 점·보완할 점·다음 수업 계획, 그리고 식단·수면 얘기가 있었으면 함께 엮어 3~6문장의 한 문단으로. "운동 피드백/영양 피드백"처럼 칸을 나누지 마. 트레이너가 회원에게 보내는 말투(~했어요/~해볼게요). 회원에게 공유되니 통증·부상·질병·체중·컨디션 저조·사생활은 직접 쓰지 마. 언급이 없으면 null.
+2. conditionNotes: 트레이너가 기억해둘 내용을 한 줄에 하나씩("- "로 시작). 그날 회원의 컨디션·몸 상태·기분, 운동하며 회원이 느낀 점(시원했다, 자극이 왔다, 싫어했다), 통증·불편함, 사생활 얘기, 다음 수업에 챙길 것. 회원에게 공유되지 않아. 언급이 없으면 null.
+3. 전사본에 실제로 나온 내용만 반영해. 언급이 없는데 "오늘도 열심히 하셨어요" 같은 뻔한 말로 채우지 말고, 해당 내용이 없으면 null로 둬.`;
 
 const RESPONSE_SCHEMA = {
   type: "object",
   properties: {
-    workoutFeedback: { type: ["string", "null"] },
-    lifestyleFeedback: { type: ["string", "null"] },
+    sessionFeedback: { type: ["string", "null"] },
     conditionNotes: { type: ["string", "null"] },
   },
-  required: ["workoutFeedback", "lifestyleFeedback", "conditionNotes"],
+  required: ["sessionFeedback", "conditionNotes"],
   additionalProperties: false,
 } as const;
 

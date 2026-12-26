@@ -107,3 +107,8 @@ export type Alert = Prisma.AlertModel
  * 
  */
 export type Settings = Prisma.SettingsModel
+/**
+ * Model ExerciseAlias
+ * 
+ */
+export type ExerciseAlias = Prisma.ExerciseAliasModel

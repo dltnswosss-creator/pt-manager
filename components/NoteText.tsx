@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 
 // 메모 안의 구분 줄("💪 운동 피드백", "수업 메모", "다음 수업 제안" 등)을 작은 제목으로 보여준다.
 // 저장된 텍스트는 그대로 두고 화면에서만 이모지를 떼고 정리한다.
-const EMOJI_HEADING = /^\s*(?:💪|🍎|📝|💡)\s*(.+(?:피드백|메모|제안))\s*$/;
-const PLAIN_HEADINGS = new Set(["수업 메모", "다음 수업 제안"]);
+const EMOJI_HEADING = /^\s*(?:💪|🍎|📝|💡|💬)\s*(.+(?:피드백|메모|제안|이야기))\s*$/;
+const PLAIN_HEADINGS = new Set(["수업 메모", "다음 수업 제안", "기억해둘 것"]);
 
 export default function NoteText({ text, size = "base" }: { text: string; size?: "base" | "sm" }) {
   const lines = text.trim().split("\n");

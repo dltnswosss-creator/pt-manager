@@ -68,7 +68,8 @@ export const ModelName = {
   DailyWeight: 'DailyWeight',
   WeeklySelfExercise: 'WeeklySelfExercise',
   Alert: 'Alert',
-  Settings: 'Settings'
+  Settings: 'Settings',
+  ExerciseAlias: 'ExerciseAlias'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -402,6 +403,16 @@ export const SettingsScalarFieldEnum = {
 } as const
 
 export type SettingsScalarFieldEnum = (typeof SettingsScalarFieldEnum)[keyof typeof SettingsScalarFieldEnum]
+
+
+export const ExerciseAliasScalarFieldEnum = {
+  id: 'id',
+  alias: 'alias',
+  name: 'name',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExerciseAliasScalarFieldEnum = (typeof ExerciseAliasScalarFieldEnum)[keyof typeof ExerciseAliasScalarFieldEnum]
 
 
 export const SortOrder = {

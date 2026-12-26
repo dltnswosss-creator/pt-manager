@@ -414,7 +414,8 @@ export const ModelName = {
   DailyWeight: 'DailyWeight',
   WeeklySelfExercise: 'WeeklySelfExercise',
   Alert: 'Alert',
-  Settings: 'Settings'
+  Settings: 'Settings',
+  ExerciseAlias: 'ExerciseAlias'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -430,7 +431,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "movementAssessment" | "trialReport" | "location" | "schedule" | "assessment" | "consent" | "package" | "dailyWeight" | "weeklySelfExercise" | "alert" | "settings"
+    modelProps: "client" | "session" | "exercise" | "menstrualCycle" | "monthlyGoal" | "inBodyRecord" | "workoutPlan" | "movementAssessment" | "trialReport" | "location" | "schedule" | "assessment" | "consent" | "package" | "dailyWeight" | "weeklySelfExercise" | "alert" | "settings" | "exerciseAlias"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1766,6 +1767,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ExerciseAlias: {
+      payload: Prisma.$ExerciseAliasPayload<ExtArgs>
+      fields: Prisma.ExerciseAliasFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ExerciseAliasFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ExerciseAliasFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        findFirst: {
+          args: Prisma.ExerciseAliasFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ExerciseAliasFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        findMany: {
+          args: Prisma.ExerciseAliasFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>[]
+        }
+        create: {
+          args: Prisma.ExerciseAliasCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        createMany: {
+          args: Prisma.ExerciseAliasCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ExerciseAliasCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>[]
+        }
+        delete: {
+          args: Prisma.ExerciseAliasDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        update: {
+          args: Prisma.ExerciseAliasUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        deleteMany: {
+          args: Prisma.ExerciseAliasDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ExerciseAliasUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ExerciseAliasUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>[]
+        }
+        upsert: {
+          args: Prisma.ExerciseAliasUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ExerciseAliasPayload>
+        }
+        aggregate: {
+          args: Prisma.ExerciseAliasAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateExerciseAlias>
+        }
+        groupBy: {
+          args: Prisma.ExerciseAliasGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExerciseAliasGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ExerciseAliasCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ExerciseAliasCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2122,6 +2197,16 @@ export const SettingsScalarFieldEnum = {
 export type SettingsScalarFieldEnum = (typeof SettingsScalarFieldEnum)[keyof typeof SettingsScalarFieldEnum]
 
 
+export const ExerciseAliasScalarFieldEnum = {
+  id: 'id',
+  alias: 'alias',
+  name: 'name',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ExerciseAliasScalarFieldEnum = (typeof ExerciseAliasScalarFieldEnum)[keyof typeof ExerciseAliasScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2413,6 +2498,7 @@ export type GlobalOmitConfig = {
   weeklySelfExercise?: Prisma.WeeklySelfExerciseOmit
   alert?: Prisma.AlertOmit
   settings?: Prisma.SettingsOmit
+  exerciseAlias?: Prisma.ExerciseAliasOmit
 }
 
 /* Types for Logging */
