@@ -1,8 +1,7 @@
 import { NextRequest } from "next/server";
 import { BODY_PART_ORDER, BODY_PART_LABELS, type SessionAnalysis } from "@/lib/types";
-import { aggregateExercises, type AggregateContext, type ExerciseMeta, type SetLogEntry } from "@/lib/sessionAnalysis";
-import { nameKey } from "@/lib/exerciseValidation";
-import { prisma } from "@/lib/prisma";
+import { aggregateExercises, type ExerciseMeta, type SetLogEntry } from "@/lib/sessionAnalysis";
+import { loadAnalysisContext } from "@/lib/analysisContext";
 
 // 수업 녹음 전사본(STT)을 OpenAI로 분석해 수업 기록 양식(운동 목록 + 수업 메모 + 피드백)으로 변환한다.
 // 결과는 바로 저장하지 않고 수업 기록 화면에 채워 넣으며, 트레이너가 확인·수정한 뒤 저장한다.
@@ -176,31 +175,6 @@ async function callOpenAI(apiKey: string, userContent: string): Promise<RawAnaly
 
 const cleanList = (list: string[]) => list.map((k) => k.trim()).filter(Boolean);
 
-// 운동 이름 사전(별칭 학습 결과)과 이 회원의 지난 기록을 불러온다. DB가 안 되면 검증만 약해지고 분석은 계속한다.
-async function loadContext(clientId: number | null, names: string[]): Promise<AggregateContext> {
-  const ctx: AggregateContext = { knownNames: names, aliases: new Map(), lastRecords: new Map() };
-  try {
-    const aliases = await prisma.exerciseAlias.findMany({ orderBy: { updatedAt: "desc" }, take: 500 });
-    for (const a of aliases) ctx.aliases.set(a.alias, a.name);
-    ctx.knownNames = [...new Set([...names, ...aliases.map((a) => a.name)])];
-    if (clientId) {
-      const rows = await prisma.exercise.findMany({
-        where: { session: { clientId }, weight: { not: null } },
-        select: { name: true, weight: true, unit: true, session: { select: { date: true } } },
-        orderBy: [{ session: { date: "desc" } }],
-        take: 500,
-      });
-      for (const r of rows) {
-        const key = nameKey(r.name);
-        if (!ctx.lastRecords.has(key)) ctx.lastRecords.set(key, { weight: r.weight, unit: r.unit, date: r.session.date });
-      }
-    }
-  } catch (e) {
-    console.error("운동 이름 사전/지난 기록 불러오기 실패 (검증 없이 진행):", e);
-  }
-  return ctx;
-}
-
 export async function POST(req: NextRequest) {
   const { transcript, knownExercises, clientId } = (await req.json()) as {
     transcript?: unknown;
@@ -223,7 +197,7 @@ export async function POST(req: NextRequest) {
   const names = Array.isArray(knownExercises)
     ? knownExercises.filter((n): n is string => typeof n === "string").slice(0, 200)
     : [];
-  const ctx = await loadContext(typeof clientId === "number" ? clientId : null, names);
+  const ctx = await loadAnalysisContext(typeof clientId === "number" ? clientId : null, names);
   const aliasHints = [...ctx.aliases.entries()].slice(0, 100).map(([from, to]) => `${from}→${to}`);
 
   const userContent = [

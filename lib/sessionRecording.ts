@@ -1,3 +1,5 @@
+import type { VideoAnalysisResult } from "@/lib/videoAnalysis";
+
 // 수업 녹음 화면(/sessions/record) ↔ 수업 기록 작성 화면(/sessions/new) 사이에서 쓰는 localStorage 키와 도우미.
 // 녹음한 문장은 서버에 보내지 않고 이 기기 브라우저에만 회원별로 보관한다.
 
@@ -36,7 +38,16 @@ export const AI_HANDOFF_KEY = "pt-manager:session-ai-handoff";
 
 // 녹음 중 그 자리에서 찍은 영상. 찍기 전에 트레이너가 운동명을 직접 고르고, 그 이름으로 저장해 둔다.
 // 수업 기록 작성 화면으로 넘어갈 때 같은 이름의 운동 카드에 자동으로 붙는다.
-export type PendingVideo = { id: string; exerciseName: string; url: string; at: string };
+// exerciseName이 빈 문자열이면 "영상으로 알아내기"로 찍은 것: 영상 분석이 끝나면 분석 결과의 이름이 들어간다.
+// analysisStatus: 영상 분석(운동명·중량·횟수 제안) 진행 상태. 예전에 저장된 영상에는 없을 수 있다.
+export type PendingVideo = {
+  id: string;
+  exerciseName: string;
+  url: string;
+  at: string;
+  analysis?: VideoAnalysisResult | null;
+  analysisStatus?: "pending" | "done" | "failed";
+};
 
 export const videoKey = (clientId: number | "" | null | undefined) =>
   `pt-manager:session-videos:${clientId ? clientId : "none"}`;

@@ -6,6 +6,7 @@ import type { SonioxClient, Recording, RealtimeResult } from "@soniox/client";
 import { ChevronLeft, ChevronDown, Mic, Loader2, Video, X, CheckCircle } from "lucide-react";
 import { cn, todayLocal, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
+import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
 import { COMMON_EXERCISES, type SessionAnalysis } from "@/lib/types";
 import {
   AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, formatTranscript, type RecordingEntry,
@@ -91,6 +92,9 @@ export default function SessionRecorder({
   const loadedRef = useRef(false);
   const listEndRef = useRef<HTMLDivElement>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
+  // 진행 중인 영상 분석 (AI 기록 작성 전에 끝날 때까지 기다린다)
+  const videoAnalysesRef = useRef<Map<string, Promise<void>>>(new Map());
+  const [waitingVideos, setWaitingVideos] = useState(false);
 
   // 해당 회원의 녹음 문장. 회원 없이 녹음해 둔 문장이 있으면 그 회원 쪽으로 옮겨 이어붙인다.
   const entriesFor = (id: number | ""): Entry[] => {
@@ -159,7 +163,8 @@ export default function SessionRecorder({
     }
     setClientId(initial);
     setEntries(entriesFor(initial));
-    setVideos(videosFor(initial));
+    // 새로 열었을 때 "분석 중"으로 남은 영상은 이전 화면에서 분석이 끊긴 것이라 실패로 표시한다
+    setVideos(videosFor(initial).map((v) => v.analysisStatus === "pending" ? { ...v, analysisStatus: "failed" as const } : v));
     loadedRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -420,16 +425,18 @@ export default function SessionRecorder({
     setDeleted(null);
   };
 
-  // 영상 촬영: 찍기 전에 항상 운동명을 먼저 고르게 해서, 어떤 운동 카드에 들어갈지 헷갈리지 않게 한다
+  // 영상 촬영: 찍기 전에 운동명을 고르거나, "영상으로 알아내기"를 고른다.
+  // 어느 쪽이든 찍은 원본 영상을 분석해 중량·횟수(이름을 안 골랐으면 운동명까지)를 제안한다.
   const openVideoPicker = () => {
     setVideoQuery("");
     setVideoError(null);
     setVideoPickerOpen(true);
   };
 
-  const pickExerciseForVideo = (name: string) => {
+  // name이 빈 문자열이면 운동명을 영상으로 알아낸다
+  const pickExerciseForVideo = (name: string, auto = false) => {
     const trimmed = name.trim();
-    if (!trimmed) return;
+    if (!trimmed && !auto) return;
     setPendingVideoName(trimmed);
     setVideoPickerOpen(false);
     // 같은 동작(클릭) 안에서 바로 열어야 모바일 브라우저가 카메라를 띄워준다
@@ -439,7 +446,7 @@ export default function SessionRecorder({
   const handleVideoFile = async (file: File) => {
     const exerciseName = pendingVideoName;
     setPendingVideoName(null);
-    if (!exerciseName) return;
+    if (exerciseName === null) return;
     if (file.size > 200 * 1024 * 1024) {
       setVideoError("영상은 200MB 이하만 업로드 가능합니다.");
       return;
@@ -448,6 +455,12 @@ export default function SessionRecorder({
     setVideoUploading(true);
     setVideoStage("compressing");
     setVideoProgress(0);
+    const id = newId();
+    // 압축본에는 소리가 없어서, 업로드와 동시에 원본으로 분석을 시작한다
+    const analysis = analyzeExerciseVideo(file, { exerciseHint: exerciseName || null, knownExercises, clientId: clientId || null })
+      .then((result) => ({ ok: true as const, result }))
+      .catch((err) => { console.error("영상 분석 실패:", err); return { ok: false as const }; });
+    let uploaded = false;
     try {
       const { blob, fileName } = await maybeCompressVideo(file);
       setVideoStage("uploading");
@@ -459,7 +472,8 @@ export default function SessionRecorder({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "영상 업로드에 실패했습니다.");
       await uploadWithProgress(data.signedUrl, blob, (pct) => setVideoProgress(pct));
-      setVideos((prev) => [...prev, { id: newId(), exerciseName, url: data.publicUrl, at: new Date().toISOString() }]);
+      setVideos((prev) => [...prev, { id, exerciseName, url: data.publicUrl, at: new Date().toISOString(), analysis: null, analysisStatus: "pending" }]);
+      uploaded = true;
       navigator.vibrate?.(20);
     } catch (err) {
       const timedOut = err instanceof Error && err.message === "upload timed out";
@@ -467,6 +481,13 @@ export default function SessionRecorder({
     }
     setVideoUploading(false);
     if (videoInputRef.current) videoInputRef.current.value = "";
+    if (!uploaded) return;
+    const done = analysis.then((r) => {
+      setVideos((prev) => prev.map((v) => v.id !== id ? v : r.ok
+        ? { ...v, exerciseName: v.exerciseName || r.result.exercise, analysis: r.result, analysisStatus: "done" }
+        : { ...v, analysisStatus: "failed" }));
+    }).finally(() => videoAnalysesRef.current.delete(id));
+    videoAnalysesRef.current.set(id, done);
   };
 
   const removeVideo = (id: string) => {
@@ -484,6 +505,17 @@ export default function SessionRecorder({
     if (!transcript) return;
     setAnalyzing(true);
     setError(null);
+    let latestVideos = videos;
+    if (videoAnalysesRef.current.size > 0) {
+      setWaitingVideos(true);
+      // 너무 오래 걸리면(네트워크 등) 기다리지 않고 진행한다: 분석이 안 된 영상은 영상만 붙는다
+      await Promise.race([
+        Promise.all(videoAnalysesRef.current.values()),
+        new Promise((r) => setTimeout(r, 90_000)),
+      ]);
+      setWaitingVideos(false);
+      latestVideos = await new Promise<PendingVideo[]>((resolve) => setVideos((prev) => { resolve(prev); return prev; }));
+    }
     try {
       const res = await fetch("/api/sessions/analyze", {
         method: "POST",
@@ -497,7 +529,7 @@ export default function SessionRecorder({
         recordingClientId: clientId || null, // 수업 기록을 저장하면 이 회원의 녹음 문장/영상을 지운다
         transcript,
         analysis: data as SessionAnalysis,
-        videos,
+        videos: latestVideos,
       }));
       router.push(clientId ? `/sessions/new?clientId=${clientId}` : "/sessions/new");
     } catch (err) {
@@ -635,8 +667,16 @@ export default function SessionRecorder({
           <div className="w-full max-w-md px-5 flex flex-wrap justify-center gap-1.5">
             {videos.map((v) => (
               <span key={v.id} className="flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
-                <CheckCircle size={12} /> {v.exerciseName}
-                <button type="button" onClick={() => removeVideo(v.id)} aria-label={`${v.exerciseName} 영상 삭제`} className="p-0.5 text-emerald-400 hover:text-red-500">
+                {v.analysisStatus === "pending" ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
+                {v.exerciseName || (v.analysisStatus === "pending" ? "운동 알아내는 중" : "이름 미확인")}
+                {v.analysisStatus === "pending" && v.exerciseName && <span className="text-emerald-500">· 분석 중</span>}
+                {v.analysisStatus === "done" && v.analysis && (v.analysis.weight != null || v.analysis.reps) && (
+                  <span className="text-emerald-600/80">
+                    · {[v.analysis.weight != null ? `${v.analysis.weight}${v.analysis.unit}` : null, v.analysis.reps ? (/^\d+$/.test(v.analysis.reps) ? `${v.analysis.reps}회` : v.analysis.reps) : null].filter(Boolean).join(" ")}
+                  </span>
+                )}
+                {v.analysisStatus === "failed" && <span className="text-amber-600">· 분석 실패</span>}
+                <button type="button" onClick={() => removeVideo(v.id)} aria-label={`${v.exerciseName || "운동"} 영상 삭제`} className="p-0.5 text-emerald-400 hover:text-red-500">
                   <X size={12} />
                 </button>
               </span>
@@ -743,14 +783,24 @@ export default function SessionRecorder({
                 ))}
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => pickExerciseForVideo(videoQuery)}
-              disabled={!videoQuery.trim()}
-              className="press w-full h-14 rounded-2xl bg-indigo-600 active:bg-indigo-700 text-white text-[17px] font-semibold disabled:bg-gray-200 disabled:text-gray-400"
-            >
-              이 이름으로 촬영하기
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => pickExerciseForVideo(videoQuery)}
+                disabled={!videoQuery.trim()}
+                className="press w-full h-14 rounded-2xl bg-indigo-600 active:bg-indigo-700 text-white text-[17px] font-semibold disabled:bg-gray-200 disabled:text-gray-400"
+              >
+                이 이름으로 촬영하기
+              </button>
+              <button
+                type="button"
+                onClick={() => pickExerciseForVideo("", true)}
+                className="press w-full h-12 rounded-2xl text-[15px] font-semibold text-indigo-600"
+              >
+                운동명은 영상으로 알아내기
+              </button>
+              <p className="text-center text-[13px] text-gray-500 break-keep">중량·횟수는 어느 쪽이든 영상에서 알아내요. 소리 내어 세면 더 정확해요.</p>
+            </div>
           </div>
         </div>
       )}
@@ -787,7 +837,7 @@ export default function SessionRecorder({
       {analyzing && (
         <div className="fixed inset-0 z-[60] bg-white flex flex-col items-center justify-center gap-4 px-5 text-center">
           <Loader2 size={36} className="animate-spin text-indigo-600" />
-          <p className="text-xl font-bold text-gray-900">수업 기록을 정리하고 있어요</p>
+          <p className="text-xl font-bold text-gray-900">{waitingVideos ? "운동 영상을 분석하고 있어요" : "수업 기록을 정리하고 있어요"}</p>
           <p className="text-[15px] text-gray-500">말씀하신 내용으로 운동과 피드백을 채워요</p>
         </div>
       )}

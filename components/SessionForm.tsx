@@ -10,6 +10,8 @@ import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quic
 import NumberStepper from "@/components/NumberStepper";
 import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
 import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
+import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
+import { mergeVideoAnalysis, UNKNOWN_EXERCISE } from "@/lib/videoMerge";
 import NoteText from "@/components/NoteText";
 import { replaceSection } from "@/lib/noteSections";
 import {
@@ -33,6 +35,9 @@ type ExerciseRow = {
   nameSuggestion: string | null;
   // AI가 처음 쓴 운동 이름. 저장할 때 트레이너가 다른 이름으로 고쳤으면 별칭으로 학습한다
   aiName: string | null;
+  // 영상 분석 값이 들어간 카드 / 영상 분석 중
+  fromVideo: boolean;
+  videoAnalyzing: boolean;
 };
 type Client = { id: number; name: string };
 type ClientHistoryEntry = { name: string; sets: string; reps: string; weight: string; unit: string; bodyParts: string[]; lastDate: string };
@@ -52,6 +57,7 @@ const emptyExercise = (): ExerciseRow => ({
   videoUrls: [], videoUploading: false, videoProgress: 0, videoStage: "uploading",
   expanded: false,
   warnings: [], evidence: [], swapSuggested: false, nameSuggestion: null, aiName: null,
+  fromVideo: false, videoAnalyzing: false,
 });
 
 // 녹음 분석 결과(AI) → 운동 카드
@@ -76,17 +82,25 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
     return { ...merged, expanded: hasSecondaryData(merged) };
   });
 
-// 녹음 중 찍은 영상(운동명 직접 선택)을 같은 이름의 운동 카드에 합친다. 매칭되는 운동이 없으면 새 카드로 추가.
+// 녹음 중 찍은 영상을 같은 이름의 운동 카드에 합친다. 매칭되는 운동이 없으면 새 카드로 추가.
+// 영상 분석 결과가 있으면 비어 있는 중량·횟수를 채우고, 이미 있는 값과 어긋나면 "확인해 주세요"로 알린다.
 const mergeVideosIntoRows = (rows: ExerciseRow[], videos: PendingVideo[]): ExerciseRow[] => {
-  const norm = (s: string) => s.trim().toLowerCase();
+  const norm = (s: string) => s.replace(/\s/g, "").toLowerCase();
   const result = rows.map((r) => ({ ...r }));
   for (const v of videos) {
-    const idx = result.findIndex((r) => norm(r.name) === norm(v.exerciseName));
-    if (idx !== -1) {
-      result[idx] = { ...result[idx], videoUrls: [...result[idx].videoUrls, v.url], expanded: true };
-    } else {
-      result.push({ ...emptyExercise(), name: v.exerciseName, videoUrls: [v.url], expanded: true });
+    const name = v.exerciseName || v.analysis?.exercise || "";
+    let idx = name ? result.findIndex((r) => norm(r.name) === norm(name)) : -1;
+    if (idx === -1) {
+      result.push({
+        ...emptyExercise(),
+        name: name || UNKNOWN_EXERCISE,
+        warnings: name ? [] : ["영상으로 운동 이름을 알아내지 못했어요. 이름을 입력해 주세요"],
+      });
+      idx = result.length - 1;
     }
+    let row: ExerciseRow = { ...result[idx], videoUrls: [...result[idx].videoUrls, v.url], expanded: true };
+    if (v.analysis) row = mergeVideoAnalysis(row, v.analysis);
+    result[idx] = row;
   }
   return result;
 };
@@ -256,6 +270,7 @@ export default function SessionForm({
               ...emptyExercise(), ...e,
               videoUrls: Array.isArray(e.videoUrls) ? e.videoUrls : (e.videoUrl ? [e.videoUrl] : []),
               videoUploading: false,
+              videoAnalyzing: false,
               videoProgress: 0,
               videoStage: "uploading" as const,
             };
@@ -483,14 +498,26 @@ export default function SessionForm({
     setSuggestion(null);
   };
 
+  const knownExerciseNames = () => [...new Set([...[...clientHistory.values()].map((h) => h.name), ...COMMON_EXERCISES])];
+
   const handleVideoSelect = async (i: number, file: File) => {
     if (file.size > 200 * 1024 * 1024) {
       alert("영상은 200MB 이하만 업로드 가능합니다.");
       return;
     }
     setExercises((prev) => prev.map((e, idx) =>
-      idx === i ? { ...e, videoUploading: true, videoProgress: 0, videoStage: "compressing" } : e
+      idx === i ? { ...e, videoUploading: true, videoProgress: 0, videoStage: "compressing", videoAnalyzing: true } : e
     ));
+    // 압축본에는 소리가 없어서, 업로드와 동시에 원본으로 분석한다. 끝나면 비어 있는 칸만 채운다
+    const hint = exercises[i]?.name.trim() || null;
+    analyzeExerciseVideo(file, { exerciseHint: hint, knownExercises: knownExerciseNames(), clientId: clientId || null })
+      .then((result) => setExercises((prev) => prev.map((e, idx) => idx === i
+        ? { ...mergeVideoAnalysis(e, result), videoAnalyzing: false, expanded: true }
+        : e)))
+      .catch((err) => {
+        console.error("영상 분석 실패:", err);
+        setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, videoAnalyzing: false } : e));
+      });
     try {
       const { blob, fileName } = await maybeCompressVideo(file);
       setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, videoStage: "uploading" } : e));
@@ -729,6 +756,9 @@ export default function SessionForm({
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
                     <span className="block text-[17px] font-semibold text-gray-900 truncate">{e.name}</span>
+                    {e.fromVideo && (
+                      <span className="shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-gray-200 text-gray-600">영상 분석</span>
+                    )}
                     {planNames && (
                       <span className={cn(
                         "shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-medium",
@@ -1115,6 +1145,12 @@ export default function SessionForm({
                     </button>
                   </div>
                 ))}
+                {ex.videoAnalyzing && !ex.videoUploading && (
+                  <div className="flex items-center gap-2 py-1">
+                    <Loader2 size={15} className="animate-spin text-indigo-500 shrink-0" />
+                    <span className="text-xs text-gray-400">영상에서 중량·횟수를 알아내는 중...</span>
+                  </div>
+                )}
                 {ex.videoUploading ? (
                   <div className="flex items-center gap-2 py-1">
                     <Loader2 size={15} className="animate-spin text-indigo-500 shrink-0" />
