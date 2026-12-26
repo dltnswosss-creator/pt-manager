@@ -1,7 +1,10 @@
-const SKIP_COMPRESSION_BELOW = 15 * 1024 * 1024; // 이 이하 용량은 압축해도 체감 이득이 적어 건너뜀
-const MAX_DIMENSION = 960; // 폼 체크용이므로 이 정도 해상도면 충분
-const TARGET_FPS = 24;
-const TARGET_BITRATE = 2_000_000; // 2Mbps
+// 2026-12-26: 960px로 줄여 캔버스로 다시 녹화하던 방식은 휴대폰에서 프레임이 빠지고 흐려져서(트레이너 피드백: 화질이 너무 안 좋음)
+// 웬만한 길이의 영상(아이폰 1080p 기준 약 1분 40초까지)은 원본을 그대로 올린다. 저장소(R2)는 GB당 월 약 22원이라 부담이 작다.
+// 아주 긴 영상만 업로드 시간 때문에 압축하되, 화질 설정을 올렸다.
+const SKIP_COMPRESSION_BELOW = 150 * 1024 * 1024;
+const MAX_DIMENSION = 1280;
+const TARGET_FPS = 30;
+const TARGET_BITRATE = 4_000_000; // 4Mbps
 
 const CANDIDATE_MIME_TYPES = [
   "video/mp4;codecs=avc1",
@@ -83,8 +86,7 @@ function transcode(file: File, mimeType: string): Promise<Blob> {
   });
 }
 
-// PT 폼 체크 영상은 음성이 필요 없고 고해상도일 필요도 없어서,
-// 업로드 전에 해상도를 낮추고 오디오를 제거해 전송량을 줄인다.
+// 아주 긴 영상(150MB 이상)만 업로드 전에 해상도를 낮추고 오디오를 제거해 전송량을 줄인다.
 // 압축이 실패하거나 지원되지 않는 브라우저면 원본 그대로 업로드한다 (항상 안전한 폴백).
 export async function maybeCompressVideo(file: File): Promise<{ blob: Blob | File; fileName: string }> {
   if (file.size < SKIP_COMPRESSION_BELOW) return { blob: file, fileName: file.name };
