@@ -1,8 +1,8 @@
-// 운동 영상 분석 (브라우저 쪽).
+// 운동 영상 분석 (브라우저 쪽). 비용 때문에 항상 돌리지 않고 필요할 때만 쓴다:
+// - 수업 녹음 중 찍은 영상: 중량·횟수는 이미 녹음 전사본에 들어 있어서 따로 분석하지 않는다(촬영 구간만 표시, 0원).
+//   운동명을 안 고르고 찍었을 때만 장면 사진 + 그 구간의 녹음 문장으로 운동명을 알아낸다.
+// - 녹음 없이 기록 화면에서 올린 영상: 트레이너가 버튼을 누를 때만 장면 + 영상 소리로 분석한다.
 // 업로드용 압축본은 소리가 빠지므로(lib/video.ts는 캔버스만 다시 녹화) 반드시 "원본 파일"에서 뽑는다.
-// 1) 영상에서 장면 사진 여러 장 + 소리(16kHz 모노 WAV)를 뽑고
-// 2) 소리는 /api/videos/transcribe로 글자로 바꾼 뒤
-// 3) 사진 + 글자를 /api/videos/analyze에 보내 운동명·중량·횟수를 받는다.
 // Vercel 요청 크기 제한(4.5MB) 때문에 소리와 사진을 나눠 보낸다.
 
 export type VideoAnalysisResult = {
@@ -17,9 +17,9 @@ export type VideoAnalysisResult = {
   nameSuggestion: string | null;
 };
 
-const SEQ_FRAMES = 40;       // 반복 횟수를 세기 위한 연속 장면 (저해상도)
+const SEQ_FRAMES = 20;       // 반복 횟수를 세기 위한 연속 장면 (저해상도). 비용 때문에 20장
 const SEQ_SIZE = 320;
-const KEY_FRAMES = [0.2, 0.5, 0.8]; // 원판·덤벨 숫자를 읽기 위한 선명한 장면
+const KEY_FRAMES = [0.3, 0.7]; // 원판·덤벨 숫자를 읽기 위한 선명한 장면
 const KEY_SIZE = 768;
 const MAX_AUDIO_SECONDS = 120; // 16kHz 16bit 모노 120초 ≈ 3.8MB (요청 크기 제한 안쪽)
 const MAX_AUDIO_FILE_BYTES = 150 * 1024 * 1024; // 너무 큰 파일은 휴대폰 메모리 때문에 소리 추출을 건너뜀
@@ -72,6 +72,19 @@ async function resolveDuration(video: HTMLVideoElement): Promise<number> {
     video.currentTime = 1e101;
   });
   return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+}
+
+// 영상을 찍은 시간대 (녹음 전사본에서 이 구간을 "영상 촬영"으로 표시하는 데 쓴다).
+// 카메라로 막 찍은 파일은 lastModified가 촬영이 끝난 시각이다. 이상한 값이면 지금 시각으로 본다.
+export async function readVideoTiming(file: File): Promise<{ startAt: string; endAt: string }> {
+  const now = Date.now();
+  const end = file.lastModified && Math.abs(now - file.lastModified) < 6 * 3600_000 ? file.lastModified : now;
+  let duration = 0;
+  try {
+    const { video, cleanup } = await loadVideo(file);
+    try { duration = await resolveDuration(video); } finally { cleanup(); }
+  } catch {}
+  return { startAt: new Date(end - duration * 1000).toISOString(), endAt: new Date(end).toISOString() };
 }
 
 async function extractFrames(file: File): Promise<{ frames: Frame[]; keyFrames: Frame[]; duration: number }> {
@@ -137,13 +150,18 @@ function encodeWav(samples: Float32Array, rate: number): Blob {
   return new Blob([buf], { type: "audio/wav" });
 }
 
+// transcript를 주면(수업 녹음에서 그 구간 문장) 영상 소리를 따로 인식하지 않는다
 export async function analyzeExerciseVideo(
   file: File,
-  opts: { exerciseHint?: string | null; knownExercises?: string[]; clientId?: number | null }
+  opts: { exerciseHint?: string | null; knownExercises?: string[]; clientId?: number | null; transcript?: string }
 ): Promise<VideoAnalysisResult> {
-  const [{ frames, keyFrames, duration }, audio] = await Promise.all([extractFrames(file), extractAudio(file)]);
+  const useRecording = opts.transcript !== undefined;
+  const [{ frames, keyFrames, duration }, audio] = await Promise.all([
+    extractFrames(file),
+    useRecording ? Promise.resolve(null) : extractAudio(file),
+  ]);
 
-  let transcript = "";
+  let transcript = opts.transcript ?? "";
   if (audio) {
     const form = new FormData();
     form.append("audio", audio, "audio.wav");
@@ -158,7 +176,7 @@ export async function analyzeExerciseVideo(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       frames, keyFrames, duration, transcript,
-      hasAudio: !!audio,
+      hasAudio: useRecording ? !!transcript.trim() : !!audio,
       exerciseHint: opts.exerciseHint || null,
       knownExercises: opts.knownExercises ?? [],
       clientId: opts.clientId ?? null,

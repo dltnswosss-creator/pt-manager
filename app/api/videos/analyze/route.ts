@@ -9,8 +9,11 @@ import type { VideoAnalysisResult } from "@/lib/videoAnalysis";
 
 export const maxDuration = 90;
 
-const PRIMARY_MODEL = process.env.OPENAI_VISION_MODEL || process.env.OPENAI_SESSION_MODEL || "gpt-6.2-sol";
-const ATTEMPTS = [{ model: PRIMARY_MODEL }, { model: "gpt-4o-mini" }];
+// 비용 때문에 경량 모델(luna). 결과는 항상 "확인해 주세요" 검증을 거치고 트레이너가 확인한다.
+const ATTEMPTS: { model: string; price: [number, number] }[] = [
+  { model: process.env.OPENAI_VISION_MODEL || "gpt-6-luna", price: [0.1, 0.5] },
+  { model: "gpt-4o-mini", price: [0.15, 0.6] },
+];
 const MAX_FRAMES = 48;
 const MAX_KEY_FRAMES = 4;
 
@@ -138,6 +141,8 @@ export async function POST(req: NextRequest) {
     if (res.ok) {
       const data = await res.json();
       const text = data.choices?.[0]?.message?.content;
+      const u = data.usage ?? {};
+      console.info(`영상 분석 ${attempt.model}: 입력 ${u.prompt_tokens}/출력 ${u.completion_tokens} 토큰, 약 ${(((u.prompt_tokens ?? 0) * attempt.price[0] + (u.completion_tokens ?? 0) * attempt.price[1]) / 1e6).toFixed(4)}`);
       if (text) { raw = JSON.parse(text) as Raw; break; }
       lastError = `${attempt.model}: 빈 응답`;
       continue;

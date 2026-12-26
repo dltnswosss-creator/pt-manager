@@ -16,7 +16,7 @@ import NoteText from "@/components/NoteText";
 import { replaceSection } from "@/lib/noteSections";
 import {
   Plus, Trash2, Video, CheckCircle, Loader2, X,
-  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock, AlertTriangle,
+  Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock, AlertTriangle, Sparkles,
 } from "lucide-react";
 
 type ExerciseRow = {
@@ -212,11 +212,17 @@ export default function SessionForm({
   const [aiFilled, setAiFilled] = useState(false);
   // AI가 채운 기록은 먼저 요약("이렇게 기록할게요")으로 보여주고, 고칠 때만 전체 양식을 연다
   const [editFull, setEditFull] = useState(false);
+  // 정밀 분석(균형형 모델, 약 80원): 기본 경량 모델 결과가 이상할 때만 트레이너가 눌러서 다시 분석
+  const [preciseLoading, setPreciseLoading] = useState(false);
+  const [preciseDone, setPreciseDone] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [quickInputOpen, setQuickInputOpen] = useState(false);
   const [quickInputText, setQuickInputText] = useState("");
   const [quickInputFeedback, setQuickInputFeedback] = useState<string | null>(null);
   const videoInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  // 이 화면에서 올린 영상의 원본 파일 (업로드본은 소리가 없어서 분석은 원본으로). 영상 URL → 파일
+  const originalVideosRef = useRef<Map<string, File>>(new Map());
+  const [analyzingUrl, setAnalyzingUrl] = useState<string | null>(null);
   const draftLoadedRef = useRef(false);
 
   const draftKey = `pt-manager:session-draft:${defaultClientId ?? "general"}`;
@@ -500,24 +506,69 @@ export default function SessionForm({
 
   const knownExerciseNames = () => [...new Set([...[...clientHistory.values()].map((h) => h.name), ...COMMON_EXERCISES])];
 
+  const runPreciseAnalysis = async () => {
+    if (!transcript.trim() || preciseLoading) return;
+    if (!confirm("더 정확한 AI로 다시 분석할까요? (약 80원)\n지금 고친 운동·피드백 내용은 새 결과로 바뀌어요. 영상은 그대로 남아요.")) return;
+    setPreciseLoading(true);
+    try {
+      const res = await fetch("/api/sessions/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transcript, knownExercises: knownExerciseNames(), clientId: clientId || null, precise: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "정밀 분석에 실패했어요");
+      const analysis = data as SessionAnalysis;
+      setExercises((prev) => {
+        const rows = rowsFromAnalysis(analysis);
+        // 붙여 둔 영상은 같은 이름의 새 카드로 옮기고, 맞는 카드가 없으면 원래 카드를 그대로 둔다
+        const norm = (x: string) => x.replace(/\s/g, "").toLowerCase();
+        for (const old of prev.filter((r) => r.videoUrls.length > 0)) {
+          const idx = rows.findIndex((r) => norm(r.name) === norm(old.name));
+          if (idx !== -1) rows[idx] = { ...rows[idx], videoUrls: [...rows[idx].videoUrls, ...old.videoUrls], expanded: true };
+          else rows.push(old);
+        }
+        return rows.length ? rows : [emptyExercise()];
+      });
+      setMemo(memoFromAnalysis(analysis));
+      setTrainerNote(trainerNoteFromAnalysis(analysis));
+      setPreciseDone(true);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "정밀 분석에 실패했어요");
+    } finally {
+      setPreciseLoading(false);
+    }
+  };
+
+  // 버튼을 눌렀을 때만 영상 분석 (경량 모델 + 영상 소리, 영상당 몇 원). 끝나면 비어 있는 칸만 채운다
+  const analyzeVideoFor = async (url: string) => {
+    const file = originalVideosRef.current.get(url);
+    if (!file || analyzingUrl) return;
+    const row = exercises.find((e) => e.videoUrls.includes(url));
+    setAnalyzingUrl(url);
+    try {
+      const result = await analyzeExerciseVideo(file, {
+        exerciseHint: row?.name.trim() || null,
+        knownExercises: knownExerciseNames(),
+        clientId: clientId || null,
+      });
+      // 분석하는 동안 카드 순서가 바뀌었을 수 있어 영상 URL로 카드를 찾는다
+      setExercises((prev) => prev.map((e) => e.videoUrls.includes(url) ? { ...mergeVideoAnalysis(e, result), expanded: true } : e));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "영상 분석에 실패했어요");
+    } finally {
+      setAnalyzingUrl(null);
+    }
+  };
+
   const handleVideoSelect = async (i: number, file: File) => {
     if (file.size > 200 * 1024 * 1024) {
       alert("영상은 200MB 이하만 업로드 가능합니다.");
       return;
     }
     setExercises((prev) => prev.map((e, idx) =>
-      idx === i ? { ...e, videoUploading: true, videoProgress: 0, videoStage: "compressing", videoAnalyzing: true } : e
+      idx === i ? { ...e, videoUploading: true, videoProgress: 0, videoStage: "compressing" } : e
     ));
-    // 압축본에는 소리가 없어서, 업로드와 동시에 원본으로 분석한다. 끝나면 비어 있는 칸만 채운다
-    const hint = exercises[i]?.name.trim() || null;
-    analyzeExerciseVideo(file, { exerciseHint: hint, knownExercises: knownExerciseNames(), clientId: clientId || null })
-      .then((result) => setExercises((prev) => prev.map((e, idx) => idx === i
-        ? { ...mergeVideoAnalysis(e, result), videoAnalyzing: false, expanded: true }
-        : e)))
-      .catch((err) => {
-        console.error("영상 분석 실패:", err);
-        setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, videoAnalyzing: false } : e));
-      });
     try {
       const { blob, fileName } = await maybeCompressVideo(file);
       setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, videoStage: "uploading" } : e));
@@ -535,6 +586,7 @@ export default function SessionForm({
       await uploadWithProgress(data.signedUrl, blob, (pct) => {
         setExercises((prev) => prev.map((e, idx) => idx === i ? { ...e, videoProgress: pct } : e));
       });
+      originalVideosRef.current.set(data.publicUrl, file);
       setExercises((prev) => prev.map((e, idx) =>
         idx === i ? { ...e, videoUploading: false, videoUrls: [...e.videoUrls, data.publicUrl] } : e
       ));
@@ -803,6 +855,20 @@ export default function SessionForm({
               <p className="text-sm text-amber-700">{missingFromPlan.map((e) => e.name).join(" · ")}</p>
             </div>
           </section>
+        )}
+
+        {transcript.trim() && (
+          <div className="px-5 pt-4">
+            <button
+              type="button"
+              onClick={runPreciseAnalysis}
+              disabled={preciseLoading || preciseDone}
+              className="press flex items-center gap-1.5 text-[14px] font-semibold text-gray-500 disabled:text-gray-400"
+            >
+              {preciseLoading ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} strokeWidth={2} />}
+              {preciseLoading ? "정밀 분석 중이에요 (1~2분)" : preciseDone ? "정밀 분석으로 다시 채웠어요" : "기록이 이상하면 정밀 분석하기 · 약 80원"}
+            </button>
+          </div>
         )}
 
         <section className="px-5 pt-8 space-y-4">
@@ -1140,17 +1206,22 @@ export default function SessionForm({
                       <div key={url} className="flex items-center gap-2 py-1">
                     <CheckCircle size={15} className="text-emerald-500 shrink-0" />
                     <span className="text-xs text-emerald-600 font-medium flex-1 truncate">영상 {vi + 1} 등록됨</span>
+                    {originalVideosRef.current.has(url) && (
+                      <button
+                        type="button"
+                        onClick={() => analyzeVideoFor(url)}
+                        disabled={!!analyzingUrl}
+                        className="press flex items-center gap-1 h-7 px-2 rounded-lg bg-indigo-50 text-[12px] font-semibold text-indigo-600 disabled:opacity-50"
+                      >
+                        {analyzingUrl === url ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}
+                        {analyzingUrl === url ? "분석 중" : "중량·횟수 알아내기"}
+                      </button>
+                    )}
                     <button type="button" onClick={() => removeVideo(i, vi)} className="p-1 text-gray-300 hover:text-red-400 transition-colors">
                       <X size={14} />
                     </button>
                   </div>
                 ))}
-                {ex.videoAnalyzing && !ex.videoUploading && (
-                  <div className="flex items-center gap-2 py-1">
-                    <Loader2 size={15} className="animate-spin text-indigo-500 shrink-0" />
-                    <span className="text-xs text-gray-400">영상에서 중량·횟수를 알아내는 중...</span>
-                  </div>
-                )}
                 {ex.videoUploading ? (
                   <div className="flex items-center gap-2 py-1">
                     <Loader2 size={15} className="animate-spin text-indigo-500 shrink-0" />

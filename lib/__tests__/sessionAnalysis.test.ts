@@ -104,3 +104,9 @@ describe("메모 섹션 교체", () => {
       .toBe("📝 오늘 수업 피드백\n새 피드백\n\n직접 쓴 메모");
   });
 });
+
+describe("빈 이름", () => {
+  test("이름이 비어 있으면 후보를 주지 않는다", () => {
+    expect(resolveExerciseName("", ["스쿼트"], new Map())).toEqual({ name: "", known: false, suggestion: null });
+  });
+});

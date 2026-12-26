@@ -8,8 +8,12 @@ import { NextRequest } from "next/server";
 export const maxDuration = 60;
 
 // gpt-4o-mini는 2027-01-14 종료 예정이라 마지막 대비책으로만 둔다 (analyze/route.ts와 동일한 방침).
-const PRIMARY_MODEL = process.env.OPENAI_SESSION_MODEL || "gpt-6.2-sol";
-const ATTEMPTS = [{ model: PRIMARY_MODEL }, { model: "gpt-4o-mini" }];
+// 짧은 구술 정리라 경량 모델로 충분하다 (비용 절감). 실패하면 균형형 → gpt-4o-mini.
+const ATTEMPTS = [
+  { model: process.env.OPENAI_SESSION_FAST_MODEL || "gpt-6-luna" },
+  { model: process.env.OPENAI_SESSION_MODEL || "gpt-6.2-sol" },
+  { model: "gpt-4o-mini" },
+];
 const MAX_TRANSCRIPT_CHARS = 20_000;
 
 const SYSTEM_PROMPT = `너는 PT(퍼스널 트레이닝) 트레이너가 수업이 끝난 직후 회원에 대한 소감을 자유롭게 말로 구술한 내용(음성 인식 전사본)을 읽고, 피드백 기록으로 정리하는 도우미야.

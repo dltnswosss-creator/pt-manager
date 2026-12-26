@@ -43,6 +43,7 @@ export function resolveExerciseName(
 ): { name: string; known: boolean; suggestion: string | null } {
   const trimmed = name.trim();
   const key = nameKey(trimmed);
+  if (!key) return { name: "", known: false, suggestion: null };
   const aliased = aliases.get(key);
   if (aliased) return { name: aliased, known: true, suggestion: null };
 

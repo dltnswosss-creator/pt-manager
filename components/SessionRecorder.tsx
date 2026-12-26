@@ -6,11 +6,12 @@ import type { SonioxClient, Recording, RealtimeResult } from "@soniox/client";
 import { ChevronLeft, ChevronDown, Mic, Loader2, Video, X, CheckCircle } from "lucide-react";
 import { cn, todayLocal, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
-import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
+import { analyzeExerciseVideo, readVideoTiming } from "@/lib/videoAnalysis";
+import { GatedRecording } from "@/lib/speechGate";
 import { COMMON_EXERCISES, type SessionAnalysis } from "@/lib/types";
 import {
   AI_HANDOFF_KEY, loadRecording, saveRecording, migrateLegacyRecording, formatTranscript, type RecordingEntry,
-  loadVideos, saveVideos, type PendingVideo,
+  loadVideos, saveVideos, transcriptBetween, type PendingVideo,
 } from "@/lib/sessionRecording";
 
 // 수업 녹음 화면: 버튼을 한 번 누르면 녹음이 켜지고 다시 누르면 꺼진다. 말한 문장이 목록에 쌓인다.
@@ -24,6 +25,17 @@ type ScheduleLite = { date: string; startTime: string; endTime: string | null; c
 
 // Soniox 제어 토큰(<end>, <fin>)은 SDK가 걸러 주지만 혹시 남아 있으면 무시한다.
 // 문장 구분은 SDK의 "endpoint" 이벤트(말이 끊긴 지점)로 한다.
+const SAVER_KEY = "pt-manager:stt-saver";
+
+type RecLike = {
+  on(event: "connected", handler: () => void): void;
+  on(event: "result", handler: (r: RealtimeResult) => void): void;
+  on(event: "endpoint", handler: () => void): void;
+  on(event: "error", handler: (err: Error) => void): void;
+  stop(): Promise<void>;
+  cancel(): void;
+};
+
 const CONTROL_TOKEN = /^<\w+>$/;
 // 마지막으로 녹음 화면에서 고른 회원 (회원 상세가 아닌 곳에서 들어왔을 때 이어서 보여주기 위함)
 const LAST_CLIENT_KEY = "pt-manager:session-recording:last";
@@ -64,6 +76,9 @@ export default function SessionRecorder({
   const [clientId, setClientId] = useState<number | "">(defaultClientId ?? "");
   const [clientAuto, setClientAuto] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
+  // 영상 분석처럼 나중에 실행되는 작업이 최신 문장 목록을 읽을 수 있게
+  const entriesRef = useRef<Entry[]>([]);
+  useEffect(() => { entriesRef.current = entries; }, [entries]);
   const [partials, setPartials] = useState<Record<string, string>>({});
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -88,7 +103,19 @@ export default function SessionRecorder({
   const [videoError, setVideoError] = useState<string | null>(null);
 
   const clientRef = useRef<SonioxClient | null>(null);
-  const activeRef = useRef<{ rec: Recording; startedAt: number } | null>(null);
+  const activeRef = useRef<{ rec: RecLike; startedAt: number } | null>(null);
+  // 절약 모드: 말소리가 있을 때만 음성 인식에 연결 (연결된 시간만큼 요금이 나가서). 기본 켜짐, 기기별로 기억
+  const [saver, setSaver] = useState(true);
+  const [saverRatio, setSaverRatio] = useState<number | null>(null);
+  useEffect(() => {
+    try { if (localStorage.getItem(SAVER_KEY) === "off") setSaver(false); } catch {}
+  }, []);
+  const toggleSaver = () => {
+    setSaver((v) => {
+      try { localStorage.setItem(SAVER_KEY, v ? "off" : "on"); } catch {}
+      return !v;
+    });
+  };
   const loadedRef = useRef(false);
   const listEndRef = useRef<HTMLDivElement>(null);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
@@ -208,7 +235,11 @@ export default function SessionRecorder({
   useEffect(() => {
     if (!recording) return;
     const t0 = Date.now();
-    const id = setInterval(() => setElapsedMs(Date.now() - t0), 200);
+    const id = setInterval(() => {
+      setElapsedMs(Date.now() - t0);
+      const rec = activeRef.current?.rec;
+      setSaverRatio(rec instanceof GatedRecording ? rec.openRatio : null);
+    }, 200);
     return () => clearInterval(id);
   }, [recording]);
 
@@ -306,7 +337,7 @@ export default function SessionRecorder({
       const client = await getClient();
       const { AudioPermissionError, AudioDeviceError } = await import("@soniox/client");
       const ctx = { entryId: null as string | null, speaker: null as string | null };
-      const rec = client.realtime.record({
+      const options = {
         model: "stt-rt-v6",
         language_hints: ["ko"],
         enable_endpoint_detection: true,
@@ -322,7 +353,10 @@ export default function SessionRecorder({
         // 켜 둔 채로 오래 녹음할 수 있으니 연결이 끊기면 자동으로 다시 붙는다 (끊긴 동안의 음성은 SDK가 버퍼링)
         auto_reconnect: true,
         max_reconnect_attempts: 5,
-      });
+      };
+      const rec: RecLike = saver
+        ? new GatedRecording(client, options)
+        : (client.realtime.record(options) as unknown as RecLike);
       activeRef.current = { rec, startedAt: Date.now() };
       rec.on("connected", () => setConnecting(false));
       rec.on("result", (r) => handleResult(ctx, r));
@@ -426,7 +460,8 @@ export default function SessionRecorder({
   };
 
   // 영상 촬영: 찍기 전에 운동명을 고르거나, "영상으로 알아내기"를 고른다.
-  // 어느 쪽이든 찍은 원본 영상을 분석해 중량·횟수(이름을 안 골랐으면 운동명까지)를 제안한다.
+  // 중량·횟수는 녹음 전사본에 촬영 구간을 표시해 AI 기록 작성 때 함께 뽑는다(추가 비용 없음).
+  // 운동명을 안 골랐을 때만 영상 장면으로 운동명을 알아낸다(경량 모델, 영상 소리 대신 그 구간 녹음 문장 사용).
   const openVideoPicker = () => {
     setVideoQuery("");
     setVideoError(null);
@@ -456,10 +491,18 @@ export default function SessionRecorder({
     setVideoStage("compressing");
     setVideoProgress(0);
     const id = newId();
-    // 압축본에는 소리가 없어서, 업로드와 동시에 원본으로 분석을 시작한다
-    const analysis = analyzeExerciseVideo(file, { exerciseHint: exerciseName || null, knownExercises, clientId: clientId || null })
-      .then((result) => ({ ok: true as const, result }))
-      .catch((err) => { console.error("영상 분석 실패:", err); return { ok: false as const }; });
+    const timing = await readVideoTiming(file);
+    // 운동명을 안 골랐을 때만 분석한다. 압축본에는 소리가 없어서 원본 파일로, 업로드와 동시에 시작
+    // 업로드가 끝난 뒤(그 사이 세트 마지막 문장까지 받아 적힌 뒤) 시작한다
+    const startAnalysis = () => exerciseName
+      ? null
+      : analyzeExerciseVideo(file, {
+        knownExercises,
+        clientId: clientId || null,
+        transcript: transcriptBetween(entriesRef.current, timing.startAt, timing.endAt),
+      })
+        .then((result) => ({ ok: true as const, result }))
+        .catch((err) => { console.error("영상 분석 실패:", err); return { ok: false as const }; });
     let uploaded = false;
     try {
       const { blob, fileName } = await maybeCompressVideo(file);
@@ -472,7 +515,10 @@ export default function SessionRecorder({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "영상 업로드에 실패했습니다.");
       await uploadWithProgress(data.signedUrl, blob, (pct) => setVideoProgress(pct));
-      setVideos((prev) => [...prev, { id, exerciseName, url: data.publicUrl, at: new Date().toISOString(), analysis: null, analysisStatus: "pending" }]);
+      setVideos((prev) => [...prev, {
+        id, exerciseName, url: data.publicUrl, at: new Date().toISOString(), ...timing,
+        analysis: null, ...(exerciseName ? {} : { analysisStatus: "pending" as const }),
+      }]);
       uploaded = true;
       navigator.vibrate?.(20);
     } catch (err) {
@@ -481,7 +527,8 @@ export default function SessionRecorder({
     }
     setVideoUploading(false);
     if (videoInputRef.current) videoInputRef.current.value = "";
-    if (!uploaded) return;
+    const analysis = uploaded ? startAnalysis() : null;
+    if (!analysis) return;
     const done = analysis.then((r) => {
       setVideos((prev) => prev.map((v) => v.id !== id ? v : r.ok
         ? { ...v, exerciseName: v.exerciseName || r.result.exercise, analysis: r.result, analysisStatus: "done" }
@@ -501,8 +548,7 @@ export default function SessionRecorder({
       await stopRecording();
       latest = await new Promise<Entry[]>((resolve) => setEntries((prev) => { resolve(prev); return prev; }));
     }
-    const transcript = formatTranscript(latest);
-    if (!transcript) return;
+    if (!formatTranscript(latest)) return;
     setAnalyzing(true);
     setError(null);
     let latestVideos = videos;
@@ -516,6 +562,8 @@ export default function SessionRecorder({
       setWaitingVideos(false);
       latestVideos = await new Promise<PendingVideo[]>((resolve) => setVideos((prev) => { resolve(prev); return prev; }));
     }
+    // 영상 촬영 구간을 전사본에 표시해서 넘긴다 (그 사이의 카운트·중량 = 그 운동의 세트)
+    const transcript = formatTranscript(latest, latestVideos);
     try {
       const res = await fetch("/api/sessions/analyze", {
         method: "POST",
@@ -741,6 +789,13 @@ export default function SessionRecorder({
               ? "마지막 말까지 받아 적고 있어요"
               : (hint ?? "누르면 녹음을 시작해요")}
         </p>
+        {recording && saverRatio != null ? (
+          <p className="-mt-2 text-[13px] text-gray-500">절약 모드 · 말할 때만 연결해요 (지금까지 {Math.round(saverRatio * 100)}%)</p>
+        ) : !recording && (
+          <button type="button" onClick={toggleSaver} disabled={finishing > 0} className="press -mt-2 text-[13px] font-semibold text-gray-500">
+            절약 모드 {saver ? "켜짐" : "꺼짐"} · {saver ? "말할 때만 연결해 비용을 줄여요" : "계속 연결해요"}
+          </button>
+        )}
         <p className="hidden lg:block -mt-2 text-[13px] text-gray-500">스페이스바로 켜고 끌 수 있어요</p>
       </div>
 
@@ -799,7 +854,7 @@ export default function SessionRecorder({
               >
                 운동명은 영상으로 알아내기
               </button>
-              <p className="text-center text-[13px] text-gray-500 break-keep">중량·횟수는 어느 쪽이든 영상에서 알아내요. 소리 내어 세면 더 정확해요.</p>
+              <p className="text-center text-[13px] text-gray-500 break-keep">중량·횟수는 녹음에서 알아내요. 촬영할 때 &ldquo;20킬로 12개&rdquo;처럼 말하거나 소리 내어 세면 정확해요.</p>
             </div>
           </div>
         </div>
