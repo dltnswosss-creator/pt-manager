@@ -6,6 +6,7 @@ import type { SonioxClient, Recording, RealtimeResult } from "@soniox/client";
 import { ChevronLeft, ChevronDown, Mic, Loader2, Video, X, CheckCircle } from "lucide-react";
 import { cn, todayLocal, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
+import VideoCamera from "@/components/VideoCamera";
 import { analyzeExerciseVideo, readVideoTiming } from "@/lib/videoAnalysis";
 import { GatedRecording } from "@/lib/speechGate";
 import { COMMON_EXERCISES, type SessionAnalysis } from "@/lib/types";
@@ -95,6 +96,7 @@ export default function SessionRecorder({
   // 녹음 중 그 자리에서 찍는 영상 (찍기 전에 운동명을 직접 고름)
   const [videos, setVideos] = useState<PendingVideo[]>([]);
   const [videoPickerOpen, setVideoPickerOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [videoQuery, setVideoQuery] = useState("");
   const [pendingVideoName, setPendingVideoName] = useState<string | null>(null);
   const [videoUploading, setVideoUploading] = useState(false);
@@ -474,8 +476,8 @@ export default function SessionRecorder({
     if (!trimmed && !auto) return;
     setPendingVideoName(trimmed);
     setVideoPickerOpen(false);
-    // 같은 동작(클릭) 안에서 바로 열어야 모바일 브라우저가 카메라를 띄워준다
-    setTimeout(() => videoInputRef.current?.click(), 0);
+    // 앱 안 카메라로 찍는다 (기본 카메라 연동은 iOS가 영상을 심하게 압축함)
+    setCameraOpen(true);
   };
 
   const handleVideoFile = async (file: File) => {
@@ -799,12 +801,20 @@ export default function SessionRecorder({
         <p className="hidden lg:block -mt-2 text-[13px] text-gray-500">스페이스바로 켜고 끌 수 있어요</p>
       </div>
 
-      {/* 영상 촬영용 숨은 파일 입력: capture 속성으로 화면을 벗어나지 않고 카메라를 바로 연다 */}
+      {cameraOpen && pendingVideoName !== null && (
+        <VideoCamera
+          title={pendingVideoName || undefined}
+          onCapture={(file) => { setCameraOpen(false); handleVideoFile(file); }}
+          onClose={() => { setCameraOpen(false); setPendingVideoName(null); }}
+          onPickFile={() => { setCameraOpen(false); videoInputRef.current?.click(); }}
+        />
+      )}
+
+      {/* 앱 안 카메라가 안 될 때·앨범에서 고를 때 쓰는 숨은 파일 입력 (휴대폰이 촬영/앨범 메뉴를 띄움) */}
       <input
         ref={videoInputRef}
         type="file"
         accept="video/*"
-        capture="environment"
         className="hidden"
         onChange={(e) => { const f = e.target.files?.[0]; if (f) handleVideoFile(f); }}
       />
