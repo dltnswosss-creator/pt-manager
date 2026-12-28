@@ -1,6 +1,7 @@
 import { Client } from "@notionhq/client";
 import { formatDate } from "@/lib/utils";
 import { cleanClientName } from "@/lib/clientName";
+import { parseExerciseMemo } from "@/lib/exerciseMemo";
 
 export const notion = new Client({ auth: process.env.NOTION_API_KEY });
 
@@ -112,7 +113,19 @@ function callout(text: string, emoji: string) {
   };
 }
 
+// 노션이 페이지 안에서 재생할 수 있는 형식 (webm은 지원하지 않는다)
+const PLAYABLE_VIDEO = /\.(mp4|mov|m4v)$/i;
+
 function videoBlock(url: string) {
+  if (!PLAYABLE_VIDEO.test(url)) return videoLink(url);
+  return {
+    object: "block" as const,
+    type: "video" as const,
+    video: { type: "external" as const, external: { url } },
+  };
+}
+
+function videoLink(url: string) {
   return {
     object: "block" as const,
     type: "paragraph" as const,
@@ -128,13 +141,55 @@ function videoBlock(url: string) {
   };
 }
 
-function buildExerciseBlocks(exercises: Exercise[]) {
+function bullet(text: string) {
+  return {
+    object: "block" as const,
+    type: "bulleted_list_item" as const,
+    bulleted_list_item: { rich_text: [{ type: "text" as const, text: { content: text } }] },
+  };
+}
+
+function note(text: string) {
+  return {
+    object: "block" as const,
+    type: "paragraph" as const,
+    paragraph: {
+      rich_text: [{ type: "text" as const, text: { content: text }, annotations: { color: "gray" as const } }],
+    },
+  };
+}
+
+// 코칭은 앞의 3개만 바로 보이고, 나머지는 접어 둔다
+const VISIBLE_CUES = 3;
+
+function memoBlocks(memo: string | null) {
+  const { cues, notes } = parseExerciseMemo(memo);
+  const rest = cues.slice(VISIBLE_CUES);
+  return [
+    ...cues.slice(0, VISIBLE_CUES).map(bullet),
+    ...(rest.length
+      ? [{
+          object: "block" as const,
+          type: "toggle" as const,
+          toggle: {
+            rich_text: [{ type: "text" as const, text: { content: `코칭 ${rest.length}개 더 보기` }, annotations: { color: "gray" as const } }],
+            children: rest.map(bullet),
+          },
+        }]
+      : []),
+    ...notes.map(note),
+  ];
+}
+
+export function buildExerciseBlocks(exercises: Exercise[]) {
   const blocks: object[] = [];
   exercises.forEach((e, i) => {
-    const memoText = e.memo ? `  (${e.memo})` : "";
+    // 메모는 기록 줄의 하위 블록으로 넣는다: 들여쓰기로 구분되고, 페이지를 다시 쓸 때 한 번에 지워진다
+    const children = memoBlocks(e.memo);
+    const record = paragraph(exerciseText(e));
     blocks.push(
       paragraph(`${i + 1}. ${e.name}`, true),
-      paragraph(`   ${exerciseText(e)}${memoText}`)
+      children.length ? { ...record, paragraph: { ...record.paragraph, children } } : record
     );
     e.videoUrls?.forEach((url) => blocks.push(videoBlock(url)));
   });
