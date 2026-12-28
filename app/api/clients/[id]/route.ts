@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { cleanClientName } from "@/lib/clientName";
 
 export async function GET(_req: NextRequest, ctx: RouteContext<"/api/clients/[id]">) {
   const { id } = await ctx.params;
@@ -20,6 +21,7 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/api/clients/[id
 export async function PUT(req: NextRequest, ctx: RouteContext<"/api/clients/[id]">) {
   const { id } = await ctx.params;
   const body = await req.json();
+  if (typeof body.name === "string") body.name = cleanClientName(body.name);
   const client = await prisma.client.update({ where: { id: Number(id) }, data: body });
   return Response.json(client);
 }

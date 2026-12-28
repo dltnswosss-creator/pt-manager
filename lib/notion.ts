@@ -1,5 +1,6 @@
 import { Client } from "@notionhq/client";
 import { formatDate } from "@/lib/utils";
+import { cleanClientName } from "@/lib/clientName";
 
 export const notion = new Client({ auth: process.env.NOTION_API_KEY });
 
@@ -8,7 +9,8 @@ function sessionDateTitle(date: string): string {
   return date.replace(/-/g, ".");
 }
 
-async function getOrCreateChildPage(parentId: string, title: string, emoji: string): Promise<string> {
+// oldTitles: 예전 제목(예: "OOO님님")으로 만들어진 페이지가 있으면 그 페이지를 쓰고 제목을 새 제목으로 고친다
+async function getOrCreateChildPage(parentId: string, title: string, emoji: string, oldTitles: string[] = []): Promise<string> {
   let cursor: string | undefined;
   do {
     const res = await notion.blocks.children.list({
@@ -17,6 +19,14 @@ async function getOrCreateChildPage(parentId: string, title: string, emoji: stri
     });
     for (const block of res.results) {
       if ("type" in block && block.type === "child_page" && block.child_page.title === title) {
+        return block.id;
+      }
+    }
+    for (const block of res.results) {
+      if ("type" in block && block.type === "child_page" && oldTitles.includes(block.child_page.title)) {
+        await notion.pages
+          .update({ page_id: block.id, properties: { title: { title: [{ type: "text", text: { content: title } }] } } })
+          .catch((e) => console.error("노션 회원 페이지 제목 정리 실패:", e));
         return block.id;
       }
     }
@@ -137,7 +147,8 @@ export async function createSessionNotionPage(data: SessionData): Promise<string
   const durationText = data.duration ? `  ⏱ ${data.duration}분` : "";
 
   // PT 수업일지 → 회원명님 → 날짜
-  const clientPageId = await getOrCreateChildPage(rootId, `${data.clientName}님`, "👤");
+  const name = cleanClientName(data.clientName);
+  const clientPageId = await getOrCreateChildPage(rootId, `${name}님`, "👤", [`${name}님님`]);
 
   const children: object[] = [
     callout(`📅 ${formatDate(data.date)}   ${typeLabel}${durationText}`, "📋"),

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { cleanClientName } from "@/lib/clientName";
 
 export async function GET() {
   const clients = await prisma.client.findMany({
@@ -11,6 +12,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
+  if (typeof body.name === "string") body.name = cleanClientName(body.name);
   const client = await prisma.client.create({ data: body });
   return Response.json(client, { status: 201 });
 }
