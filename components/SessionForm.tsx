@@ -14,6 +14,7 @@ import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
 import { mergeVideoAnalysis, UNKNOWN_EXERCISE } from "@/lib/videoMerge";
 import NoteText from "@/components/NoteText";
 import { replaceSection } from "@/lib/noteSections";
+import { notionLink } from "@/lib/notionLink";
 import {
   Plus, Trash2, Video, CheckCircle, Loader2, X,
   Check, ChevronUp, ChevronDown, ChevronLeft, ClipboardPaste, Mic, Lock, AlertTriangle, Sparkles,
@@ -665,7 +666,7 @@ export default function SessionForm({
           body: JSON.stringify({ pairs }),
         }).catch(() => {});
       }
-      setNotionUrl(data.notionUrl ?? null);
+      setNotionUrl(notionLink(data.notionUrl ?? null));
       setSaved(true);
       // 녹음 화면에 보관된 그 회원의 문장/영상들도 이 기록으로 확정됐으므로 비운다
       if (recordingSource !== undefined) {

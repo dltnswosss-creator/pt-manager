@@ -162,7 +162,7 @@ export async function createSessionNotionPage(data: SessionData): Promise<string
     children: children as Parameters<typeof notion.pages.create>[0]["children"],
   });
 
-  return `https://notion.so/${response.id.replace(/-/g, "")}`;
+  return `https://www.notion.so/${response.id.replace(/-/g, "")}`;
 }
 
 // ── Notion URL → page ID 변환 ────────────────────────────────

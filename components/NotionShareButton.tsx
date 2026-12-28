@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ExternalLink, Loader2, RefreshCw, Check } from "lucide-react";
+import { notionLink } from "@/lib/notionLink";
 
 type Props = {
   sessionId: number;
@@ -10,7 +11,8 @@ type Props = {
 
 export default function NotionShareButton({ sessionId, existingUrl }: Props) {
   const [loading, setLoading] = useState(false);
-  const [url, setUrl] = useState(existingUrl ?? null);
+  const [rawUrl, setUrl] = useState(existingUrl ?? null);
+  const url = notionLink(rawUrl);
   const [copied, setCopied] = useState(false);
 
   const apiPath = `/api/sessions/${sessionId}/share`;
