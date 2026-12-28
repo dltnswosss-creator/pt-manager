@@ -1,30 +1,7 @@
-import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
-import AssessmentForm from "@/components/assessment/AssessmentForm";
-import type { MovementAssessmentItem, RoadmapStage } from "@/lib/types";
+import { redirect } from "next/navigation";
 
-export default async function EditAssessmentPage({ params }: { params: Promise<{ id: string; assessmentId: string }> }) {
-  const { id, assessmentId } = await params;
-  const [client, assessment] = await Promise.all([
-    prisma.client.findUnique({ where: { id: Number(id) } }),
-    prisma.movementAssessment.findUnique({ where: { id: Number(assessmentId) } }),
-  ]);
-  if (!client || !assessment || assessment.clientId !== client.id) notFound();
-
-  return (
-    <AssessmentForm
-      clientId={client.id}
-      clientName={client.name}
-      mode="edit"
-      assessmentId={assessment.id}
-      initial={{
-        date: assessment.date,
-        items: assessment.items as unknown as MovementAssessmentItem[],
-        strengths: assessment.strengths as unknown as string[],
-        priorities: assessment.priorities as unknown as string[],
-        goal: assessment.goal,
-        stages: assessment.stages as unknown as RoadmapStage[],
-      }}
-    />
-  );
+// 2026-12-28: 예전 회원 평가는 리포트로 옮겨졌다 → 회원의 평가 탭에서 연다
+export default async function EditAssessmentRedirect({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/clients/${id}?tab=평가`);
 }

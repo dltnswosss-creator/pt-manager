@@ -2029,6 +2029,8 @@ export const TrialReportScalarFieldEnum = {
   id: 'id',
   name: 'name',
   date: 'date',
+  kind: 'kind',
+  clientId: 'clientId',
   content: 'content',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

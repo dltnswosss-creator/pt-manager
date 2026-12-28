@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Loader2, Share2, X } from "lucide-react";
+import { REPORT_KIND_META, displayName } from "@/lib/trialReport";
 import { PAGE_H, PAGE_W, TrialReportSheet, formatDotDate, useTrialReportFit, type TrialReportData } from "./TrialReportPages";
 
 const PREVIEW_WIDTH = 340;
@@ -19,7 +20,8 @@ export default function TrialReportExportModal({ data, onClose }: { data: TrialR
   }, [scale, natural]);
 
   const previewScale = PREVIEW_WIDTH / PAGE_W;
-  const fileName = `${data.name || "체험"}_${formatDotDate(data.date).replace(/\. /g, "")}_체험리포트.png`;
+  const meta = REPORT_KIND_META[data.kind];
+  const fileName = `${displayName(data.name) || meta.short}_${formatDotDate(data.date).replace(/\. /g, "")}_${meta.short}리포트.png`;
   const canShareFiles =
     typeof navigator !== "undefined" && typeof navigator.canShare === "function" &&
     navigator.canShare({ files: [new File([new Blob()], "t.png", { type: "image/png" })] });
@@ -70,7 +72,7 @@ export default function TrialReportExportModal({ data, onClose }: { data: TrialR
     run("share", async () => {
       const blob = await render();
       if (!blob) return;
-      await navigator.share({ files: [new File([blob], fileName, { type: "image/png" })], title: `${data.name}님 체험 수업 리포트` });
+      await navigator.share({ files: [new File([blob], fileName, { type: "image/png" })], title: `${displayName(data.name)}님 ${meta.title}` });
     });
 
   return (

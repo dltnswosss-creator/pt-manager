@@ -1,10 +1,7 @@
-import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
-import AssessmentForm from "@/components/assessment/AssessmentForm";
+import { redirect } from "next/navigation";
 
-export default async function NewAssessmentPage({ params }: { params: Promise<{ id: string }> }) {
+// 2026-12-28: 회원 평가는 체험 리포트와 같은 도구로 통일됐다
+export default async function NewAssessmentRedirect({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const client = await prisma.client.findUnique({ where: { id: Number(id) } });
-  if (!client) notFound();
-  return <AssessmentForm clientId={client.id} clientName={client.name} mode="create" />;
+  redirect(`/trial-reports/new?clientId=${id}`);
 }

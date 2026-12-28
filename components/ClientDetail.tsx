@@ -7,7 +7,6 @@ import {
   getMenstrualPhase, PHASE_LABELS, PHASE_COLORS, PHASE_GUIDE,
   EXERCISE_LEVEL_LABELS, PAIN_INTENSITY_LABELS, PAIN_INTENSITY_COLORS,
   BODY_PART_LABELS, BODY_PART_ORDER, COMMON_EXERCISES, type PainArea, type MenstrualPhase, type BodyPart,
-  type MovementAssessmentItem, type RoadmapStage,
   CARDIO_MODE_LABELS, type CardioMode,
 } from "@/lib/types";
 import type { QuickExerciseInput } from "@/lib/quickInput";
@@ -21,7 +20,9 @@ import ExerciseVideoUpload from "@/components/ExerciseVideoUpload";
 import ProgressTrendChart from "@/components/ProgressTrendChart";
 import InBodyPanel from "@/components/InBodyPanel";
 import WorkoutPlanPanel from "@/components/WorkoutPlanPanel";
-import AssessmentExportModal from "@/components/assessment/AssessmentExportModal";
+import TrialReportExportModal from "@/components/trial-report/TrialReportExportModal";
+import type { TrialReportData } from "@/components/trial-report/TrialReportPages";
+import { REPORT_KIND_META, normalizeTrialReportContent, toReportKind } from "@/lib/trialReport";
 import FitnessTestResultModal from "@/components/assessment/FitnessTestResultModal";
 import { buildFitnessReportItems, type FitnessReportItem } from "@/lib/fitnessReport";
 import { calcAgeAtDate } from "@/lib/fitnessCalc";
@@ -37,10 +38,7 @@ type InBodyRecord = {
   bodyFatPercent: number | null; bmr: number | null; waistCm1?: number | null; waistCm2?: number | null;
 };
 type WorkoutPlan = { id: number; date: string; exercises: QuickExerciseInput[] };
-type MovementAssessment = {
-  id: number; date: string; items: MovementAssessmentItem[]; strengths: string[]; priorities: string[];
-  goal: string | null; stages: RoadmapStage[];
-};
+type ReportItem = { id: number; name: string; date: string; kind: string; content: unknown };
 type FitnessTest = {
   id: number; date: string; cardioMode: string | null; pushupVariant: string | null; pushupReps: number | null;
   restingSbp: number | null; restingDbp: number | null;
@@ -59,13 +57,13 @@ type Client = {
   mealCount: number | null; mealPattern: string | null; sleepHours: number | null; memo: string | null;
   dominantHand: string; medicationAffectsHR: boolean;
   sessions: Session[]; menstrualCycle: MenstrualCycle; inBodyRecords: InBodyRecord[]; workoutPlans: WorkoutPlan[];
-  movementAssessments: MovementAssessment[];
+  trialReports: ReportItem[];
   assessments: FitnessTest[]; packages: PackageItem[]; consents: ConsentItem[];
   weeklySelfExercises: { weekStart: string; count: number }[];
   dailyWeights: { id: number; date: string; weightKg: number }[];
 };
 
-export default function ClientDetail({ client, bpLimits }: { client: Client; bpLimits: { sbp: number; dbp: number } }) {
+export default function ClientDetail({ client, bpLimits, initialTab }: { client: Client; bpLimits: { sbp: number; dbp: number }; initialTab?: string }) {
   const router = useRouter();
 
   const exerciseHistory = useMemo(() => {
@@ -124,8 +122,8 @@ export default function ClientDetail({ client, bpLimits }: { client: Client; bpL
     "인바디", "체력측정", "평가",
     ...(client.gender === "female" ? ["생리주기"] : []),
   ];
-  const [tab, setTab] = useState(tabs[0]);
-  const [exportingAssessment, setExportingAssessment] = useState<MovementAssessment | null>(null);
+  const [tab, setTab] = useState(initialTab && tabs.includes(initialTab) ? initialTab : tabs[0]);
+  const [exportingReport, setExportingReport] = useState<TrialReportData | null>(null);
   const [cycleForm, setCycleForm] = useState({
     lastStartDate: client.menstrualCycle?.lastStartDate ?? "",
     cycleLength: client.menstrualCycle?.cycleLength ?? 28,
@@ -165,9 +163,9 @@ export default function ClientDetail({ client, bpLimits }: { client: Client; bpL
     router.refresh();
   };
 
-  const deleteAssessment = async (assessmentId: number) => {
-    if (!confirm("이 평가 기록을 삭제하시겠습니까?")) return;
-    await fetch(`/api/clients/${client.id}/assessments/${assessmentId}`, { method: "DELETE" });
+  const deleteReport = async (reportId: number) => {
+    if (!confirm("이 평가 리포트를 삭제하시겠습니까?")) return;
+    await fetch(`/api/trial-reports/${reportId}`, { method: "DELETE" });
     router.refresh();
   };
 
@@ -623,7 +621,7 @@ export default function ClientDetail({ client, bpLimits }: { client: Client; bpL
         <div className="space-y-4">
           <div className="flex justify-end">
             <Link
-              href={`/clients/${client.id}/assessment/new`}
+              href={`/trial-reports/new?clientId=${client.id}`}
               className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors"
             >
               <Plus size={16} />
@@ -631,46 +629,44 @@ export default function ClientDetail({ client, bpLimits }: { client: Client; bpL
             </Link>
           </div>
 
-          {client.movementAssessments.length === 0 ? (
+          {client.trialReports.length === 0 ? (
             <div className="bg-gray-50 rounded-2xl p-12 text-center">
-              <p className="text-gray-400">움직임평가 & 로드맵 기록이 없습니다.</p>
+              <p className="text-gray-400">평가 리포트가 없습니다.</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {client.movementAssessments.map((a) => (
-                <div key={a.id} className="bg-gray-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-gray-900">{formatDate(a.date)}</p>
-                    {a.goal && <p className="text-xs text-gray-500 truncate">{a.goal}</p>}
-                  </div>
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    <button onClick={() => setExportingAssessment(a)} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors" title="이미지로 내보내기">
-                      <ImageIcon size={14} />
-                    </button>
-                    <Link href={`/clients/${client.id}/assessment/${a.id}/edit`} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors">
-                      <Pencil size={14} />
+              {client.trialReports.map((r) => {
+                const kind = toReportKind(r.kind);
+                const content = normalizeTrialReportContent(r.content);
+                return (
+                  <div key={r.id} className="bg-gray-50 rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                    <Link href={`/trial-reports/${r.id}/edit`} className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-gray-900">
+                        {formatDate(r.date)}
+                        <span className={cn("ml-2 text-xs px-2 py-0.5 rounded-full", kind === "trial" ? "bg-amber-50 text-amber-700" : "bg-indigo-50 text-indigo-600")}>
+                          {REPORT_KIND_META[kind].short}
+                        </span>
+                      </p>
+                      {content.goal && <p className="text-xs text-gray-500 truncate">{content.goal}</p>}
                     </Link>
-                    <button onClick={() => deleteAssessment(a.id)} className="p-1.5 hover:text-red-500 text-gray-300 transition-colors">
-                      <Trash2 size={14} />
-                    </button>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button onClick={() => setExportingReport({ name: client.name, date: r.date, kind, content })} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors" title="리포트 이미지">
+                        <ImageIcon size={14} />
+                      </button>
+                      <Link href={`/trial-reports/${r.id}/edit`} className="p-1.5 hover:text-indigo-600 text-gray-300 transition-colors">
+                        <Pencil size={14} />
+                      </Link>
+                      <button onClick={() => deleteReport(r.id)} className="p-1.5 hover:text-red-500 text-gray-300 transition-colors">
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
-          {exportingAssessment && (
-            <AssessmentExportModal
-              clientName={client.name}
-              date={formatDate(exportingAssessment.date)}
-              items={exportingAssessment.items}
-              strengths={exportingAssessment.strengths}
-              priorities={exportingAssessment.priorities}
-              goal={exportingAssessment.goal ?? ""}
-              stages={exportingAssessment.stages}
-              onClose={() => setExportingAssessment(null)}
-            />
-          )}
+          {exportingReport && <TrialReportExportModal data={exportingReport} onClose={() => setExportingReport(null)} />}
         </div>
       )}
 

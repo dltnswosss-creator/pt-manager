@@ -395,6 +395,7 @@ export type ClientWhereInput = {
   inBodyRecords?: Prisma.InBodyRecordListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
   movementAssessments?: Prisma.MovementAssessmentListRelationFilter
+  trialReports?: Prisma.TrialReportListRelationFilter
   assessments?: Prisma.AssessmentListRelationFilter
   consents?: Prisma.ConsentListRelationFilter
   packages?: Prisma.PackageListRelationFilter
@@ -436,6 +437,7 @@ export type ClientOrderByWithRelationInput = {
   inBodyRecords?: Prisma.InBodyRecordOrderByRelationAggregateInput
   workoutPlans?: Prisma.WorkoutPlanOrderByRelationAggregateInput
   movementAssessments?: Prisma.MovementAssessmentOrderByRelationAggregateInput
+  trialReports?: Prisma.TrialReportOrderByRelationAggregateInput
   assessments?: Prisma.AssessmentOrderByRelationAggregateInput
   consents?: Prisma.ConsentOrderByRelationAggregateInput
   packages?: Prisma.PackageOrderByRelationAggregateInput
@@ -480,6 +482,7 @@ export type ClientWhereUniqueInput = Prisma.AtLeast<{
   inBodyRecords?: Prisma.InBodyRecordListRelationFilter
   workoutPlans?: Prisma.WorkoutPlanListRelationFilter
   movementAssessments?: Prisma.MovementAssessmentListRelationFilter
+  trialReports?: Prisma.TrialReportListRelationFilter
   assessments?: Prisma.AssessmentListRelationFilter
   consents?: Prisma.ConsentListRelationFilter
   packages?: Prisma.PackageListRelationFilter
@@ -584,6 +587,7 @@ export type ClientCreateInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -625,6 +629,7 @@ export type ClientUncheckedCreateInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -665,6 +670,7 @@ export type ClientUpdateInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -706,6 +712,7 @@ export type ClientUncheckedUpdateInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -1029,6 +1036,22 @@ export type ClientUpdateOneRequiredWithoutMovementAssessmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutMovementAssessmentsInput, Prisma.ClientUpdateWithoutMovementAssessmentsInput>, Prisma.ClientUncheckedUpdateWithoutMovementAssessmentsInput>
 }
 
+export type ClientCreateNestedOneWithoutTrialReportsInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutTrialReportsInput, Prisma.ClientUncheckedCreateWithoutTrialReportsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutTrialReportsInput
+  connect?: Prisma.ClientWhereUniqueInput
+}
+
+export type ClientUpdateOneWithoutTrialReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClientCreateWithoutTrialReportsInput, Prisma.ClientUncheckedCreateWithoutTrialReportsInput>
+  connectOrCreate?: Prisma.ClientCreateOrConnectWithoutTrialReportsInput
+  upsert?: Prisma.ClientUpsertWithoutTrialReportsInput
+  disconnect?: Prisma.ClientWhereInput | boolean
+  delete?: Prisma.ClientWhereInput | boolean
+  connect?: Prisma.ClientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClientUpdateToOneWithWhereWithoutTrialReportsInput, Prisma.ClientUpdateWithoutTrialReportsInput>, Prisma.ClientUncheckedUpdateWithoutTrialReportsInput>
+}
+
 export type ClientCreateNestedOneWithoutSchedulesInput = {
   create?: Prisma.XOR<Prisma.ClientCreateWithoutSchedulesInput, Prisma.ClientUncheckedCreateWithoutSchedulesInput>
   connectOrCreate?: Prisma.ClientCreateOrConnectWithoutSchedulesInput
@@ -1160,6 +1183,7 @@ export type ClientCreateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -1200,6 +1224,7 @@ export type ClientUncheckedCreateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -1255,6 +1280,7 @@ export type ClientUpdateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -1295,6 +1321,7 @@ export type ClientUncheckedUpdateWithoutSessionsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -1334,6 +1361,7 @@ export type ClientCreateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -1374,6 +1402,7 @@ export type ClientUncheckedCreateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -1429,6 +1458,7 @@ export type ClientUpdateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -1469,6 +1499,7 @@ export type ClientUncheckedUpdateWithoutMenstrualCycleInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -1508,6 +1539,7 @@ export type ClientCreateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -1548,6 +1580,7 @@ export type ClientUncheckedCreateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -1603,6 +1636,7 @@ export type ClientUpdateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -1643,6 +1677,7 @@ export type ClientUncheckedUpdateWithoutMonthlyGoalsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -1682,6 +1717,7 @@ export type ClientCreateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -1722,6 +1758,7 @@ export type ClientUncheckedCreateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -1777,6 +1814,7 @@ export type ClientUpdateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -1817,6 +1855,7 @@ export type ClientUncheckedUpdateWithoutInBodyRecordsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -1856,6 +1895,7 @@ export type ClientCreateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -1896,6 +1936,7 @@ export type ClientUncheckedCreateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -1951,6 +1992,7 @@ export type ClientUpdateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -1991,6 +2033,7 @@ export type ClientUncheckedUpdateWithoutWorkoutPlansInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -2030,6 +2073,7 @@ export type ClientCreateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -2070,6 +2114,7 @@ export type ClientUncheckedCreateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -2125,6 +2170,7 @@ export type ClientUpdateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -2165,6 +2211,185 @@ export type ClientUncheckedUpdateWithoutMovementAssessmentsInput = {
   monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUncheckedUpdateManyWithoutClientNestedInput
+}
+
+export type ClientCreateWithoutTrialReportsInput = {
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertCreateNestedManyWithoutClientInput
+}
+
+export type ClientUncheckedCreateWithoutTrialReportsInput = {
+  id?: number
+  name: string
+  gender: string
+  birthDate?: string | null
+  phone?: string | null
+  email?: string | null
+  job?: string | null
+  startDate?: string | null
+  goal?: string | null
+  exerciseLevel?: string | null
+  exerciseHistory?: string | null
+  medicalHistory?: string | null
+  painAreas?: string | null
+  medications?: string | null
+  mealCount?: number | null
+  mealPattern?: string | null
+  sleepHours?: number | null
+  memo?: string | null
+  dominantHand?: string
+  status?: string
+  plannedSessionsPerWeek?: number
+  bodyWeightSharingOptIn?: boolean
+  medicationAffectsHR?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutClientInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedCreateNestedOneWithoutClientInput
+  schedules?: Prisma.ScheduleUncheckedCreateNestedManyWithoutClientInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedCreateNestedManyWithoutClientInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
+  packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
+  dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUncheckedCreateNestedManyWithoutClientInput
+  alerts?: Prisma.AlertUncheckedCreateNestedManyWithoutClientInput
+}
+
+export type ClientCreateOrConnectWithoutTrialReportsInput = {
+  where: Prisma.ClientWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClientCreateWithoutTrialReportsInput, Prisma.ClientUncheckedCreateWithoutTrialReportsInput>
+}
+
+export type ClientUpsertWithoutTrialReportsInput = {
+  update: Prisma.XOR<Prisma.ClientUpdateWithoutTrialReportsInput, Prisma.ClientUncheckedUpdateWithoutTrialReportsInput>
+  create: Prisma.XOR<Prisma.ClientCreateWithoutTrialReportsInput, Prisma.ClientUncheckedCreateWithoutTrialReportsInput>
+  where?: Prisma.ClientWhereInput
+}
+
+export type ClientUpdateToOneWithWhereWithoutTrialReportsInput = {
+  where?: Prisma.ClientWhereInput
+  data: Prisma.XOR<Prisma.ClientUpdateWithoutTrialReportsInput, Prisma.ClientUncheckedUpdateWithoutTrialReportsInput>
+}
+
+export type ClientUpdateWithoutTrialReportsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
+  packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
+  dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
+  weeklySelfExercises?: Prisma.WeeklySelfExerciseUpdateManyWithoutClientNestedInput
+  alerts?: Prisma.AlertUpdateManyWithoutClientNestedInput
+}
+
+export type ClientUncheckedUpdateWithoutTrialReportsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  gender?: Prisma.StringFieldUpdateOperationsInput | string
+  birthDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  job?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  goal?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseLevel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  exerciseHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  painAreas?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mealCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  mealPattern?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sleepHours?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dominantHand?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  plannedSessionsPerWeek?: Prisma.IntFieldUpdateOperationsInput | number
+  bodyWeightSharingOptIn?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  medicationAffectsHR?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutClientNestedInput
+  menstrualCycle?: Prisma.MenstrualCycleUncheckedUpdateOneWithoutClientNestedInput
+  schedules?: Prisma.ScheduleUncheckedUpdateManyWithoutClientNestedInput
+  monthlyGoals?: Prisma.MonthlyGoalUncheckedUpdateManyWithoutClientNestedInput
+  inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
+  workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
+  movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -2204,6 +2429,7 @@ export type ClientCreateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -2244,6 +2470,7 @@ export type ClientUncheckedCreateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -2299,6 +2526,7 @@ export type ClientUpdateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -2339,6 +2567,7 @@ export type ClientUncheckedUpdateWithoutSchedulesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -2379,6 +2608,7 @@ export type ClientCreateWithoutAssessmentsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
@@ -2419,6 +2649,7 @@ export type ClientUncheckedCreateWithoutAssessmentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
@@ -2474,6 +2705,7 @@ export type ClientUpdateWithoutAssessmentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
@@ -2514,6 +2746,7 @@ export type ClientUncheckedUpdateWithoutAssessmentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
@@ -2553,6 +2786,7 @@ export type ClientCreateWithoutConsentsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
@@ -2593,6 +2827,7 @@ export type ClientUncheckedCreateWithoutConsentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
@@ -2648,6 +2883,7 @@ export type ClientUpdateWithoutConsentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
@@ -2688,6 +2924,7 @@ export type ClientUncheckedUpdateWithoutConsentsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
@@ -2727,6 +2964,7 @@ export type ClientCreateWithoutPackagesInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightCreateNestedManyWithoutClientInput
@@ -2767,6 +3005,7 @@ export type ClientUncheckedCreateWithoutPackagesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   dailyWeights?: Prisma.DailyWeightUncheckedCreateNestedManyWithoutClientInput
@@ -2822,6 +3061,7 @@ export type ClientUpdateWithoutPackagesInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUpdateManyWithoutClientNestedInput
@@ -2862,6 +3102,7 @@ export type ClientUncheckedUpdateWithoutPackagesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   dailyWeights?: Prisma.DailyWeightUncheckedUpdateManyWithoutClientNestedInput
@@ -2901,6 +3142,7 @@ export type ClientCreateWithoutDailyWeightsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -2941,6 +3183,7 @@ export type ClientUncheckedCreateWithoutDailyWeightsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -2996,6 +3239,7 @@ export type ClientUpdateWithoutDailyWeightsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -3036,6 +3280,7 @@ export type ClientUncheckedUpdateWithoutDailyWeightsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -3075,6 +3320,7 @@ export type ClientCreateWithoutWeeklySelfExercisesInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -3115,6 +3361,7 @@ export type ClientUncheckedCreateWithoutWeeklySelfExercisesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -3170,6 +3417,7 @@ export type ClientUpdateWithoutWeeklySelfExercisesInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -3210,6 +3458,7 @@ export type ClientUncheckedUpdateWithoutWeeklySelfExercisesInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -3249,6 +3498,7 @@ export type ClientCreateWithoutAlertsInput = {
   inBodyRecords?: Prisma.InBodyRecordCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageCreateNestedManyWithoutClientInput
@@ -3289,6 +3539,7 @@ export type ClientUncheckedCreateWithoutAlertsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedCreateNestedManyWithoutClientInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedCreateNestedManyWithoutClientInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedCreateNestedManyWithoutClientInput
+  trialReports?: Prisma.TrialReportUncheckedCreateNestedManyWithoutClientInput
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClientInput
   consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutClientInput
   packages?: Prisma.PackageUncheckedCreateNestedManyWithoutClientInput
@@ -3344,6 +3595,7 @@ export type ClientUpdateWithoutAlertsInput = {
   inBodyRecords?: Prisma.InBodyRecordUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUpdateManyWithoutClientNestedInput
@@ -3384,6 +3636,7 @@ export type ClientUncheckedUpdateWithoutAlertsInput = {
   inBodyRecords?: Prisma.InBodyRecordUncheckedUpdateManyWithoutClientNestedInput
   workoutPlans?: Prisma.WorkoutPlanUncheckedUpdateManyWithoutClientNestedInput
   movementAssessments?: Prisma.MovementAssessmentUncheckedUpdateManyWithoutClientNestedInput
+  trialReports?: Prisma.TrialReportUncheckedUpdateManyWithoutClientNestedInput
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClientNestedInput
   consents?: Prisma.ConsentUncheckedUpdateManyWithoutClientNestedInput
   packages?: Prisma.PackageUncheckedUpdateManyWithoutClientNestedInput
@@ -3403,6 +3656,7 @@ export type ClientCountOutputType = {
   inBodyRecords: number
   workoutPlans: number
   movementAssessments: number
+  trialReports: number
   assessments: number
   consents: number
   packages: number
@@ -3418,6 +3672,7 @@ export type ClientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   inBodyRecords?: boolean | ClientCountOutputTypeCountInBodyRecordsArgs
   workoutPlans?: boolean | ClientCountOutputTypeCountWorkoutPlansArgs
   movementAssessments?: boolean | ClientCountOutputTypeCountMovementAssessmentsArgs
+  trialReports?: boolean | ClientCountOutputTypeCountTrialReportsArgs
   assessments?: boolean | ClientCountOutputTypeCountAssessmentsArgs
   consents?: boolean | ClientCountOutputTypeCountConsentsArgs
   packages?: boolean | ClientCountOutputTypeCountPackagesArgs
@@ -3476,6 +3731,13 @@ export type ClientCountOutputTypeCountWorkoutPlansArgs<ExtArgs extends runtime.T
  */
 export type ClientCountOutputTypeCountMovementAssessmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MovementAssessmentWhereInput
+}
+
+/**
+ * ClientCountOutputType without action
+ */
+export type ClientCountOutputTypeCountTrialReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TrialReportWhereInput
 }
 
 /**
@@ -3554,6 +3816,7 @@ export type ClientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   inBodyRecords?: boolean | Prisma.Client$inBodyRecordsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Client$workoutPlansArgs<ExtArgs>
   movementAssessments?: boolean | Prisma.Client$movementAssessmentsArgs<ExtArgs>
+  trialReports?: boolean | Prisma.Client$trialReportsArgs<ExtArgs>
   assessments?: boolean | Prisma.Client$assessmentsArgs<ExtArgs>
   consents?: boolean | Prisma.Client$consentsArgs<ExtArgs>
   packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
@@ -3656,6 +3919,7 @@ export type ClientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   inBodyRecords?: boolean | Prisma.Client$inBodyRecordsArgs<ExtArgs>
   workoutPlans?: boolean | Prisma.Client$workoutPlansArgs<ExtArgs>
   movementAssessments?: boolean | Prisma.Client$movementAssessmentsArgs<ExtArgs>
+  trialReports?: boolean | Prisma.Client$trialReportsArgs<ExtArgs>
   assessments?: boolean | Prisma.Client$assessmentsArgs<ExtArgs>
   consents?: boolean | Prisma.Client$consentsArgs<ExtArgs>
   packages?: boolean | Prisma.Client$packagesArgs<ExtArgs>
@@ -3677,6 +3941,7 @@ export type $ClientPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     inBodyRecords: Prisma.$InBodyRecordPayload<ExtArgs>[]
     workoutPlans: Prisma.$WorkoutPlanPayload<ExtArgs>[]
     movementAssessments: Prisma.$MovementAssessmentPayload<ExtArgs>[]
+    trialReports: Prisma.$TrialReportPayload<ExtArgs>[]
     assessments: Prisma.$AssessmentPayload<ExtArgs>[]
     consents: Prisma.$ConsentPayload<ExtArgs>[]
     packages: Prisma.$PackagePayload<ExtArgs>[]
@@ -4111,6 +4376,7 @@ export interface Prisma__ClientClient<T, Null = never, ExtArgs extends runtime.T
   inBodyRecords<T extends Prisma.Client$inBodyRecordsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$inBodyRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InBodyRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   workoutPlans<T extends Prisma.Client$workoutPlansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$workoutPlansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkoutPlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movementAssessments<T extends Prisma.Client$movementAssessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$movementAssessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MovementAssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  trialReports<T extends Prisma.Client$trialReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$trialReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrialReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assessments<T extends Prisma.Client$assessmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$assessmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   consents<T extends Prisma.Client$consentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$consentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packages<T extends Prisma.Client$packagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Client$packagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PackagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4724,6 +4990,30 @@ export type Client$movementAssessmentsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.MovementAssessmentScalarFieldEnum | Prisma.MovementAssessmentScalarFieldEnum[]
+}
+
+/**
+ * Client.trialReports
+ */
+export type Client$trialReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrialReport
+   */
+  select?: Prisma.TrialReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrialReport
+   */
+  omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  where?: Prisma.TrialReportWhereInput
+  orderBy?: Prisma.TrialReportOrderByWithRelationInput | Prisma.TrialReportOrderByWithRelationInput[]
+  cursor?: Prisma.TrialReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TrialReportScalarFieldEnum | Prisma.TrialReportScalarFieldEnum[]
 }
 
 /**

@@ -6,19 +6,26 @@ import Link from "next/link";
 import { ChevronDown, ChevronUp, Image as ImageIcon, Plus, Trash2, X } from "lucide-react";
 import { ROADMAP_STAGE_META } from "@/lib/types";
 import {
-  CUSTOM_TEST_GROUP, TEST_CATALOG, TEST_RESULT_LABELS, TEST_RESULT_ORDER,
-  emptyTrialReportContent, sortTests,
-  type TrialFinding, type TrialNote, type TrialReportContent, type TrialTest,
+  BASIC_MOVEMENT_GROUP, CUSTOM_TEST_GROUP, REPORT_KIND_META, TEST_CATALOG, TEST_RESULT_LABELS, TEST_RESULT_ORDER,
+  displayName, emptyTrialReportContent, sortTests,
+  type ReportKind, type TrialFinding, type TrialNote, type TrialReportContent, type TrialTest,
 } from "@/lib/trialReport";
 import { cn } from "@/lib/utils";
 import { FIGURES, FigureView, getFigure, type FigureParams } from "./figures";
 import TrialReportExportModal from "./TrialReportExportModal";
 import type { TrialReportData } from "./TrialReportPages";
 
+type ClientOption = { id: number; name: string };
+
 type Props = {
   mode: "create" | "edit";
   reportId?: number;
-  initial?: { name: string; date: string; content: TrialReportContent };
+  // 새로 만들 때: kind=member면 회원 움직임 평가 (client로 회원 지정)
+  kind?: ReportKind;
+  client?: ClientOption | null;
+  initial?: { name: string; date: string; kind: ReportKind; clientId: number | null; content: TrialReportContent };
+  // 회원 평가의 회원 선택 / 체험 리포트의 "회원에 연결"
+  clients: ClientOption[];
 };
 
 const STAGE_PLACEHOLDERS = [
@@ -322,14 +329,24 @@ function TestSection({ tests, onChange }: { tests: TrialTest[]; onChange: (t: Tr
   );
 }
 
-export default function TrialReportForm({ mode, reportId, initial }: Props) {
+export default function TrialReportForm({ mode, reportId, kind: kindProp, client, initial, clients }: Props) {
   const router = useRouter();
+  const kind: ReportKind = initial?.kind ?? kindProp ?? "trial";
+  const meta = REPORT_KIND_META[kind];
   const init = initial?.content ?? {
     ...emptyTrialReportContent(),
+    // 회원 평가는 예전 고정 6항목을 미리 골라둔다 (안 한 항목은 빼면 됨)
+    tests: kind === "member" ? (TEST_CATALOG.find((c) => c.group === BASIC_MOVEMENT_GROUP)?.items ?? []).map((name) => ({ group: BASIC_MOVEMENT_GROUP, name, result: "" as const, note: "" })) : [],
     states: [newFinding("pelvicTilt")],
     causes: [newFinding("pelvicRotation")],
   };
-  const [name, setName] = useState(initial?.name ?? "");
+  const [clientId, setClientId] = useState<number | null>(initial?.clientId ?? client?.id ?? null);
+  const linkedClient = clients.find((c) => c.id === clientId) ?? (client && client.id === clientId ? client : null);
+  const [typedName, setName] = useState(initial?.name ?? client?.name ?? "");
+  // 회원 평가는 이름을 회원 정보에서 가져온다
+  const name = kind === "member" ? (linkedClient?.name ?? typedName) : typedName;
+  const backHref = clientId ? `/clients/${clientId}?tab=평가` : "/trial-reports";
+  const [strengthsText, setStrengthsText] = useState((init.strengths ?? []).join("\n"));
   const [date, setDate] = useState(initial?.date ?? todayStr());
   const [tests, setTests] = useState<TrialTest[]>(init.tests);
   const [states, setStates] = useState<TrialFinding[]>(init.states);
@@ -346,6 +363,7 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
 
   const buildContent = (): TrialReportContent => ({
     tests: tests.map((t) => ({ ...t, note: t.note.trim() })),
+    strengths: strengthsText.split("\n").map((s) => s.trim()).filter(Boolean),
     states,
     notes,
     causes,
@@ -358,6 +376,10 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
   });
 
   const save = async () => {
+    if (kind === "member" && !clientId) {
+      setError("회원을 선택해주세요");
+      return;
+    }
     if (!name.trim()) {
       setError("이름을 입력해주세요");
       return;
@@ -368,7 +390,7 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
       const res = await fetch(mode === "create" ? "/api/trial-reports" : `/api/trial-reports/${reportId}`, {
         method: mode === "create" ? "POST" : "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, date, content: buildContent() }),
+        body: JSON.stringify({ name, date, kind, clientId, content: buildContent() }),
       });
       if (!res.ok) {
         setError("저장에 실패했어요. 다시 시도해주세요.");
@@ -383,9 +405,9 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
   };
 
   const remove = async () => {
-    if (!reportId || !confirm("이 체험 리포트를 삭제하시겠습니까?")) return;
+    if (!reportId || !confirm(`이 ${meta.title}를 삭제하시겠습니까?`)) return;
     await fetch(`/api/trial-reports/${reportId}`, { method: "DELETE" });
-    router.push("/trial-reports");
+    router.push(backHref);
     router.refresh();
   };
 
@@ -393,24 +415,66 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
     <div className="max-w-2xl mx-auto px-5 pb-28 pt-6 space-y-7">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs text-gray-400">회원 등록 없이 작성</p>
-          <h1 className="text-xl font-bold text-gray-900">체험 수업 리포트</h1>
+          <p className="text-xs text-gray-400">
+            {kind === "member" ? (linkedClient ? `${displayName(linkedClient.name)} 회원님` : "회원 평가") : "회원 등록 없이 작성"}
+          </p>
+          <h1 className="text-xl font-bold text-gray-900">{meta.title}</h1>
         </div>
-        <Link href="/trial-reports" className="text-sm text-gray-400 hover:text-gray-600">닫기</Link>
+        <Link href={backHref} className="text-sm text-gray-400 hover:text-gray-600">닫기</Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-gray-500">이름</label>
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="박형미" className={inputCls} />
+          <label className="text-xs font-medium text-gray-500">{kind === "member" ? "회원" : "이름"}</label>
+          {kind === "member" ? (
+            <select
+              value={clientId ?? ""}
+              onChange={(e) => setClientId(e.target.value ? Number(e.target.value) : null)}
+              className={cn(inputCls, "bg-white")}
+            >
+              <option value="">회원 선택</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>{displayName(c.name)}</option>
+              ))}
+            </select>
+          ) : (
+            <input value={typedName} onChange={(e) => setName(e.target.value)} placeholder="박형미" className={inputCls} />
+          )}
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-gray-500">체험일</label>
+          <label className="text-xs font-medium text-gray-500">{meta.dateLabel}</label>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
         </div>
       </div>
 
+      {kind === "trial" && (
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-gray-500">회원에 연결 (등록한 회원이면 그 회원의 평가 탭에도 보여요)</label>
+          <select
+            value={clientId ?? ""}
+            onChange={(e) => setClientId(e.target.value ? Number(e.target.value) : null)}
+            className={cn(inputCls, "bg-white")}
+          >
+            <option value="">연결 안 함</option>
+            {clients.map((c) => (
+              <option key={c.id} value={c.id}>{displayName(c.name)}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <TestSection tests={tests} onChange={setTests} />
+
+      <section className="space-y-1.5">
+        <label className="text-xs font-medium text-gray-500">이미 잘하고 계신 점 (한 줄에 하나씩 · 비워두면 리포트에서 빠져요)</label>
+        <textarea
+          value={strengthsText}
+          onChange={(e) => setStrengthsText(e.target.value)}
+          rows={2}
+          placeholder={"한 발 서기 균형이 좋아요\n호흡이 안정적이에요"}
+          className={inputCls}
+        />
+      </section>
 
       <FindingSection
         title="지금 몸의 상태"
@@ -511,7 +575,7 @@ export default function TrialReportForm({ mode, reportId, initial }: Props) {
         )}
         <button
           type="button"
-          onClick={() => setExportData({ name: name.trim(), date, content: buildContent() })}
+          onClick={() => setExportData({ name: name.trim(), date, kind, content: buildContent() })}
           className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-indigo-200 text-indigo-600 font-medium text-sm hover:bg-indigo-50 transition-colors"
         >
           <ImageIcon size={16} /> 리포트 이미지

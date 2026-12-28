@@ -1,12 +1,12 @@
 "use client";
 
-// 체험 수업 리포트: A4 한 장(1080×1527)에 모두 담는다.
+// 리포트(체험 수업 / 회원 움직임 평가): A4 한 장(1080×1527)에 모두 담는다.
 // 촘촘한 레이아웃으로 그리고, 그래도 넘치면 본문 전체를 비율대로 줄여 A4 높이에 맞춘다(최소 MIN_SCALE).
 import { forwardRef, useLayoutEffect, useRef, useState } from "react";
 import { ROADMAP_STAGE_META } from "@/lib/types";
 import {
-  TEST_RESULT_LABELS, TEST_RESULT_ORDER, sortTests,
-  type TrialFinding, type TrialReportContent, type TrialTest, type TrialTestResult,
+  REPORT_KIND_META, TEST_RESULT_LABELS, TEST_RESULT_ORDER, displayName, sortTests,
+  type ReportKind, type TrialFinding, type TrialReportContent, type TrialTest, type TrialTestResult,
 } from "@/lib/trialReport";
 import { LogoBadge } from "@/components/assessment/parts";
 import { BEIGE, BROWN, CARD_FONT_FAMILY, CARD_SHADOW, INK, MUTED, wordWrap } from "@/components/assessment/shared";
@@ -26,7 +26,7 @@ const PAGE_BG = "#FAF6F1";
 const BODY = "#4A4038";
 const GAP = 26;
 
-export type TrialReportData = { name: string; date: string; content: TrialReportContent };
+export type TrialReportData = { name: string; date: string; kind: ReportKind; content: TrialReportContent };
 
 export function formatDotDate(iso: string) {
   const [y, m, d] = iso.split("-");
@@ -230,6 +230,31 @@ function NotesRow({ notes }: { notes: TrialReportContent["notes"] }) {
   );
 }
 
+function StrengthsCard({ strengths }: { strengths: string[] }) {
+  return (
+    <div>
+      <SectionTitle>이미 잘하고 계신 점</SectionTitle>
+      <div style={{ ...cardStyle, display: "grid", gridTemplateColumns: strengths.length > 1 ? "1fr 1fr" : "1fr", gap: "12px 28px" }}>
+        {strengths.map((p, i) => (
+          <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+            <span
+              style={{
+                width: 26, height: 26, borderRadius: 999, background: BEIGE, color: BROWN, flex: "none", marginTop: 1,
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 900,
+              }}
+            >
+              ✓
+            </span>
+            <p style={{ margin: 0, paddingTop: 1, fontSize: 17, fontWeight: 600, color: INK, lineHeight: 1.5, ...wordWrap }}>
+              <Rich text={p} />
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PrioritiesCard({ priorities }: { priorities: string[] }) {
   return (
     <div>
@@ -296,6 +321,8 @@ function DirectionCard({ goal, stages }: { goal: string; stages: TrialReportCont
 // 본문 (자동 맞춤 대상)
 function SheetBody({ data }: { data: TrialReportData }) {
   const { name, date, content } = data;
+  const meta = REPORT_KIND_META[data.kind];
+  const strengths = (content.strengths ?? []).filter((x) => x.trim());
   const states = content.states.filter((f) => f.figure || f.title || f.description);
   const causes = content.causes.filter((f) => f.figure || f.title || f.description);
   const notes = content.notes.filter((n) => n.title.trim() || n.body.trim());
@@ -307,7 +334,7 @@ function SheetBody({ data }: { data: TrialReportData }) {
     <div style={{ display: "flex", flexDirection: "column", gap: GAP, fontFamily: CARD_FONT_FAMILY, color: INK }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <h1 style={{ margin: 0, fontSize: 46, lineHeight: 1.25, fontWeight: 900, color: INK, letterSpacing: -1.2, ...wordWrap }}>
-          {name || "회원"}님 체험 수업 리포트
+          {displayName(name) || "회원"}님 {meta.title}
         </h1>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           {date ? (
@@ -315,11 +342,12 @@ function SheetBody({ data }: { data: TrialReportData }) {
               {formatDotDate(date)}
             </span>
           ) : null}
-          <span style={{ fontSize: 17, color: BODY }}>체험 수업에서 확인한 몸의 상태와 원인, 앞으로의 운동 방향을 정리했습니다.</span>
+          <span style={{ fontSize: 17, color: BODY }}>{meta.intro}</span>
         </div>
       </div>
 
       {tests.length ? <TestsSection tests={tests} /> : null}
+      {strengths.length ? <StrengthsCard strengths={strengths} /> : null}
       {states.length || notes.length ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           {states.length ? <FindingsSection title="지금 몸의 상태" findings={states} /> : null}
@@ -387,7 +415,7 @@ export const TrialReportSheet = forwardRef<HTMLDivElement, SheetProps>(function 
       <div style={{ height: 44, marginBottom: 28, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <LogoBadge />
-          <span style={{ fontSize: 19, fontWeight: 700, color: BROWN }}>체험 수업 리포트</span>
+          <span style={{ fontSize: 19, fontWeight: 700, color: BROWN }}>{REPORT_KIND_META[data.kind].title}</span>
         </div>
         <span style={{ fontSize: 17, color: MUTED, fontWeight: 600 }}>이음PT · 이순재 트레이너</span>
       </div>

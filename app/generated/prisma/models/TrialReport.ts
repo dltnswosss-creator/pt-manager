@@ -28,16 +28,20 @@ export type AggregateTrialReport = {
 
 export type TrialReportAvgAggregateOutputType = {
   id: number | null
+  clientId: number | null
 }
 
 export type TrialReportSumAggregateOutputType = {
   id: number | null
+  clientId: number | null
 }
 
 export type TrialReportMinAggregateOutputType = {
   id: number | null
   name: string | null
   date: string | null
+  kind: string | null
+  clientId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -46,6 +50,8 @@ export type TrialReportMaxAggregateOutputType = {
   id: number | null
   name: string | null
   date: string | null
+  kind: string | null
+  clientId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +60,8 @@ export type TrialReportCountAggregateOutputType = {
   id: number
   name: number
   date: number
+  kind: number
+  clientId: number
   content: number
   createdAt: number
   updatedAt: number
@@ -63,16 +71,20 @@ export type TrialReportCountAggregateOutputType = {
 
 export type TrialReportAvgAggregateInputType = {
   id?: true
+  clientId?: true
 }
 
 export type TrialReportSumAggregateInputType = {
   id?: true
+  clientId?: true
 }
 
 export type TrialReportMinAggregateInputType = {
   id?: true
   name?: true
   date?: true
+  kind?: true
+  clientId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -81,6 +93,8 @@ export type TrialReportMaxAggregateInputType = {
   id?: true
   name?: true
   date?: true
+  kind?: true
+  clientId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -89,6 +103,8 @@ export type TrialReportCountAggregateInputType = {
   id?: true
   name?: true
   date?: true
+  kind?: true
+  clientId?: true
   content?: true
   createdAt?: true
   updatedAt?: true
@@ -185,6 +201,8 @@ export type TrialReportGroupByOutputType = {
   id: number
   name: string
   date: string
+  kind: string
+  clientId: number | null
   content: runtime.JsonValue
   createdAt: Date
   updatedAt: Date
@@ -217,18 +235,24 @@ export type TrialReportWhereInput = {
   id?: Prisma.IntFilter<"TrialReport"> | number
   name?: Prisma.StringFilter<"TrialReport"> | string
   date?: Prisma.StringFilter<"TrialReport"> | string
+  kind?: Prisma.StringFilter<"TrialReport"> | string
+  clientId?: Prisma.IntNullableFilter<"TrialReport"> | number | null
   content?: Prisma.JsonFilter<"TrialReport">
   createdAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
+  client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
 }
 
 export type TrialReportOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  client?: Prisma.ClientOrderByWithRelationInput
 }
 
 export type TrialReportWhereUniqueInput = Prisma.AtLeast<{
@@ -238,15 +262,20 @@ export type TrialReportWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TrialReportWhereInput | Prisma.TrialReportWhereInput[]
   name?: Prisma.StringFilter<"TrialReport"> | string
   date?: Prisma.StringFilter<"TrialReport"> | string
+  kind?: Prisma.StringFilter<"TrialReport"> | string
+  clientId?: Prisma.IntNullableFilter<"TrialReport"> | number | null
   content?: Prisma.JsonFilter<"TrialReport">
   createdAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
+  client?: Prisma.XOR<Prisma.ClientNullableScalarRelationFilter, Prisma.ClientWhereInput> | null
 }, "id">
 
 export type TrialReportOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  clientId?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -264,6 +293,8 @@ export type TrialReportScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"TrialReport"> | number
   name?: Prisma.StringWithAggregatesFilter<"TrialReport"> | string
   date?: Prisma.StringWithAggregatesFilter<"TrialReport"> | string
+  kind?: Prisma.StringWithAggregatesFilter<"TrialReport"> | string
+  clientId?: Prisma.IntNullableWithAggregatesFilter<"TrialReport"> | number | null
   content?: Prisma.JsonWithAggregatesFilter<"TrialReport">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"TrialReport"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"TrialReport"> | Date | string
@@ -272,15 +303,19 @@ export type TrialReportScalarWhereWithAggregatesInput = {
 export type TrialReportCreateInput = {
   name: string
   date: string
+  kind?: string
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
+  client?: Prisma.ClientCreateNestedOneWithoutTrialReportsInput
 }
 
 export type TrialReportUncheckedCreateInput = {
   id?: number
   name: string
   date: string
+  kind?: string
+  clientId?: number | null
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -289,15 +324,19 @@ export type TrialReportUncheckedCreateInput = {
 export type TrialReportUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  client?: Prisma.ClientUpdateOneWithoutTrialReportsNestedInput
 }
 
 export type TrialReportUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -307,6 +346,8 @@ export type TrialReportCreateManyInput = {
   id?: number
   name: string
   date: string
+  kind?: string
+  clientId?: number | null
   content: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -315,6 +356,7 @@ export type TrialReportCreateManyInput = {
 export type TrialReportUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -324,15 +366,29 @@ export type TrialReportUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  clientId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TrialReportListRelationFilter = {
+  every?: Prisma.TrialReportWhereInput
+  some?: Prisma.TrialReportWhereInput
+  none?: Prisma.TrialReportWhereInput
+}
+
+export type TrialReportOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type TrialReportCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -340,12 +396,15 @@ export type TrialReportCountOrderByAggregateInput = {
 
 export type TrialReportAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
 }
 
 export type TrialReportMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -354,12 +413,155 @@ export type TrialReportMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   date?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type TrialReportSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  clientId?: Prisma.SortOrder
+}
+
+export type TrialReportCreateNestedManyWithoutClientInput = {
+  create?: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput> | Prisma.TrialReportCreateWithoutClientInput[] | Prisma.TrialReportUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.TrialReportCreateOrConnectWithoutClientInput | Prisma.TrialReportCreateOrConnectWithoutClientInput[]
+  createMany?: Prisma.TrialReportCreateManyClientInputEnvelope
+  connect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+}
+
+export type TrialReportUncheckedCreateNestedManyWithoutClientInput = {
+  create?: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput> | Prisma.TrialReportCreateWithoutClientInput[] | Prisma.TrialReportUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.TrialReportCreateOrConnectWithoutClientInput | Prisma.TrialReportCreateOrConnectWithoutClientInput[]
+  createMany?: Prisma.TrialReportCreateManyClientInputEnvelope
+  connect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+}
+
+export type TrialReportUpdateManyWithoutClientNestedInput = {
+  create?: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput> | Prisma.TrialReportCreateWithoutClientInput[] | Prisma.TrialReportUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.TrialReportCreateOrConnectWithoutClientInput | Prisma.TrialReportCreateOrConnectWithoutClientInput[]
+  upsert?: Prisma.TrialReportUpsertWithWhereUniqueWithoutClientInput | Prisma.TrialReportUpsertWithWhereUniqueWithoutClientInput[]
+  createMany?: Prisma.TrialReportCreateManyClientInputEnvelope
+  set?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  disconnect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  delete?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  connect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  update?: Prisma.TrialReportUpdateWithWhereUniqueWithoutClientInput | Prisma.TrialReportUpdateWithWhereUniqueWithoutClientInput[]
+  updateMany?: Prisma.TrialReportUpdateManyWithWhereWithoutClientInput | Prisma.TrialReportUpdateManyWithWhereWithoutClientInput[]
+  deleteMany?: Prisma.TrialReportScalarWhereInput | Prisma.TrialReportScalarWhereInput[]
+}
+
+export type TrialReportUncheckedUpdateManyWithoutClientNestedInput = {
+  create?: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput> | Prisma.TrialReportCreateWithoutClientInput[] | Prisma.TrialReportUncheckedCreateWithoutClientInput[]
+  connectOrCreate?: Prisma.TrialReportCreateOrConnectWithoutClientInput | Prisma.TrialReportCreateOrConnectWithoutClientInput[]
+  upsert?: Prisma.TrialReportUpsertWithWhereUniqueWithoutClientInput | Prisma.TrialReportUpsertWithWhereUniqueWithoutClientInput[]
+  createMany?: Prisma.TrialReportCreateManyClientInputEnvelope
+  set?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  disconnect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  delete?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  connect?: Prisma.TrialReportWhereUniqueInput | Prisma.TrialReportWhereUniqueInput[]
+  update?: Prisma.TrialReportUpdateWithWhereUniqueWithoutClientInput | Prisma.TrialReportUpdateWithWhereUniqueWithoutClientInput[]
+  updateMany?: Prisma.TrialReportUpdateManyWithWhereWithoutClientInput | Prisma.TrialReportUpdateManyWithWhereWithoutClientInput[]
+  deleteMany?: Prisma.TrialReportScalarWhereInput | Prisma.TrialReportScalarWhereInput[]
+}
+
+export type TrialReportCreateWithoutClientInput = {
+  name: string
+  date: string
+  kind?: string
+  content: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TrialReportUncheckedCreateWithoutClientInput = {
+  id?: number
+  name: string
+  date: string
+  kind?: string
+  content: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TrialReportCreateOrConnectWithoutClientInput = {
+  where: Prisma.TrialReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput>
+}
+
+export type TrialReportCreateManyClientInputEnvelope = {
+  data: Prisma.TrialReportCreateManyClientInput | Prisma.TrialReportCreateManyClientInput[]
+  skipDuplicates?: boolean
+}
+
+export type TrialReportUpsertWithWhereUniqueWithoutClientInput = {
+  where: Prisma.TrialReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.TrialReportUpdateWithoutClientInput, Prisma.TrialReportUncheckedUpdateWithoutClientInput>
+  create: Prisma.XOR<Prisma.TrialReportCreateWithoutClientInput, Prisma.TrialReportUncheckedCreateWithoutClientInput>
+}
+
+export type TrialReportUpdateWithWhereUniqueWithoutClientInput = {
+  where: Prisma.TrialReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.TrialReportUpdateWithoutClientInput, Prisma.TrialReportUncheckedUpdateWithoutClientInput>
+}
+
+export type TrialReportUpdateManyWithWhereWithoutClientInput = {
+  where: Prisma.TrialReportScalarWhereInput
+  data: Prisma.XOR<Prisma.TrialReportUpdateManyMutationInput, Prisma.TrialReportUncheckedUpdateManyWithoutClientInput>
+}
+
+export type TrialReportScalarWhereInput = {
+  AND?: Prisma.TrialReportScalarWhereInput | Prisma.TrialReportScalarWhereInput[]
+  OR?: Prisma.TrialReportScalarWhereInput[]
+  NOT?: Prisma.TrialReportScalarWhereInput | Prisma.TrialReportScalarWhereInput[]
+  id?: Prisma.IntFilter<"TrialReport"> | number
+  name?: Prisma.StringFilter<"TrialReport"> | string
+  date?: Prisma.StringFilter<"TrialReport"> | string
+  kind?: Prisma.StringFilter<"TrialReport"> | string
+  clientId?: Prisma.IntNullableFilter<"TrialReport"> | number | null
+  content?: Prisma.JsonFilter<"TrialReport">
+  createdAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"TrialReport"> | Date | string
+}
+
+export type TrialReportCreateManyClientInput = {
+  id?: number
+  name: string
+  date: string
+  kind?: string
+  content: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type TrialReportUpdateWithoutClientInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TrialReportUncheckedUpdateWithoutClientInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type TrialReportUncheckedUpdateManyWithoutClientInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  date?: Prisma.StringFieldUpdateOperationsInput | string
+  kind?: Prisma.StringFieldUpdateOperationsInput | string
+  content?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -368,47 +570,71 @@ export type TrialReportSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   name?: boolean
   date?: boolean
+  kind?: boolean
+  clientId?: boolean
   content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
 }, ExtArgs["result"]["trialReport"]>
 
 export type TrialReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   date?: boolean
+  kind?: boolean
+  clientId?: boolean
   content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
 }, ExtArgs["result"]["trialReport"]>
 
 export type TrialReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
   date?: boolean
+  kind?: boolean
+  clientId?: boolean
   content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
 }, ExtArgs["result"]["trialReport"]>
 
 export type TrialReportSelectScalar = {
   id?: boolean
   name?: boolean
   date?: boolean
+  kind?: boolean
+  clientId?: boolean
   content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TrialReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "date" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["trialReport"]>
+export type TrialReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "date" | "kind" | "clientId" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["trialReport"]>
+export type TrialReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
+}
+export type TrialReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
+}
+export type TrialReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  client?: boolean | Prisma.TrialReport$clientArgs<ExtArgs>
+}
 
 export type $TrialReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "TrialReport"
-  objects: {}
+  objects: {
+    client: Prisma.$ClientPayload<ExtArgs> | null
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     name: string
     date: string
+    kind: string
+    clientId: number | null
     content: runtime.JsonValue
     createdAt: Date
     updatedAt: Date
@@ -806,6 +1032,7 @@ readonly fields: TrialReportFieldRefs;
  */
 export interface Prisma__TrialReportClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  client<T extends Prisma.TrialReport$clientArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TrialReport$clientArgs<ExtArgs>>): Prisma.Prisma__ClientClient<runtime.Types.Result.GetResult<Prisma.$ClientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -838,6 +1065,8 @@ export interface TrialReportFieldRefs {
   readonly id: Prisma.FieldRef<"TrialReport", 'Int'>
   readonly name: Prisma.FieldRef<"TrialReport", 'String'>
   readonly date: Prisma.FieldRef<"TrialReport", 'String'>
+  readonly kind: Prisma.FieldRef<"TrialReport", 'String'>
+  readonly clientId: Prisma.FieldRef<"TrialReport", 'Int'>
   readonly content: Prisma.FieldRef<"TrialReport", 'Json'>
   readonly createdAt: Prisma.FieldRef<"TrialReport", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"TrialReport", 'DateTime'>
@@ -858,6 +1087,10 @@ export type TrialReportFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  /**
    * Filter, which TrialReport to fetch.
    */
   where: Prisma.TrialReportWhereUniqueInput
@@ -876,6 +1109,10 @@ export type TrialReportFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exten
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  /**
    * Filter, which TrialReport to fetch.
    */
   where: Prisma.TrialReportWhereUniqueInput
@@ -893,6 +1130,10 @@ export type TrialReportFindFirstArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the TrialReport
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
   /**
    * Filter, which TrialReport to fetch.
    */
@@ -942,6 +1183,10 @@ export type TrialReportFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extens
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  /**
    * Filter, which TrialReport to fetch.
    */
   where?: Prisma.TrialReportWhereInput
@@ -989,6 +1234,10 @@ export type TrialReportFindManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Omit specific fields from the TrialReport
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
   /**
    * Filter, which TrialReports to fetch.
    */
@@ -1038,6 +1287,10 @@ export type TrialReportCreateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  /**
    * The data needed to create a TrialReport.
    */
   data: Prisma.XOR<Prisma.TrialReportCreateInput, Prisma.TrialReportUncheckedCreateInput>
@@ -1071,6 +1324,10 @@ export type TrialReportCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    */
   data: Prisma.TrialReportCreateManyInput | Prisma.TrialReportCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1085,6 +1342,10 @@ export type TrialReportUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the TrialReport
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
   /**
    * The data needed to update a TrialReport.
    */
@@ -1137,6 +1398,10 @@ export type TrialReportUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many TrialReports to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1151,6 +1416,10 @@ export type TrialReportUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Omit specific fields from the TrialReport
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
   /**
    * The filter to search for the TrialReport to update in case it exists.
    */
@@ -1178,6 +1447,10 @@ export type TrialReportDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
+  /**
    * Filter which TrialReport to delete.
    */
   where: Prisma.TrialReportWhereUniqueInput
@@ -1198,6 +1471,25 @@ export type TrialReportDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * TrialReport.client
+ */
+export type TrialReport$clientArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Client
+   */
+  select?: Prisma.ClientSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Client
+   */
+  omit?: Prisma.ClientOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClientInclude<ExtArgs> | null
+  where?: Prisma.ClientWhereInput
+}
+
+/**
  * TrialReport without action
  */
 export type TrialReportDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1209,4 +1501,8 @@ export type TrialReportDefaultArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Omit specific fields from the TrialReport
    */
   omit?: Prisma.TrialReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrialReportInclude<ExtArgs> | null
 }
