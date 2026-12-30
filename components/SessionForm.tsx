@@ -8,6 +8,8 @@ import { cn, uploadWithProgress, todayLocal } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
 import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quickInput";
 import NumberStepper from "@/components/NumberStepper";
+import SetRepsInput from "@/components/SetRepsInput";
+import { repsForSave } from "@/lib/setReps";
 import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
 import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
 import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
@@ -639,7 +641,7 @@ export default function SessionForm({
         .map((e) => ({
           name: e.name,
           sets: e.sets ? Number(e.sets) : null,
-          reps: e.reps || null,
+          reps: repsForSave(e.sets, e.reps),
           weight: e.weight ? Number(e.weight) : null,
           unit: e.unit,
           memo: e.memo || null,
@@ -1108,15 +1110,11 @@ export default function SessionForm({
                 </button>
               </div>
 
-              {/* 세트 / 횟수 / 중량 / 단위 — 모바일은 2x2, 넓은 화면은 1줄 */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {/* 세트 / 중량 / 단위, 그 아래 세트별 횟수 */}
+              <div className="grid grid-cols-[1fr_1fr_3.75rem] gap-2">
                 <div className="space-y-1">
                   <p className="text-[10px] font-medium text-gray-400 text-center">세트</p>
                   <NumberStepper value={ex.sets} onChange={(v) => setEx(i, "sets", v)} step={1} placeholder="3" />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-medium text-gray-400 text-center">횟수</p>
-                  <NumberStepper value={ex.reps} onChange={(v) => setEx(i, "reps", v)} step={1} placeholder="12" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-[10px] font-medium text-gray-400 text-center">중량</p>
@@ -1134,6 +1132,7 @@ export default function SessionForm({
                   </select>
                 </div>
               </div>
+              <SetRepsInput sets={ex.sets} reps={ex.reps} onChange={(v) => setEx(i, "reps", v)} />
 
               {/* 더보기 토글 */}
               <button

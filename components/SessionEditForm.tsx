@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, isLikelyNonMainExercise, type BodyPart } from "@/lib/types";
 import { cn, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
+import SetRepsInput from "@/components/SetRepsInput";
+import { repsForSave } from "@/lib/setReps";
 import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown, Lock } from "lucide-react";
 
 type ExerciseRow = {
@@ -133,7 +135,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
       exercises: exercises.filter((e) => e.name.trim()).map((e) => ({
         name: e.name,
         sets: e.sets ? Number(e.sets) : null,
-        reps: e.reps || null,
+        reps: repsForSave(e.sets, e.reps),
         weight: e.weight ? Number(e.weight) : null,
         unit: e.unit,
         memo: e.memo || null,
@@ -230,10 +232,9 @@ export default function SessionEditForm({ session }: { session: Session }) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {[
                   { label: "세트", key: "sets" as const, type: "number", placeholder: "3" },
-                  { label: "횟수", key: "reps" as const, type: "text", placeholder: "12" },
                   { label: "중량", key: "weight" as const, type: "number", placeholder: "60" },
                 ].map(({ label, key, type, placeholder }) => (
                   <div key={key} className="space-y-1">
@@ -253,6 +254,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
                   </select>
                 </div>
               </div>
+              <SetRepsInput sets={ex.sets} reps={ex.reps} onChange={(v) => setEx(i, "reps", v)} />
 
               <div className="flex flex-wrap gap-1.5">
                 {BODY_PART_ORDER.map((part) => (
