@@ -80,6 +80,15 @@ describe("합산 + 검증", () => {
     expect(result[0]).toMatchObject({ name: "레그프레스", sets: 3, reps: "12", weight: 100, memo: "코칭: 무릎 바깥으로", warnings: [] });
   });
 
+  test("세트마다 중량이 다르면 세트별 중량을 남기고 메모에는 적지 않는다", () => {
+    const set = (sets: number, weight: number, unit: "kg" | "lbs" = "kg") => ({ exercise: "레그프레스", sets, reps: "12", weight, unit });
+    const meta = () => [{ name: "레그프레스", bodyParts: [], isMain: true, memo: null }];
+    expect(aggregateExercises(meta(), [set(1, 20), set(2, 25)], ctx())[0]).toMatchObject({ sets: 3, weight: 25, setWeights: "20/25/25", memo: null });
+    expect(aggregateExercises(meta(), [set(3, 25)], ctx())[0]).toMatchObject({ weight: 25, setWeights: null, memo: null });
+    // 단위가 섞이면 칸에 담을 수 없으니 메모에 남긴다
+    expect(aggregateExercises(meta(), [set(1, 20), set(1, 45, "lbs")], ctx())[0]).toMatchObject({ setWeights: null, memo: "20kg×12 → 45lbs×12" });
+  });
+
   test("모르는 이름은 확인 필요로 표시", () => {
     const result = aggregateExercises(
       [{ name: "인클라인 덤벨프레스 머신", bodyParts: [], isMain: true, memo: null }],

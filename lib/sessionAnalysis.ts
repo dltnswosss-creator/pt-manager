@@ -106,7 +106,7 @@ export function aggregateExercises(
 
 function summarize(name: string, entries: SetLogEntry[]) {
   if (entries.length === 0) {
-    return { name, sets: null, reps: null, weight: null, unit: "kg" as const };
+    return { name, sets: null, reps: null, weight: null, setWeights: null, unit: "kg" as const };
   }
   const perSet = entries.flatMap((e) => Array.from({ length: Math.max(1, e.sets || 1) }, () => e));
   const repsList = perSet.map((e) => e.reps?.trim() || null);
@@ -118,17 +118,22 @@ function summarize(name: string, entries: SetLogEntry[]) {
     sets: perSet.length,
     // 세트마다 같으면 "12", 다르면 "12/10/8"
     reps: knownReps.length === 0 ? null : new Set(knownReps).size === 1 ? knownReps[0] : repsList.map((r) => r ?? "?").join("/"),
-    // 무게가 바뀌었으면 가장 무거운(탑 세트) 무게를 대표값으로 쓰고, 세트별 내역은 메모에 남긴다
+    // 무게가 바뀌었으면 가장 무거운(탑 세트) 무게를 대표값으로 쓰고, 세트별 무게는 setWeights에 남긴다
     weight: weights.length ? Math.max(...weights) : null,
+    setWeights: weights.length && !mixedUnits(perSet) && new Set(perSet.map((e) => e.weight)).size > 1
+      ? perSet.map((e) => (e.weight != null ? fmtWeight(e.weight) : "?")).join("/")
+      : null,
     unit: perSet.find((e) => e.weight != null)?.unit ?? "kg",
   };
 }
 
-// 세트마다 무게가 달랐으면 "20kg×12 → 30kg×10 → 40kg×8"
+const mixedUnits = (perSet: SetLogEntry[]) => new Set(perSet.filter((e) => e.weight != null).map((e) => e.unit)).size > 1;
+
+// kg와 lbs가 섞여 세트별 칸에 담을 수 없을 때만 메모에 "20kg×12 → 45lbs×10"으로 남긴다
 function detailOf(entries: SetLogEntry[]): string | null {
   const perSet = entries.flatMap((e) => Array.from({ length: Math.max(1, e.sets || 1) }, () => e));
   const distinctWeights = new Set(perSet.map((e) => e.weight ?? -1));
-  if (perSet.length < 2 || distinctWeights.size < 2) return null;
+  if (perSet.length < 2 || distinctWeights.size < 2 || !mixedUnits(perSet)) return null;
   return perSet
     .map((e) => `${e.weight != null ? `${fmtWeight(e.weight)}${e.unit}` : "맨몸"}×${e.reps ?? "?"}`)
     .join(" → ");

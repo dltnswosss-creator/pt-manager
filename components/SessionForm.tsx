@@ -8,8 +8,8 @@ import { cn, uploadWithProgress, todayLocal } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
 import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quickInput";
 import NumberStepper from "@/components/NumberStepper";
-import SetRepsInput from "@/components/SetRepsInput";
-import { cleanReps, formatReps, repsForSave } from "@/lib/setReps";
+import SetRowsInput from "@/components/SetRowsInput";
+import { cleanReps, formatReps, repsForSave, topWeight, weightForSave } from "@/lib/setReps";
 import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
 import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
 import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
@@ -71,7 +71,7 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
       name: e.name,
       sets: e.sets != null ? String(e.sets) : "",
       reps: cleanReps(e.reps),
-      weight: e.weight != null ? String(e.weight) : "",
+      weight: e.setWeights ?? (e.weight != null ? String(e.weight) : ""),
       unit: e.unit,
       memo: e.memo ?? "",
       isMain: e.isMain,
@@ -361,7 +361,7 @@ export default function SessionForm({
               name: e.name,
               sets: e.sets != null ? String(e.sets) : "",
               reps: cleanReps(e.reps),
-              weight: e.weight != null ? String(e.weight) : "",
+              weight: e.setWeights ?? (e.weight != null ? String(e.weight) : ""),
               unit: e.unit ?? "kg",
               bodyParts: e.bodyParts ?? [],
               lastDate: s.date,
@@ -642,7 +642,7 @@ export default function SessionForm({
           name: e.name,
           sets: e.sets ? Number(e.sets) : null,
           reps: repsForSave(e.sets, e.reps),
-          weight: e.weight ? Number(e.weight) : null,
+          ...weightForSave(e.sets, e.weight),
           unit: e.unit,
           memo: e.memo || null,
           isMain: e.isMain,
@@ -803,6 +803,7 @@ export default function SessionForm({
             const sub = [
               e.sets && `${e.sets}세트`,
               formatReps(e.reps),
+              e.weight.includes("/") && `세트별 ${e.weight}${e.unit}`,
             ].filter(Boolean).join(" · ");
             const rowIdx = exercises.indexOf(e);
             return (
@@ -829,7 +830,7 @@ export default function SessionForm({
                 </span>
                 {e.weight && (
                   <span className="text-xl font-bold text-gray-900 shrink-0">
-                    {e.weight}<span className="ml-0.5 text-[13px] font-medium text-gray-700">{e.unit}</span>
+                    {topWeight(e.weight) ?? e.weight}<span className="ml-0.5 text-[13px] font-medium text-gray-700">{e.unit}</span>
                   </span>
                 )}
               </button>
@@ -1075,7 +1076,7 @@ export default function SessionForm({
                           {r.fromHistory && (
                             <span className="flex flex-col items-end text-xs text-indigo-400 shrink-0 leading-tight">
                               {r.lastDate && <span>{formatShortMD(r.lastDate)} 기록</span>}
-                              <span>{r.weight ? `${r.weight}${r.unit}` : ""}{r.reps ? ` · ${formatReps(r.reps)}` : ""}{r.sets ? ` · ${r.sets}세트` : ""}</span>
+                              <span>{r.weight ? `${topWeight(r.weight) ?? r.weight}${r.unit}` : ""}{r.reps ? ` · ${formatReps(r.reps)}` : ""}{r.sets ? ` · ${r.sets}세트` : ""}</span>
                             </span>
                           )}
                         </button>
@@ -1110,15 +1111,11 @@ export default function SessionForm({
                 </button>
               </div>
 
-              {/* 세트 / 중량 / 단위, 그 아래 세트별 횟수 */}
-              <div className="grid grid-cols-[1fr_1fr_3.75rem] gap-2">
+              {/* 세트 / 단위, 그 아래 세트별 중량·횟수 */}
+              <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
                   <p className="text-[10px] font-medium text-gray-400 text-center">세트</p>
                   <NumberStepper value={ex.sets} onChange={(v) => setEx(i, "sets", v)} step={1} placeholder="3" />
-                </div>
-                <div className="space-y-1">
-                  <p className="text-[10px] font-medium text-gray-400 text-center">중량</p>
-                  <NumberStepper value={ex.weight} onChange={(v) => setEx(i, "weight", v)} step={0.5} placeholder="60" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-[10px] font-medium text-gray-400 text-center">단위</p>
@@ -1132,7 +1129,7 @@ export default function SessionForm({
                   </select>
                 </div>
               </div>
-              <SetRepsInput sets={ex.sets} reps={ex.reps} onChange={(v) => setEx(i, "reps", v)} />
+              <SetRowsInput sets={ex.sets} weight={ex.weight} reps={ex.reps} unit={ex.unit} onWeight={(v) => setEx(i, "weight", v)} onReps={(v) => setEx(i, "reps", v)} />
 
               {/* 더보기 토글 */}
               <button

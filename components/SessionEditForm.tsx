@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, isLikelyNonMainExercise, type BodyPart } from "@/lib/types";
 import { cn, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
-import SetRepsInput from "@/components/SetRepsInput";
-import { cleanReps, repsForSave } from "@/lib/setReps";
+import SetRowsInput from "@/components/SetRowsInput";
+import { cleanReps, repsForSave, weightForSave } from "@/lib/setReps";
 import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown, Lock } from "lucide-react";
 
 type ExerciseRow = {
@@ -21,7 +21,7 @@ type Session = {
   duration: number | null;
   memo: string | null;
   trainerNote?: string | null;
-  exercises: { name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; isMain: boolean; bodyParts: string[]; videoUrls: string[] }[];
+  exercises: { name: string; sets: number | null; reps: string | null; weight: number | null; setWeights?: string | null; unit: string; memo: string | null; isMain: boolean; bodyParts: string[]; videoUrls: string[] }[];
 };
 
 export default function SessionEditForm({ session }: { session: Session }) {
@@ -35,7 +35,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
     session.exercises.length > 0
       ? session.exercises.map((e) => ({
           name: e.name, sets: e.sets?.toString() ?? "",
-          reps: cleanReps(e.reps), weight: e.weight?.toString() ?? "",
+          reps: cleanReps(e.reps), weight: e.setWeights ?? e.weight?.toString() ?? "",
           unit: e.unit, memo: e.memo ?? "", isMain: e.isMain ?? true,
           bodyParts: e.bodyParts ?? [],
           videoUrls: e.videoUrls ?? [], videoUploading: false, videoProgress: 0, videoStage: "uploading",
@@ -136,7 +136,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
         name: e.name,
         sets: e.sets ? Number(e.sets) : null,
         reps: repsForSave(e.sets, e.reps),
-        weight: e.weight ? Number(e.weight) : null,
+        ...weightForSave(e.sets, e.weight),
         unit: e.unit,
         memo: e.memo || null,
         isMain: e.isMain,
@@ -232,17 +232,15 @@ export default function SessionEditForm({ session }: { session: Session }) {
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {[
                   { label: "세트", key: "sets" as const, type: "number", placeholder: "3" },
-                  { label: "중량", key: "weight" as const, type: "number", placeholder: "60" },
                 ].map(({ label, key, type, placeholder }) => (
                   <div key={key} className="space-y-1">
                     <p className="text-[10px] font-medium text-gray-400 text-center">{label}</p>
                     <input type={type} value={ex[key]} onChange={(e) => setEx(i, key, e.target.value)}
                       className={cn(inputCls(), "text-center px-1")} placeholder={placeholder}
-                      min={type === "number" ? 0 : undefined}
-                      step={key === "weight" ? 0.5 : undefined} />
+                      min={0} />
                   </div>
                 ))}
                 <div className="space-y-1">
@@ -254,7 +252,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
                   </select>
                 </div>
               </div>
-              <SetRepsInput sets={ex.sets} reps={ex.reps} onChange={(v) => setEx(i, "reps", v)} />
+              <SetRowsInput sets={ex.sets} weight={ex.weight} reps={ex.reps} unit={ex.unit} onWeight={(v) => setEx(i, "weight", v)} onReps={(v) => setEx(i, "reps", v)} />
 
               <div className="flex flex-wrap gap-1.5">
                 {BODY_PART_ORDER.map((part) => (

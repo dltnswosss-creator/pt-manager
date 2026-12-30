@@ -3,12 +3,14 @@
 import { useState, useRef } from "react";
 import { Image as ImageIcon, Download, Copy, Check, Loader2 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
+import { formatWeight } from "@/lib/setReps";
 
 type Exercise = {
   name: string;
   sets: number | null;
   reps: string | null;
   weight: number | null;
+  setWeights?: string | null;
   unit: string;
   memo: string | null;
 };
@@ -137,7 +139,7 @@ export default function SessionExportButton({ session, clientName }: Props) {
                         <td style={{ padding: "8px 4px", fontWeight: 600, color: "#111827" }}>{e.name}</td>
                         <td style={{ padding: "8px 4px", textAlign: "center", color: "#4b5563" }}>{e.sets ?? "-"}</td>
                         <td style={{ padding: "8px 4px", textAlign: "center", color: "#4b5563" }}>{e.reps ?? "-"}</td>
-                        <td style={{ padding: "8px 4px", textAlign: "center", color: "#4b5563" }}>{e.weight ? `${e.weight}${e.unit}` : "-"}</td>
+                        <td style={{ padding: "8px 4px", textAlign: "center", color: "#4b5563" }}>{formatWeight(e) || "-"}</td>
                         <td style={{ padding: "8px 4px", fontSize: 11, color: "#9ca3af" }}>{e.memo ?? ""}</td>
                       </tr>
                     ))}

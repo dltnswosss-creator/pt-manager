@@ -2,7 +2,7 @@ import { Client } from "@notionhq/client";
 import { formatDate } from "@/lib/utils";
 import { cleanClientName } from "@/lib/clientName";
 import { parseExerciseMemo } from "@/lib/exerciseMemo";
-import { formatReps } from "@/lib/setReps";
+import { formatReps, setList } from "@/lib/setReps";
 
 export const notion = new Client({ auth: process.env.NOTION_API_KEY });
 
@@ -50,6 +50,7 @@ type Exercise = {
   sets: number | null;
   reps: string | null;
   weight: number | null;
+  setWeights?: string | null;
   unit: string;
   memo: string | null;
   videoUrls?: string[];
@@ -65,6 +66,11 @@ type SessionData = {
 };
 
 function exerciseText(e: Exercise): string {
+  // 세트마다 중량이 다르면 "3세트 · 10kg × 10회 → 12kg × 10회 → …"
+  if (e.setWeights) {
+    const list = setList(e).map((s) => [s.weight ? `${s.weight}${e.unit}` : null, formatReps(s.reps) || null].filter(Boolean).join(" × ") || "-");
+    return `${e.sets}세트 · ${list.join(" → ")}`;
+  }
   const parts = [
     e.sets ? `${e.sets}세트` : null,
     formatReps(e.reps) ? `× ${formatReps(e.reps)}` : null,

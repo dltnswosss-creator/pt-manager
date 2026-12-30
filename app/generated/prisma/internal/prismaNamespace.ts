@@ -1935,6 +1935,7 @@ export const ExerciseScalarFieldEnum = {
   sets: 'sets',
   reps: 'reps',
   weight: 'weight',
+  setWeights: 'setWeights',
   unit: 'unit',
   memo: 'memo',
   videoUrls: 'videoUrls',

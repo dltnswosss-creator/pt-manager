@@ -118,6 +118,7 @@ export type SessionAnalysis = {
     sets: number | null;
     reps: string | null;
     weight: number | null;
+    setWeights?: string | null; // 세트마다 중량이 다를 때만 "20/25/25"
     unit: "kg" | "lbs";
     bodyParts: string[];
     isMain: boolean;

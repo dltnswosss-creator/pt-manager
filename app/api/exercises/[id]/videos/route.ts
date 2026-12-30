@@ -31,6 +31,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         sets: e.sets,
         reps: e.reps,
         weight: e.weight,
+        setWeights: e.setWeights,
         unit: e.unit,
         memo: e.memo,
         videoUrls: e.videoUrls,

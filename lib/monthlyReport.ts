@@ -4,12 +4,14 @@
 //   월별 실제 수업 횟수(sessionCount)만 그대로 기록한다.
 
 import { addDaysToDateStr } from "./utils";
+import { volumeKg } from "./setReps";
 
 export type ExerciseEntry = {
   name: string;
   sets: number | null;
   reps: string | null;
   weight: number | null;
+  setWeights?: string | null;
   unit: string;
   isMain: boolean;
   bodyParts: string[];
@@ -28,6 +30,8 @@ export type ExerciseStat = {
   weightCount: number;
   maxReps: number | null;
   unit: string;
+  volumeKg: number;       // 중량 × 횟수의 합
+  volumeSessions: number; // 볼륨을 계산할 수 있었던 수업 수
 };
 
 // "8-12", "10회" 등 자유 텍스트에서 가장 큰 숫자를 반복수로 추출
@@ -47,7 +51,10 @@ export type MonthStats = {
   exercises: Map<string, ExerciseStat>;
   // 부위 태그 기준 세트수 집계 (다중 태그 시 각 부위에 동일 세트수 반영, 태그 없는 기록은 미포함)
   bodyPartVolume: Map<string, number>;
+  totalVolumeKg: number;
 };
+
+export type ExerciseVolume = { name: string; perSession: number; previousPerSession: number | null };
 
 export type Feedback = { type: "positive" | "warning" | "info"; text: string };
 
@@ -102,8 +109,10 @@ export function getMonthStats(sessions: SessionEntry[], yearMonth: string): Mont
   const exercises = new Map<string, ExerciseStat>();
   const bodyPartVolume = new Map<string, number>();
   let totalSets = 0;
+  let totalVolumeKg = 0;
 
   for (const s of monthSessions) {
+    const counted = new Set<string>(); // 한 수업에 같은 운동이 두 번 있어도 수업 1회로 센다
     // 스트레칭 등 보조 운동(isMain: false)은 세트/중량/반복수 비교에서 제외
     for (const e of s.exercises.filter((ex) => ex.isMain)) {
       const sets = e.sets ?? 0;
@@ -116,6 +125,8 @@ export function getMonthStats(sessions: SessionEntry[], yearMonth: string): Mont
         weightCount: 0,
         maxReps: null,
         unit: e.unit,
+        volumeKg: 0,
+        volumeSessions: 0,
       };
       cur.occurrences += 1;
       cur.totalSets += sets;
@@ -124,6 +135,13 @@ export function getMonthStats(sessions: SessionEntry[], yearMonth: string): Mont
         cur.maxWeight = cur.maxWeight == null ? e.weight : Math.max(cur.maxWeight, e.weight);
         cur.weightSum += e.weight;
         cur.weightCount += 1;
+      }
+      const volume = volumeKg(e);
+      if (volume != null) {
+        totalVolumeKg += volume;
+        cur.volumeKg += volume;
+        if (!counted.has(e.name)) cur.volumeSessions += 1;
+        counted.add(e.name);
       }
       const reps = parseMaxReps(e.reps);
       if (reps != null) {
@@ -145,7 +163,19 @@ export function getMonthStats(sessions: SessionEntry[], yearMonth: string): Mont
     avgSetsPerSession: monthSessions.length > 0 ? totalSets / monthSessions.length : 0,
     exercises,
     bodyPartVolume,
+    totalVolumeKg,
   };
+}
+
+// 운동별 볼륨을 수업 1회 평균으로 지난달과 비교한다 (볼륨이 큰 순서)
+export function getExerciseVolumes(current: MonthStats, previous: MonthStats | null): ExerciseVolume[] {
+  const average = (s: ExerciseStat | undefined) => (s?.volumeSessions ? s.volumeKg / s.volumeSessions : null);
+  return [...current.exercises.entries()]
+    .flatMap(([name, stat]) => {
+      const perSession = average(stat);
+      return perSession == null ? [] : [{ name, perSession, previousPerSession: average(previous?.exercises.get(name)) }];
+    })
+    .sort((a, b) => b.perSession - a.perSession);
 }
 
 // 일/주/월 볼륨 비교용 — 스트레칭 등 보조 운동(isMain: false)은 getMonthStats와 동일하게 제외

@@ -33,6 +33,7 @@ export async function POST(_req: NextRequest, ctx: RouteContext<"/api/sessions/[
       sets: e.sets,
       reps: e.reps,
       weight: e.weight,
+      setWeights: e.setWeights,
       unit: e.unit,
       memo: e.memo,
       videoUrls: e.videoUrls,

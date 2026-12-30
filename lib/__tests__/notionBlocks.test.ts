@@ -36,6 +36,10 @@ describe("buildExerciseBlocks", () => {
     expect(kids.map((b) => b.type)).toEqual(["bulleted_list_item", "bulleted_list_item", "bulleted_list_item", "toggle", "paragraph"]);
     expect(kids[3].toggle?.children).toHaveLength(2);
   });
+  test("세트마다 중량이 다르면 세트별로 적는다", () => {
+    const block = build({ reps: "10/10/8", weight: 14, setWeights: "10/12/14" })[1] as unknown as { paragraph: { rich_text: { text: { content: string } }[] } };
+    expect(block.paragraph.rich_text[0].text.content).toBe("3세트 · 10kg × 10회 → 12kg × 10회 → 14kg × 8회");
+  });
   test("이미 단위가 붙은 횟수에 '회'를 또 붙이지 않는다", () => {
     const text = (reps: string) => (build({ reps })[1] as unknown as { paragraph: { rich_text: { text: { content: string } }[] } }).paragraph.rich_text[0].text.content;
     expect(text("10회")).toBe("3세트 × 10회");

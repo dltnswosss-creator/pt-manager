@@ -6,6 +6,7 @@ import {
   currentYearMonth,
   formatYearMonth,
   getMonthStats,
+  getExerciseVolumes,
   generateFeedback,
   suggestGoal,
   shiftYearMonth,
@@ -28,7 +29,7 @@ export default async function MonthlyReportPage({
     orderBy: { name: "asc" },
     include: {
       sessions: {
-        select: { date: true, exercises: { select: { name: true, sets: true, reps: true, weight: true, unit: true, isMain: true, bodyParts: true } } },
+        select: { date: true, exercises: { select: { name: true, sets: true, reps: true, weight: true, setWeights: true, unit: true, isMain: true, bodyParts: true } } },
       },
       monthlyGoals: { where: { yearMonth } },
     },
@@ -61,6 +62,9 @@ export default async function MonthlyReportPage({
       avgSetsPerSession: current.avgSetsPerSession,
       exerciseSummary,
       bodyPartVolume,
+      totalVolume: current.totalVolumeKg,
+      previousTotalVolume: previousOrNull?.totalVolumeKg ?? null,
+      exerciseVolumes: getExerciseVolumes(current, previousOrNull),
       feedback,
       suggestion,
       savedGoal: savedGoal ? JSON.parse(JSON.stringify(savedGoal)) : null,

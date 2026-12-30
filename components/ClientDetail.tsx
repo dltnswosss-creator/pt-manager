@@ -14,6 +14,7 @@ import { calcAge, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { ChevronLeft, Edit, Trash2, Plus, ChevronDown, ChevronUp, Pencil, TrendingUp, Mic, ClipboardList, Lock, Image as ImageIcon } from "lucide-react";
 import NoteText from "@/components/NoteText";
+import { formatWeight } from "@/lib/setReps";
 import SessionExportButton from "@/components/SessionExportButton";
 import NotionShareButton from "@/components/NotionShareButton";
 import ExerciseVideoUpload from "@/components/ExerciseVideoUpload";
@@ -30,7 +31,7 @@ import PackagePanel from "@/components/PackagePanel";
 import ConsentPanel from "@/components/ConsentPanel";
 import HabitPanel from "@/components/HabitPanel";
 
-type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
+type Exercise = { id: number; name: string; sets: number | null; reps: string | null; weight: number | null; setWeights?: string | null; unit: string; memo: string | null; bodyParts: string[]; videoUrls: string[] };
 type Session = { id: number; date: string; sessionType: string; duration: number | null; memo: string | null; trainerNote?: string | null; notionUrl: string | null; exercises: Exercise[] };
 type MenstrualCycle = { lastStartDate: string; cycleLength: number; periodLength: number; memo: string | null } | null;
 type InBodyRecord = {
@@ -430,7 +431,7 @@ export default function ClientDetail({ client, bpLimits, initialTab }: { client:
                                     </td>
                                     <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.sets ?? "-"}</td>
                                     <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.reps ?? "-"}</td>
-                                    <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{e.weight ? `${e.weight}${e.unit}` : "-"}</td>
+                                    <td className="py-1.5 pr-3 text-gray-600 whitespace-nowrap">{formatWeight(e) || "-"}</td>
                                     <td className="py-1.5 text-gray-500 text-xs min-w-[8rem] break-keep">{e.memo ?? ""}</td>
                                   </tr>
                                   <tr className="border-t-0">

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   currentYearMonth,
   getMonthStats,
+  getExerciseVolumes,
   getDayStats,
   getWeekStats,
   generateFeedback,
@@ -33,7 +34,7 @@ export default async function MemberMonthlyReportPage({
     where: { id: Number(clientId) },
     include: {
       sessions: {
-        select: { date: true, exercises: { select: { name: true, sets: true, reps: true, weight: true, unit: true, isMain: true, bodyParts: true } } },
+        select: { date: true, exercises: { select: { name: true, sets: true, reps: true, weight: true, setWeights: true, unit: true, isMain: true, bodyParts: true } } },
       },
       monthlyGoals: { where: { yearMonth } },
     },
@@ -143,6 +144,9 @@ export default async function MemberMonthlyReportPage({
       volumeComparison={volumeComparison}
       exerciseSummary={exerciseSummary}
       bodyPartVolume={bodyPartVolume}
+      totalVolume={current.totalVolumeKg}
+      previousTotalVolume={previousOrNull?.totalVolumeKg ?? null}
+      exerciseVolumes={getExerciseVolumes(current, previousOrNull)}
       feedback={feedback}
       suggestion={suggestion}
       savedGoal={savedGoal ? JSON.parse(JSON.stringify(savedGoal)) : null}

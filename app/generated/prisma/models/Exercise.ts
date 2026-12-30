@@ -49,6 +49,7 @@ export type ExerciseMinAggregateOutputType = {
   sets: number | null
   reps: string | null
   weight: number | null
+  setWeights: string | null
   unit: string | null
   memo: string | null
   order: number | null
@@ -62,6 +63,7 @@ export type ExerciseMaxAggregateOutputType = {
   sets: number | null
   reps: string | null
   weight: number | null
+  setWeights: string | null
   unit: string | null
   memo: string | null
   order: number | null
@@ -75,6 +77,7 @@ export type ExerciseCountAggregateOutputType = {
   sets: number
   reps: number
   weight: number
+  setWeights: number
   unit: number
   memo: number
   videoUrls: number
@@ -108,6 +111,7 @@ export type ExerciseMinAggregateInputType = {
   sets?: true
   reps?: true
   weight?: true
+  setWeights?: true
   unit?: true
   memo?: true
   order?: true
@@ -121,6 +125,7 @@ export type ExerciseMaxAggregateInputType = {
   sets?: true
   reps?: true
   weight?: true
+  setWeights?: true
   unit?: true
   memo?: true
   order?: true
@@ -134,6 +139,7 @@ export type ExerciseCountAggregateInputType = {
   sets?: true
   reps?: true
   weight?: true
+  setWeights?: true
   unit?: true
   memo?: true
   videoUrls?: true
@@ -236,6 +242,7 @@ export type ExerciseGroupByOutputType = {
   sets: number | null
   reps: string | null
   weight: number | null
+  setWeights: string | null
   unit: string
   memo: string | null
   videoUrls: string[]
@@ -274,6 +281,7 @@ export type ExerciseWhereInput = {
   sets?: Prisma.IntNullableFilter<"Exercise"> | number | null
   reps?: Prisma.StringNullableFilter<"Exercise"> | string | null
   weight?: Prisma.FloatNullableFilter<"Exercise"> | number | null
+  setWeights?: Prisma.StringNullableFilter<"Exercise"> | string | null
   unit?: Prisma.StringFilter<"Exercise"> | string
   memo?: Prisma.StringNullableFilter<"Exercise"> | string | null
   videoUrls?: Prisma.StringNullableListFilter<"Exercise">
@@ -290,6 +298,7 @@ export type ExerciseOrderByWithRelationInput = {
   sets?: Prisma.SortOrderInput | Prisma.SortOrder
   reps?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
+  setWeights?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
   videoUrls?: Prisma.SortOrder
@@ -309,6 +318,7 @@ export type ExerciseWhereUniqueInput = Prisma.AtLeast<{
   sets?: Prisma.IntNullableFilter<"Exercise"> | number | null
   reps?: Prisma.StringNullableFilter<"Exercise"> | string | null
   weight?: Prisma.FloatNullableFilter<"Exercise"> | number | null
+  setWeights?: Prisma.StringNullableFilter<"Exercise"> | string | null
   unit?: Prisma.StringFilter<"Exercise"> | string
   memo?: Prisma.StringNullableFilter<"Exercise"> | string | null
   videoUrls?: Prisma.StringNullableListFilter<"Exercise">
@@ -325,6 +335,7 @@ export type ExerciseOrderByWithAggregationInput = {
   sets?: Prisma.SortOrderInput | Prisma.SortOrder
   reps?: Prisma.SortOrderInput | Prisma.SortOrder
   weight?: Prisma.SortOrderInput | Prisma.SortOrder
+  setWeights?: Prisma.SortOrderInput | Prisma.SortOrder
   unit?: Prisma.SortOrder
   memo?: Prisma.SortOrderInput | Prisma.SortOrder
   videoUrls?: Prisma.SortOrder
@@ -348,6 +359,7 @@ export type ExerciseScalarWhereWithAggregatesInput = {
   sets?: Prisma.IntNullableWithAggregatesFilter<"Exercise"> | number | null
   reps?: Prisma.StringNullableWithAggregatesFilter<"Exercise"> | string | null
   weight?: Prisma.FloatNullableWithAggregatesFilter<"Exercise"> | number | null
+  setWeights?: Prisma.StringNullableWithAggregatesFilter<"Exercise"> | string | null
   unit?: Prisma.StringWithAggregatesFilter<"Exercise"> | string
   memo?: Prisma.StringNullableWithAggregatesFilter<"Exercise"> | string | null
   videoUrls?: Prisma.StringNullableListFilter<"Exercise">
@@ -361,6 +373,7 @@ export type ExerciseCreateInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -377,6 +390,7 @@ export type ExerciseUncheckedCreateInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -390,6 +404,7 @@ export type ExerciseUpdateInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -406,6 +421,7 @@ export type ExerciseUncheckedUpdateInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -421,6 +437,7 @@ export type ExerciseCreateManyInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -434,6 +451,7 @@ export type ExerciseUpdateManyMutationInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -449,6 +467,7 @@ export type ExerciseUncheckedUpdateManyInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -482,6 +501,7 @@ export type ExerciseCountOrderByAggregateInput = {
   sets?: Prisma.SortOrder
   reps?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  setWeights?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   memo?: Prisma.SortOrder
   videoUrls?: Prisma.SortOrder
@@ -505,6 +525,7 @@ export type ExerciseMaxOrderByAggregateInput = {
   sets?: Prisma.SortOrder
   reps?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  setWeights?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   memo?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -518,6 +539,7 @@ export type ExerciseMinOrderByAggregateInput = {
   sets?: Prisma.SortOrder
   reps?: Prisma.SortOrder
   weight?: Prisma.SortOrder
+  setWeights?: Prisma.SortOrder
   unit?: Prisma.SortOrder
   memo?: Prisma.SortOrder
   order?: Prisma.SortOrder
@@ -597,6 +619,7 @@ export type ExerciseCreateWithoutSessionInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -611,6 +634,7 @@ export type ExerciseUncheckedCreateWithoutSessionInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -655,6 +679,7 @@ export type ExerciseScalarWhereInput = {
   sets?: Prisma.IntNullableFilter<"Exercise"> | number | null
   reps?: Prisma.StringNullableFilter<"Exercise"> | string | null
   weight?: Prisma.FloatNullableFilter<"Exercise"> | number | null
+  setWeights?: Prisma.StringNullableFilter<"Exercise"> | string | null
   unit?: Prisma.StringFilter<"Exercise"> | string
   memo?: Prisma.StringNullableFilter<"Exercise"> | string | null
   videoUrls?: Prisma.StringNullableListFilter<"Exercise">
@@ -669,6 +694,7 @@ export type ExerciseCreateManySessionInput = {
   sets?: number | null
   reps?: string | null
   weight?: number | null
+  setWeights?: string | null
   unit?: string
   memo?: string | null
   videoUrls?: Prisma.ExerciseCreatevideoUrlsInput | string[]
@@ -682,6 +708,7 @@ export type ExerciseUpdateWithoutSessionInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -696,6 +723,7 @@ export type ExerciseUncheckedUpdateWithoutSessionInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -710,6 +738,7 @@ export type ExerciseUncheckedUpdateManyWithoutSessionInput = {
   sets?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reps?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   weight?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  setWeights?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   unit?: Prisma.StringFieldUpdateOperationsInput | string
   memo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   videoUrls?: Prisma.ExerciseUpdatevideoUrlsInput | string[]
@@ -727,6 +756,7 @@ export type ExerciseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   sets?: boolean
   reps?: boolean
   weight?: boolean
+  setWeights?: boolean
   unit?: boolean
   memo?: boolean
   videoUrls?: boolean
@@ -743,6 +773,7 @@ export type ExerciseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   sets?: boolean
   reps?: boolean
   weight?: boolean
+  setWeights?: boolean
   unit?: boolean
   memo?: boolean
   videoUrls?: boolean
@@ -759,6 +790,7 @@ export type ExerciseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   sets?: boolean
   reps?: boolean
   weight?: boolean
+  setWeights?: boolean
   unit?: boolean
   memo?: boolean
   videoUrls?: boolean
@@ -775,6 +807,7 @@ export type ExerciseSelectScalar = {
   sets?: boolean
   reps?: boolean
   weight?: boolean
+  setWeights?: boolean
   unit?: boolean
   memo?: boolean
   videoUrls?: boolean
@@ -783,7 +816,7 @@ export type ExerciseSelectScalar = {
   bodyParts?: boolean
 }
 
-export type ExerciseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "name" | "sets" | "reps" | "weight" | "unit" | "memo" | "videoUrls" | "order" | "isMain" | "bodyParts", ExtArgs["result"]["exercise"]>
+export type ExerciseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sessionId" | "name" | "sets" | "reps" | "weight" | "setWeights" | "unit" | "memo" | "videoUrls" | "order" | "isMain" | "bodyParts", ExtArgs["result"]["exercise"]>
 export type ExerciseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   session?: boolean | Prisma.SessionDefaultArgs<ExtArgs>
 }
@@ -806,6 +839,7 @@ export type $ExercisePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     sets: number | null
     reps: string | null
     weight: number | null
+    setWeights: string | null
     unit: string
     memo: string | null
     videoUrls: string[]
@@ -1242,6 +1276,7 @@ export interface ExerciseFieldRefs {
   readonly sets: Prisma.FieldRef<"Exercise", 'Int'>
   readonly reps: Prisma.FieldRef<"Exercise", 'String'>
   readonly weight: Prisma.FieldRef<"Exercise", 'Float'>
+  readonly setWeights: Prisma.FieldRef<"Exercise", 'String'>
   readonly unit: Prisma.FieldRef<"Exercise", 'String'>
   readonly memo: Prisma.FieldRef<"Exercise", 'String'>
   readonly videoUrls: Prisma.FieldRef<"Exercise", 'String[]'>

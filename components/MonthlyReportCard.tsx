@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, Maximize2 } from "lucide-react";
-import type { MonthlyFeedback, GoalSuggestion } from "@/lib/monthlyReport";
+import type { ExerciseVolume, MonthlyFeedback, GoalSuggestion } from "@/lib/monthlyReport";
 import MonthlyGoalForm from "@/components/MonthlyGoalForm";
+import VolumeSection from "@/components/VolumeSection";
 import ExerciseSummaryChart from "@/components/ExerciseSummaryChart";
 import ExerciseFeedbackSection from "@/components/ExerciseFeedbackSection";
 
@@ -27,6 +28,9 @@ export default function MonthlyReportCard({
   avgSetsPerSession,
   exerciseSummary,
   bodyPartVolume,
+  totalVolume,
+  previousTotalVolume,
+  exerciseVolumes,
   feedback,
   suggestion,
   savedGoal,
@@ -38,6 +42,9 @@ export default function MonthlyReportCard({
   avgSetsPerSession: number;
   exerciseSummary: ExerciseSummary[];
   bodyPartVolume: BodyPartVolume[];
+  totalVolume: number;
+  previousTotalVolume: number | null;
+  exerciseVolumes: ExerciseVolume[];
   feedback: MonthlyFeedback;
   suggestion: GoalSuggestion;
   savedGoal: SavedGoal;
@@ -100,10 +107,12 @@ export default function MonthlyReportCard({
             </div>
           )}
 
-          {/* 부위별 볼륨 */}
+          <VolumeSection total={totalVolume} previousTotal={previousTotalVolume} exercises={exerciseVolumes} limit={5} />
+
+          {/* 부위별 세트 수 */}
           {bodyPartVolume.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-gray-500">부위별 볼륨</p>
+              <p className="text-xs font-semibold text-gray-500">부위별 세트 수</p>
               {bodyPartVolume.map((p) => (
                 <div key={p.part} className="flex items-center gap-2">
                   <span className="text-xs text-gray-500 w-10 shrink-0">{p.label}</span>

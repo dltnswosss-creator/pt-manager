@@ -84,7 +84,8 @@ model Exercise {
   name      String
   sets      Int?
   reps      String?
-  weight    Float?
+  weight    Float?   // 대표 중량 (가장 무거운 세트)
+  setWeights String? // 세트마다 중량이 다를 때만 "10/12/12" (reps와 같은 형식, 모르는 세트는 "?")
   unit      String   @default("kg")
   memo      String?
   videoUrls String[] @default([])

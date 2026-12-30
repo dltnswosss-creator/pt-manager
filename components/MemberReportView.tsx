@@ -6,9 +6,10 @@ import {
   ArrowLeft, ChevronLeft, ChevronRight,
   ImageIcon, Printer, Download, Copy, Check, Loader2, X,
 } from "lucide-react";
-import { formatYearMonth, shiftYearMonth, type MonthlyFeedback, type GoalSuggestion } from "@/lib/monthlyReport";
+import { formatYearMonth, shiftYearMonth, type ExerciseVolume, type MonthlyFeedback, type GoalSuggestion } from "@/lib/monthlyReport";
 import MonthlyGoalForm from "@/components/MonthlyGoalForm";
 import BodyMap from "@/components/BodyMap";
+import VolumeSection from "@/components/VolumeSection";
 import ExerciseSummaryChart from "@/components/ExerciseSummaryChart";
 import ExerciseFeedbackSection from "@/components/ExerciseFeedbackSection";
 import FitnessTrendSection, {
@@ -39,6 +40,9 @@ export default function MemberReportView({
   volumeComparison,
   exerciseSummary,
   bodyPartVolume,
+  totalVolume,
+  previousTotalVolume,
+  exerciseVolumes,
   feedback,
   suggestion,
   savedGoal,
@@ -64,6 +68,9 @@ export default function MemberReportView({
   volumeComparison: VolumeComparison;
   exerciseSummary: ExerciseSummary[];
   bodyPartVolume: BodyPartVolume[];
+  totalVolume: number;
+  previousTotalVolume: number | null;
+  exerciseVolumes: ExerciseVolume[];
   feedback: MonthlyFeedback;
   suggestion: GoalSuggestion;
   savedGoal: SavedGoal;
@@ -138,7 +145,7 @@ export default function MemberReportView({
         {/* 오늘/이번 주/이번 달 볼륨 비교 (스트레칭 등 보조 운동은 세트 수 집계에서 자동 제외) */}
         {volumeComparison && (
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-gray-700">볼륨 비교</p>
+            <p className="text-sm font-semibold text-gray-700">세트 수</p>
             <div className="grid grid-cols-3 gap-3">
               <StatTile label="오늘" value={`${volumeComparison.today.totalSets}세트`} />
               <StatTile label="이번 주" value={`${volumeComparison.week.totalSets}세트`} />
@@ -146,6 +153,8 @@ export default function MemberReportView({
             </div>
           </div>
         )}
+
+        <VolumeSection total={totalVolume} previousTotal={previousTotalVolume} exercises={exerciseVolumes} limit={8} />
 
         {/* 측정 기반 추세: 체성분·근력·심폐·습관·몸의 느낌 */}
         <FitnessTrendSection
@@ -170,7 +179,7 @@ export default function MemberReportView({
         {/* 부위별 볼륨 */}
         {bodyPartVolume.length > 0 && (
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-gray-700">부위별 볼륨</p>
+            <p className="text-sm font-semibold text-gray-700">부위별 세트 수</p>
             <BodyMap volume={bodyPartVolume} />
             <div className="space-y-2">
               {bodyPartVolume.map((p) => (
