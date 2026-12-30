@@ -6,7 +6,7 @@ import { COMMON_EXERCISES, BODY_PART_ORDER, BODY_PART_LABELS, isLikelyNonMainExe
 import { cn, uploadWithProgress } from "@/lib/utils";
 import { maybeCompressVideo } from "@/lib/video";
 import SetRepsInput from "@/components/SetRepsInput";
-import { repsForSave } from "@/lib/setReps";
+import { cleanReps, repsForSave } from "@/lib/setReps";
 import { Plus, Trash2, Loader2, Video, CheckCircle, X, ChevronUp, ChevronDown, Lock } from "lucide-react";
 
 type ExerciseRow = {
@@ -35,7 +35,7 @@ export default function SessionEditForm({ session }: { session: Session }) {
     session.exercises.length > 0
       ? session.exercises.map((e) => ({
           name: e.name, sets: e.sets?.toString() ?? "",
-          reps: e.reps ?? "", weight: e.weight?.toString() ?? "",
+          reps: cleanReps(e.reps), weight: e.weight?.toString() ?? "",
           unit: e.unit, memo: e.memo ?? "", isMain: e.isMain ?? true,
           bodyParts: e.bodyParts ?? [],
           videoUrls: e.videoUrls ?? [], videoUploading: false, videoProgress: 0, videoStage: "uploading",

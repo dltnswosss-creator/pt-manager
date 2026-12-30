@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { cleanReps } from "@/lib/setReps";
 import { loadAnalysisContext } from "@/lib/analysisContext";
 import { checkExerciseSets, nameKey, resolveExerciseName } from "@/lib/exerciseValidation";
 import type { VideoAnalysisResult } from "@/lib/videoAnalysis";
@@ -158,9 +159,10 @@ export async function POST(req: NextRequest) {
 
   // 녹음 분석과 같은 검증을 거친다 (이름 사전, 숫자 뒤바뀜, 지난 기록 비교)
   const resolved = hint ? { name: hint, known: true, suggestion: null } : resolveExerciseName(raw.exercise, ctx.knownNames, ctx.aliases);
+  const reps = cleanReps(raw.reps) || null; // "10회" → "10"
   const evidenceText = raw.evidence.join(" ");
   const check = checkExerciseSets(
-    [{ exercise: resolved.name, sets: 1, reps: raw.reps, weight: raw.weight, unit: raw.unit, evidence: evidenceText }],
+    [{ exercise: resolved.name, sets: 1, reps, weight: raw.weight, unit: raw.unit, evidence: evidenceText }],
     ctx.lastRecords.get(nameKey(resolved.name)) ?? null,
     false // 맨몸·시간 운동도 있어 "횟수 없음" 경고는 아래에서 따로
   );
@@ -179,7 +181,7 @@ export async function POST(req: NextRequest) {
     exercise: unknownName ? "" : resolved.name,
     weight: raw.weight,
     unit: raw.unit,
-    reps: raw.reps?.trim() || null,
+    reps,
     cues: [...new Set(raw.cues.map((c) => c.trim()).filter(Boolean))],
     evidence: raw.evidence.map((e) => e.trim()).filter(Boolean).slice(0, 4),
     warnings,

@@ -34,8 +34,29 @@ export function setRepsBox(sets: string, reps: string, index: number, value: str
 }
 
 // 저장 직전: 세트 수를 줄여서 화면에 안 보이게 된 횟수는 뺀다
-export function repsForSave(sets: string, reps: string): string | null {
+export function repsForSave(sets: string, input: string): string | null {
+  const reps = cleanReps(input);
   const boxes = repsBoxes(sets, reps);
   if (boxes.length > 1 && splitParts(reps).length > boxes.length) return collapse(boxes) || null;
   return reps || null;
+}
+
+const UNIT = /^(\d[\d.\s~\-]*?)\s*(?:회|개|번|렙|reps?)\s*씩?$/i;
+const PLAIN = /^\d[\d.\s~\-]*$/;
+
+// "10회", "10회씩" → "10". 단위는 화면·노션에서 붙이므로 숫자만 저장한다.
+// "30초", "12회/측"처럼 다른 뜻이 있는 값은 그대로 둔다
+export function cleanReps(reps: string | null | undefined): string {
+  const text = reps?.trim() ?? "";
+  return splitParts(text).map((p) => p.replace(UNIT, "$1")).join("/");
+}
+
+// 사람이 읽을 표기: "10" → "10회", "15/15/12" → "15/15/12회", "30초"는 그대로
+export function formatReps(reps: string | null | undefined): string {
+  const text = cleanReps(reps);
+  if (!text) return "";
+  const parts = splitParts(text);
+  const countable = (p: string) => PLAIN.test(p) || p === UNKNOWN || p === "";
+  if (parts.every(countable)) return parts.some((p) => PLAIN.test(p)) ? `${text}회` : text;
+  return parts.map((p) => (PLAIN.test(p) ? `${p}회` : p)).join("/");
 }

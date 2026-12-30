@@ -2,6 +2,7 @@ import { Client } from "@notionhq/client";
 import { formatDate } from "@/lib/utils";
 import { cleanClientName } from "@/lib/clientName";
 import { parseExerciseMemo } from "@/lib/exerciseMemo";
+import { formatReps } from "@/lib/setReps";
 
 export const notion = new Client({ auth: process.env.NOTION_API_KEY });
 
@@ -66,7 +67,7 @@ type SessionData = {
 function exerciseText(e: Exercise): string {
   const parts = [
     e.sets ? `${e.sets}세트` : null,
-    e.reps ? `× ${e.reps}회` : null,
+    formatReps(e.reps) ? `× ${formatReps(e.reps)}` : null,
     e.weight ? `× ${e.weight}${e.unit}` : null,
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(" ") : "기록 없음";

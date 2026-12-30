@@ -1,4 +1,5 @@
 import type { SessionAnalysis } from "@/lib/types";
+import { cleanReps } from "./setReps";
 import { checkExerciseSets, nameKey, resolveExerciseName, type LastRecord } from "./exerciseValidation";
 
 // AI가 녹음 전사본에서 뽑은 "세트 기록"을 운동별 세트·횟수·중량으로 합산한다.
@@ -44,7 +45,7 @@ export function aggregateExercises(
     if (!resolved.has(key)) resolved.set(key, resolveExerciseName(name, ctx.knownNames, ctx.aliases));
     return resolved.get(key)!;
   };
-  const log = setLog.map((s) => ({ ...s, exercise: resolve(s.exercise).name }));
+  const log = setLog.map((s) => ({ ...s, exercise: resolve(s.exercise).name, reps: cleanReps(s.reps) || null }));
 
   // 같은 운동이 목록에 두 번 나오면 하나로 합친다
   const metas: ExerciseMeta[] = [];

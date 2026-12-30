@@ -2,6 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/utils", () => ({ formatDate: (d: string) => d }));
 vi.mock("@/lib/clientName", () => ({ cleanClientName: (n: string) => n }));
+vi.mock("@/lib/setReps", async () => await import("../setReps"));
 vi.mock("@/lib/exerciseMemo", async () => await import("../exerciseMemo"));
 
 import { parseExerciseMemo } from "../exerciseMemo";
@@ -34,6 +35,12 @@ describe("buildExerciseBlocks", () => {
     const kids = record.paragraph.children;
     expect(kids.map((b) => b.type)).toEqual(["bulleted_list_item", "bulleted_list_item", "bulleted_list_item", "toggle", "paragraph"]);
     expect(kids[3].toggle?.children).toHaveLength(2);
+  });
+  test("이미 단위가 붙은 횟수에 '회'를 또 붙이지 않는다", () => {
+    const text = (reps: string) => (build({ reps })[1] as unknown as { paragraph: { rich_text: { text: { content: string } }[] } }).paragraph.rich_text[0].text.content;
+    expect(text("10회")).toBe("3세트 × 10회");
+    expect(text("11회씩/11회씩/12회씩")).toBe("3세트 × 11/11/12회");
+    expect(text("20초")).toBe("3세트 × 20초");
   });
   test("mp4·mov는 재생 블록, webm은 링크", () => {
     const blocks = build({ videoUrls: ["https://x.dev/a.mp4", "https://x.dev/b.MOV", "https://x.dev/c.webm"] });

@@ -9,7 +9,7 @@ import { maybeCompressVideo } from "@/lib/video";
 import { parseQuickInputWithFeedback, type QuickExerciseInput } from "@/lib/quickInput";
 import NumberStepper from "@/components/NumberStepper";
 import SetRepsInput from "@/components/SetRepsInput";
-import { repsForSave } from "@/lib/setReps";
+import { cleanReps, formatReps, repsForSave } from "@/lib/setReps";
 import FeedbackRecorderButton from "@/components/FeedbackRecorderButton";
 import { AI_HANDOFF_KEY, recordingKey, videoKey, type PendingVideo } from "@/lib/sessionRecording";
 import { analyzeExerciseVideo } from "@/lib/videoAnalysis";
@@ -70,7 +70,7 @@ const rowsFromAnalysis = (result: SessionAnalysis): ExerciseRow[] =>
       ...emptyExercise(),
       name: e.name,
       sets: e.sets != null ? String(e.sets) : "",
-      reps: e.reps ?? "",
+      reps: cleanReps(e.reps),
       weight: e.weight != null ? String(e.weight) : "",
       unit: e.unit,
       memo: e.memo ?? "",
@@ -360,7 +360,7 @@ export default function SessionForm({
             map.set(e.name, {
               name: e.name,
               sets: e.sets != null ? String(e.sets) : "",
-              reps: e.reps ?? "",
+              reps: cleanReps(e.reps),
               weight: e.weight != null ? String(e.weight) : "",
               unit: e.unit ?? "kg",
               bodyParts: e.bodyParts ?? [],
@@ -802,7 +802,7 @@ export default function SessionForm({
           {filledExercises.map((e, i) => {
             const sub = [
               e.sets && `${e.sets}세트`,
-              e.reps && (/^\d+$/.test(e.reps) ? `${e.reps}회` : e.reps),
+              formatReps(e.reps),
             ].filter(Boolean).join(" · ");
             const rowIdx = exercises.indexOf(e);
             return (
@@ -1075,7 +1075,7 @@ export default function SessionForm({
                           {r.fromHistory && (
                             <span className="flex flex-col items-end text-xs text-indigo-400 shrink-0 leading-tight">
                               {r.lastDate && <span>{formatShortMD(r.lastDate)} 기록</span>}
-                              <span>{r.weight ? `${r.weight}${r.unit}` : ""}{r.reps ? ` · ${r.reps}회` : ""}{r.sets ? ` · ${r.sets}세트` : ""}</span>
+                              <span>{r.weight ? `${r.weight}${r.unit}` : ""}{r.reps ? ` · ${formatReps(r.reps)}` : ""}{r.sets ? ` · ${r.sets}세트` : ""}</span>
                             </span>
                           )}
                         </button>
